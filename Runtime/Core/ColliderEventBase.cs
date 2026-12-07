@@ -33,7 +33,8 @@ namespace JFCartier.Whenever
         [Tooltip("What happens to this GameObject after the Actions have run.")]
         public AfterTrigger afterTrigger = AfterTrigger.DoNothing;
 
-        // Was "bool debugLogging": false/true are stored as 0/1, which read back as Off/Fired And Exited.
+        // Was "bool debugLogging": false/true are stored as 0/1, which read back as Off/Everything (see
+        // DebugLogLevel for why its values are out of order).
         [Tooltip("What to write to the Console. Fired And Exited: when the Actions run and when the Exit Actions run. Everything: also objects entering, leaving or being ignored, the Conditions switching between met and not met (with each one's result) and each repeat. Only changes are logged, never every frame.")]
         [FormerlySerializedAs("debugLogging")]
         public DebugLogLevel debugLog = DebugLogLevel.Everything;
@@ -287,7 +288,7 @@ namespace JFCartier.Whenever
                 return;
             }
 
-            bool logConditions = debugLog >= DebugLogLevel.Everything;
+            bool logConditions = Logs(DebugLogLevel.Everything);
             bool conditionsMet = EvaluateConditions(c, logConditions ? m_ConditionResults : null);
 
             if (logConditions && c.LoggedConditionsMet != conditionsMet)
@@ -533,13 +534,30 @@ namespace JFCartier.Whenever
 
         // ---- Debug log ---------------------------------------------------------------------------------
 
+        /// <summary>Whether Debug Log is set to write messages of this level.</summary>
+        private bool Logs(DebugLogLevel level)
+        {
+            return Rank(debugLog) >= Rank(level);
+        }
+
+        // DebugLogLevel's stored values aren't in order (see DebugLogLevel), so levels compare by this.
+        private static int Rank(DebugLogLevel level)
+        {
+            switch (level)
+            {
+                case DebugLogLevel.Off: return 0;
+                case DebugLogLevel.FiredAndExited: return 1;
+                default: return 2;
+            }
+        }
+
         /// <summary>
         /// Writes "Zone / Label (Whenever) what." to the Console if Debug Log is at least level. In Each
         /// Object mode the cycle's object is named too, since several runs can be going on at once.
         /// </summary>
         private void Log(DebugLogLevel level, Cycle c, string what)
         {
-            if (debugLog < level) return;
+            if (!Logs(level)) return;
 
             string who = c != null && !ReferenceEquals(c, m_Zone) && c.Target != null ? " (" + c.Target.name + ")" : "";
             Debug.Log(LogName + " (Whenever) " + what + who + ".", this);
