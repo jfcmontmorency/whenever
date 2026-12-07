@@ -82,6 +82,11 @@ namespace JFCartier.Whenever.Editor
             }
         }
 
+        public static void DrawLabel(SerializedProperty label)
+        {
+            EditorGUILayout.PropertyField(label, new GUIContent("Label", label.tooltip));
+        }
+
         public static void DrawDebugLogging(SerializedProperty debugLogging)
         {
             EditorGUILayout.PropertyField(debugLogging);

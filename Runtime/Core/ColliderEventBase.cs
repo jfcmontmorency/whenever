@@ -9,10 +9,14 @@ namespace JFCartier.Whenever
     /// Condition/Action lists, folds Conditions left-to-right with each condition's And/Or Operator,
     /// waits for Minimum Hold Time, runs Actions once - in list order, pausing at any Wait Action - then
     /// applies After Trigger.
+    /// A GameObject can hold several of them (e.g. two Collider Events sharing one zone, each with its own
+    /// Conditions and Actions); each one owns its own Condition/Action components.
     /// </summary>
-    [DisallowMultipleComponent]
     public abstract class ColliderEventBase : MonoBehaviour
     {
+        [Tooltip("Optional name, to tell several Collider Events (or Condition Watchers) on the same GameObject apart - e.g. \"Music\" and \"Door\". Also shown in the debug log.")]
+        public string label;
+
         [SerializeField] private List<ConditionBase> conditions = new List<ConditionBase>();
         [SerializeField] private List<ActionBase> actions = new List<ActionBase>();
         [SerializeField] private List<ActionBase> exitActions = new List<ActionBase>();
@@ -29,6 +33,9 @@ namespace JFCartier.Whenever
 
         [Tooltip("If true, logs to the console when this fires and when it exits.")]
         public bool debugLogging = true;
+
+        // "Door" alone isn't enough to find it in a big scene, so the GameObject's name always comes first.
+        private string LogName => string.IsNullOrEmpty(label) ? gameObject.name : gameObject.name + " / " + label;
 
         [Tooltip("Optional. Applies a material to a target while the Conditions above aren't all met yet, and restores the original once they are (or once checking stops before they are) - a hint that an interaction is available.")]
         public bool showHintMaterial;
@@ -601,7 +608,7 @@ namespace JFCartier.Whenever
 
             if (debugLogging)
             {
-                Debug.Log(gameObject.name + " (Whenever) fired.", this);
+                Debug.Log(LogName + " (Whenever) fired.", this);
             }
 
             AfterTrigger mode = EffectiveAfterTrigger;
@@ -667,7 +674,7 @@ namespace JFCartier.Whenever
 
             if (debugLogging)
             {
-                Debug.Log(gameObject.name + " (Whenever) exited.", this);
+                Debug.Log(LogName + " (Whenever) exited.", this);
             }
 
             // Exit Actions can contain a Wait too. A list without one still runs completely inside this
