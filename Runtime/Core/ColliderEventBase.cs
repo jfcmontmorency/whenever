@@ -39,8 +39,11 @@ namespace JFCartier.Whenever
         [Tooltip("Used when Hint Target Mode is Specific Object.")]
         public Renderer hintRenderer;
 
-        [Tooltip("Applied to every material slot on the target Renderer while the Conditions aren't all met.")]
+        [Tooltip("Applied to every material slot on the target Renderer while the Conditions aren't all met - or, with Add On Top, put on top of the Renderer's own materials.")]
         public Material hintMaterial;
+
+        [Tooltip("Keeps the target's own materials and puts the Hint Material on top of them, instead of replacing them. For a material that only draws an extra layer, such as an outline.")]
+        public bool hintAddsMaterial;
 
         [Tooltip("While the zone is occupied (Condition Watcher: while the Conditions stay true), runs the Actions again every Repeat Interval seconds, re-checking the Conditions each time. Only available when After Trigger is Do Nothing or Execute Exit Actions - the other modes remove or deactivate this GameObject after the first run.")]
         public bool repeat;
@@ -485,7 +488,12 @@ namespace JFCartier.Whenever
             Renderer previous = c.HintRenderer;
             c.HintRenderer = renderer;
 
-            if (renderer != null) RendererMaterialOverride.Apply(renderer, hintMaterial);
+            if (renderer != null)
+            {
+                if (hintAddsMaterial) RendererMaterialOverride.Add(renderer, hintMaterial);
+                else RendererMaterialOverride.Apply(renderer, hintMaterial);
+            }
+
             RestoreIfUnused(previous);
         }
 

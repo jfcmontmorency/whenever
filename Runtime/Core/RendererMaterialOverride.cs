@@ -27,16 +27,41 @@ namespace JFCartier.Whenever
         {
             if (renderer == null || material == null) return;
 
-            // Only remember the first Apply - a second Apply before a Restore (e.g. re-entering before
-            // the exit fired) must not overwrite the real original with whatever's currently showing.
-            if (!s_Originals.ContainsKey(renderer))
-            {
-                s_Originals[renderer] = renderer.sharedMaterials;
-            }
+            Material[] original = RememberOriginal(renderer);
 
-            Material[] materials = new Material[renderer.sharedMaterials.Length];
+            Material[] materials = new Material[original.Length];
             for (int i = 0; i < materials.Length; i++) materials[i] = material;
             renderer.materials = materials;
+        }
+
+        /// <summary>
+        /// Keeps every material the Renderer already has and puts one more on top of them - the typical use
+        /// is an outline material, which only makes sense next to the object's own look. Always built from
+        /// the remembered original, so adding twice (or after an Apply) never stacks up extra slots.
+        /// </summary>
+        public static void Add(Renderer renderer, Material material)
+        {
+            if (renderer == null || material == null) return;
+
+            Material[] original = RememberOriginal(renderer);
+
+            Material[] materials = new Material[original.Length + 1];
+            for (int i = 0; i < original.Length; i++) materials[i] = original[i];
+            materials[original.Length] = material;
+            renderer.materials = materials;
+        }
+
+        // Only remember the first Apply/Add - a second one before a Restore (e.g. re-entering before the
+        // exit fired) must not overwrite the real original with whatever's currently showing.
+        private static Material[] RememberOriginal(Renderer renderer)
+        {
+            if (!s_Originals.TryGetValue(renderer, out Material[] original))
+            {
+                original = renderer.sharedMaterials;
+                s_Originals[renderer] = original;
+            }
+
+            return original;
         }
 
         public static void Restore(Renderer renderer)
