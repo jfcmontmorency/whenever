@@ -40,7 +40,7 @@ Collider, anything. The shape is yours to choose:
 You will usually also want to **remove the Mesh Renderer** (and its Mesh Filter). A Collider Event is most
 often a logic zone - "the player reached this spot" - that isn't meant to be seen in the game, only to
 detect something. Without a Mesh Renderer the zone is invisible at runtime but still works exactly the
-same, and the Debug Color gizmo can still show its outline in the Scene view. (`Trigger Zone 3D` already
+same, and the zone gizmo (Debug > Gizmo Color) can still show its outline in the Scene view. (`Trigger Zone 3D` already
 ships with its Mesh Renderer disabled.) Keep the Mesh Renderer only if the zone is also meant to be a
 visible object, or if you point a Hint Material or Material Action at the zone's own Renderer.
 
@@ -55,7 +55,7 @@ For a 2D project, use **Collider Event 2D** instead of Collider Event - or just 
 
 Everything else - Conditions, Actions, Hold Time, After Trigger, Hint Material, the Tags filter - works
 exactly like the 3D version, and so does the advice about removing the renderer (a zone is usually an
-invisible logic area, so remove its Sprite Renderer if it has one). The Debug Color gizmo draws the zone's
+invisible logic area, so remove its Sprite Renderer if it has one). The zone gizmo (Debug > Gizmo Color) draws the zone's
 outline in the Scene view.
 
 Two things to know:
@@ -148,6 +148,14 @@ independent value like HP without writing a script for it.
   Condition on its own.
   With **Add On Top** ticked, the Hint Material is put on top of the target's own materials instead of
   replacing them - see "Highlighting with an outline" below.
+- **Debug** (folded) - **Gizmo Color**, the colour of the zone in the Scene view (Collider Events), and
+  **Log**, what to write to the Console:
+  - **Off** - nothing.
+  - **Fired And Exited** - when the Actions run and when the Exit Actions run.
+  - **Everything** (default) - also objects entering, leaving or being ignored (tag not allowed), the Conditions
+    switching between met and not met - with each Condition's own result, e.g.
+    `Trigger Zone / Door (Whenever) conditions not met - Distance: no, Input: yes.` - and each repeat.
+  Only changes are logged, never every frame. Clicking a message selects the GameObject.
 
 ### Highlighting with an outline
 
@@ -296,7 +304,7 @@ A few things that aren't bugs, but are easy to trip over:
   you a reference to the asset itself (whose values never change at runtime), not the instance in your
   scene. This is a general Unity gotcha, not specific to this package, but it's an easy mix-up.
 - **A Cylinder's Collider is actually a Capsule.** Unity has no native cylinder-shaped collider - the
-  default Cylinder primitive gets a Capsule Collider, rounded ends included. The Debug Color gizmo draws
+  default Cylinder primitive gets a Capsule Collider, rounded ends included. The zone gizmo (Debug > Gizmo Color) draws
   the real collider shape, so a "cylinder" zone will show (and behave) like a capsule.
 
 ## Credits

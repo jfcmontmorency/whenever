@@ -130,6 +130,6 @@ MonoBehaviour:
   exitActions: []
   holdTime: 0
   afterTrigger: 3
-  debugLogging: 1
+  debugLog: 2
   requiredTags: []
   debugColor: {r: 1, g: 0, b: 0.8387883, a: 0.3}

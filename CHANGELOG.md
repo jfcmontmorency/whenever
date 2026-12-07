@@ -3,6 +3,23 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.0]
+
+### Added
+
+- **Debug** foldout on Collider Event, Collider Event 2D and Condition Watcher, grouping the zone's
+  **Gizmo Color** (formerly Debug Color) and the new **Log** setting.
+- **Log** levels: Off, Fired And Exited (what Debug Logging did) and **Everything**, which also logs objects
+  entering, leaving or being ignored by the tag filter, the Conditions switching between met and not met
+  (with each Condition's own result, so you can see which one is holding things up) and each repeat. Only
+  changes are logged, never every frame. Everything is the default for new Collider Events and Condition
+  Watchers, and for the Trigger Zone 3D / 2D prefabs.
+
+### Changed
+
+- `debugLogging` (bool) is replaced by `debugLog` (`DebugLogLevel`). Existing scenes and prefabs keep their
+  setting (on becomes Fired And Exited); `debugLogging` still works from scripts but is marked obsolete.
+
 ## [0.11.0]
 
 ### Added

@@ -10,6 +10,9 @@ namespace JFCartier.Whenever.Editor
     /// </summary>
     public static class ColliderEventEditorShared
     {
+        // Between the Inspector's groups: who triggers / timing / Hint Material / Debug / each list.
+        private const float GroupSpacing = 8f;
+
         /// <param name="triggerFor">Only a zone has one (Zone / Each Object); Condition Watcher passes null.</param>
         public static void DrawCommonFields(
             SerializedProperty triggerFor,
@@ -27,6 +30,7 @@ namespace JFCartier.Whenever.Editor
                 EditorGUILayout.PropertyField(triggerFor, new GUIContent("Trigger For", triggerFor.tooltip));
             }
 
+            EditorGUILayout.Space(GroupSpacing);
             EditorGUILayout.PropertyField(holdTime, new GUIContent("Hold Time", holdTime.tooltip));
 
             if (eachObject)
@@ -87,9 +91,21 @@ namespace JFCartier.Whenever.Editor
             EditorGUILayout.PropertyField(label, new GUIContent("Label", label.tooltip));
         }
 
-        public static void DrawDebugLogging(SerializedProperty debugLogging)
+        /// <summary>
+        /// The debug settings, folded away by default: Gizmo Color (Collider Events only - pass null
+        /// otherwise) and Log. The fold state is remembered by the debugLog property itself.
+        /// </summary>
+        public static void DrawDebug(SerializedProperty debugLog, SerializedProperty debugColor)
         {
-            EditorGUILayout.PropertyField(debugLogging);
+            EditorGUILayout.Space(GroupSpacing);
+            debugLog.isExpanded = EditorGUILayout.Foldout(debugLog.isExpanded, "Debug", true);
+            if (!debugLog.isExpanded) return;
+
+            using (new EditorGUI.IndentLevelScope())
+            {
+                if (debugColor != null) EditorGUILayout.PropertyField(debugColor, new GUIContent("Gizmo Color", debugColor.tooltip));
+                EditorGUILayout.PropertyField(debugLog, new GUIContent("Log", debugLog.tooltip));
+            }
         }
 
         /// <summary>
@@ -99,6 +115,7 @@ namespace JFCartier.Whenever.Editor
         /// </summary>
         public static void DrawHintMaterial(SerializedObject so, SerializedProperty showHintMaterial, SerializedProperty hintTargetMode, SerializedProperty hintRenderer, SerializedProperty hintMaterial)
         {
+            EditorGUILayout.Space(GroupSpacing);
             EditorGUILayout.PropertyField(showHintMaterial, new GUIContent("Hint Material"));
             if (!showHintMaterial.boolValue) return;
 
@@ -133,15 +150,15 @@ namespace JFCartier.Whenever.Editor
         /// </summary>
         public static void DrawLists(ReorderableList conditionsList, ReorderableList actionsList, ReorderableList exitActionsList, SerializedProperty afterTrigger)
         {
-            EditorGUILayout.Space(8f);
+            EditorGUILayout.Space(GroupSpacing);
             conditionsList.DoLayoutList();
 
-            EditorGUILayout.Space(8f);
+            EditorGUILayout.Space(GroupSpacing);
             actionsList.DoLayoutList();
 
             if ((AfterTrigger)afterTrigger.enumValueIndex == AfterTrigger.ExecuteExitActions)
             {
-                EditorGUILayout.Space(8f);
+                EditorGUILayout.Space(GroupSpacing);
                 exitActionsList.DoLayoutList();
             }
         }

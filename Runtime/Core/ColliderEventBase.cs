@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace JFCartier.Whenever
 {
@@ -31,11 +33,24 @@ namespace JFCartier.Whenever
         [Tooltip("What happens to this GameObject after the Actions have run.")]
         public AfterTrigger afterTrigger = AfterTrigger.DoNothing;
 
-        [Tooltip("If true, logs to the console when this fires and when it exits.")]
-        public bool debugLogging = true;
+        // Was "bool debugLogging": false/true are stored as 0/1, which read back as Off/Fired And Exited.
+        [Tooltip("What to write to the Console. Fired And Exited: when the Actions run and when the Exit Actions run. Everything: also objects entering, leaving or being ignored, the Conditions switching between met and not met (with each one's result) and each repeat. Only changes are logged, never every frame.")]
+        [FormerlySerializedAs("debugLogging")]
+        public DebugLogLevel debugLog = DebugLogLevel.Everything;
+
+        /// <summary>Kept for scripts written against older versions. Use debugLog instead.</summary>
+        [System.Obsolete("Use debugLog instead.")]
+        public bool debugLogging
+        {
+            get => debugLog != DebugLogLevel.Off;
+            set => debugLog = value ? DebugLogLevel.Everything : DebugLogLevel.Off;
+        }
 
         // "Door" alone isn't enough to find it in a big scene, so the GameObject's name always comes first.
         private string LogName => string.IsNullOrEmpty(label) ? gameObject.name : gameObject.name + " / " + label;
+
+        // Reused by EvaluateConditions to collect each Condition's result when logging Everything.
+        private readonly List<bool> m_ConditionResults = new List<bool>();
 
         [Tooltip("Optional. Applies a material to a target while the Conditions above aren't all met yet, and restores the original once they are (or once checking stops before they are) - a hint that an interaction is available.")]
         public bool showHintMaterial;
@@ -95,6 +110,10 @@ namespace JFCartier.Whenever
 
             // The Renderer currently wearing the Hint Material on behalf of this cycle, if any.
             public Renderer HintRenderer;
+
+            // Debug log: the Conditions' result last logged, so only changes are logged. Null = not logged
+            // yet since the cycle (re)started.
+            public bool? LoggedConditionsMet;
         }
 
         private readonly Cycle m_Zone = new Cycle();
@@ -268,7 +287,15 @@ namespace JFCartier.Whenever
                 return;
             }
 
-            bool conditionsMet = EvaluateConditions(c);
+            bool logConditions = debugLog >= DebugLogLevel.Everything;
+            bool conditionsMet = EvaluateConditions(c, logConditions ? m_ConditionResults : null);
+
+            if (logConditions && c.LoggedConditionsMet != conditionsMet)
+            {
+                c.LoggedConditionsMet = conditionsMet;
+                Log(DebugLogLevel.Everything, c, DescribeConditions(conditionsMet));
+            }
+
             UpdateHintMaterial(c, conditionsMet);
 
             if (conditionsMet)
@@ -310,6 +337,7 @@ namespace JFCartier.Whenever
 
             if (c != null)
             {
+                LogZoneEvent("left", go);
                 EndObjectCycle(c);
             }
         }
@@ -372,6 +400,7 @@ namespace JFCartier.Whenever
         /// </summary>
         protected void BeginChecking()
         {
+            if (!m_Zone.Checking) m_Zone.LoggedConditionsMet = null;
             m_Zone.Checking = true;
         }
 
@@ -391,6 +420,7 @@ namespace JFCartier.Whenever
             c.HoldTimer = 0f;
             c.RepeatPending = false;
             c.RunCount = 0;
+            c.LoggedConditionsMet = null;
             RevertHintMaterial(c);
         }
 
@@ -440,13 +470,29 @@ namespace JFCartier.Whenever
 
         private bool EvaluateConditions(Cycle c)
         {
+            return EvaluateConditions(c, null);
+        }
+
+        /// <param name="results">
+        /// If given, receives each Condition's own result (after Invert), one entry per list slot - for the
+        /// debug log, which then doesn't have to evaluate them a second time.
+        /// </param>
+        private bool EvaluateConditions(Cycle c, List<bool> results)
+        {
             GameObject target = TargetOf(c);
             bool result = true;
+
+            results?.Clear();
 
             for (int i = 0; i < conditions.Count; i++)
             {
                 ConditionBase condition = conditions[i];
-                if (!condition) continue;
+
+                if (!condition)
+                {
+                    results?.Add(false);
+                    continue;
+                }
 
                 bool met = condition.RequiresCollisionObjectData
                     ? condition.Evaluate(target)
@@ -456,6 +502,8 @@ namespace JFCartier.Whenever
                 {
                     met = !met;
                 }
+
+                results?.Add(met);
 
                 if (i == 0)
                 {
@@ -481,6 +529,85 @@ namespace JFCartier.Whenever
         private GameObject TargetOf(Cycle c)
         {
             return ReferenceEquals(c, m_Zone) ? collidingObject : c.Target;
+        }
+
+        // ---- Debug log ---------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Writes "Zone / Label (Whenever) what." to the Console if Debug Log is at least level. In Each
+        /// Object mode the cycle's object is named too, since several runs can be going on at once.
+        /// </summary>
+        private void Log(DebugLogLevel level, Cycle c, string what)
+        {
+            if (debugLog < level) return;
+
+            string who = c != null && !ReferenceEquals(c, m_Zone) && c.Target != null ? " (" + c.Target.name + ")" : "";
+            Debug.Log(LogName + " (Whenever) " + what + who + ".", this);
+        }
+
+        /// <summary>
+        /// For the zones: logs (Debug Log: Everything) something about an object and the zone, e.g.
+        /// "entered: Player".
+        /// </summary>
+        protected void LogZoneEvent(string what, GameObject go)
+        {
+            Log(DebugLogLevel.Everything, null, what + ": " + (go != null ? go.name : "(destroyed)"));
+        }
+
+        // "conditions not met - Distance: no (Other is empty), Input: yes", from m_ConditionResults.
+        private string DescribeConditions(bool met)
+        {
+            var text = new StringBuilder(met ? "conditions met" : "conditions not met");
+
+            if (met && holdTime > 0f)
+            {
+                text.Append(", holding for ").Append(holdTime.ToString("0.##")).Append(" s");
+            }
+
+            string separator = " - ";
+
+            for (int i = 0; i < conditions.Count && i < m_ConditionResults.Count; i++)
+            {
+                ConditionBase condition = conditions[i];
+                if (!condition) continue;
+
+                bool result = m_ConditionResults[i];
+                text.Append(separator).Append(DisplayName(condition));
+                if (condition.Invert) text.Append(" (inverted)");
+                text.Append(result ? ": yes" : ": no");
+
+                if (!result && condition.TryGetValidationWarning(out string warning) && !string.IsNullOrEmpty(warning))
+                {
+                    text.Append(" (").Append(warning.TrimEnd('.')).Append(')');
+                }
+
+                separator = ", ";
+            }
+
+            return text.ToString();
+        }
+
+        private static readonly Dictionary<System.Type, string> s_DisplayNames = new Dictionary<System.Type, string>();
+
+        // DistanceCondition -> "Distance", AnimatorParameterCondition -> "Animator Parameter".
+        private static string DisplayName(ConditionBase condition)
+        {
+            System.Type type = condition.GetType();
+            if (s_DisplayNames.TryGetValue(type, out string name)) return name;
+
+            string raw = type.Name;
+            if (raw.EndsWith("Condition") && raw.Length > "Condition".Length) raw = raw.Substring(0, raw.Length - "Condition".Length);
+
+            var text = new StringBuilder();
+            for (int i = 0; i < raw.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(raw[i]) && !char.IsUpper(raw[i - 1])) text.Append(' ');
+                text.Append(raw[i]);
+            }
+
+            name = text.ToString();
+            s_DisplayNames[type] = name;
+            return name;
         }
 
         // ---- Hint Material -----------------------------------------------------------------------------
@@ -606,9 +733,14 @@ namespace JFCartier.Whenever
         {
             c.ActionsExecuting = true;
 
-            if (debugLogging)
+            // RunCount is the number of runs already finished: 0 for the first one, then one per repeat.
+            if (c.RunCount == 0)
             {
-                Debug.Log(LogName + " (Whenever) fired.", this);
+                Log(DebugLogLevel.FiredAndExited, c, "fired");
+            }
+            else
+            {
+                Log(DebugLogLevel.Everything, c, "fired again (run " + (c.RunCount + 1) + ")");
             }
 
             AfterTrigger mode = EffectiveAfterTrigger;
@@ -672,10 +804,7 @@ namespace JFCartier.Whenever
                 }
             }
 
-            if (debugLogging)
-            {
-                Debug.Log(LogName + " (Whenever) exited.", this);
-            }
+            Log(DebugLogLevel.FiredAndExited, c, "exited");
 
             // Exit Actions can contain a Wait too. A list without one still runs completely inside this
             // call; with one, the rest of it carries on after the reset below.
@@ -811,6 +940,7 @@ namespace JFCartier.Whenever
             c.HoldTimer = 0f;
             c.RepeatPending = false;
             c.RunCount = 0;
+            c.LoggedConditionsMet = null;
 
             ResetElements();
 

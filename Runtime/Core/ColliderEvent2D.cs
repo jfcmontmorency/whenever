@@ -68,7 +68,13 @@ namespace JFCartier.Whenever
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (!PassesTagFilter(other)) return;
+            if (!PassesTagFilter(other))
+            {
+                LogZoneEvent("ignored, tag not allowed", other.gameObject);
+                return;
+            }
+
+            LogZoneEvent("entered", other.gameObject);
 
             if (EachObject)
             {
@@ -91,6 +97,7 @@ namespace JFCartier.Whenever
 
             if (!m_Occupants.Contains(other.gameObject)) return;
 
+            LogZoneEvent("left", other.gameObject);
             m_Occupants.Exit(other.gameObject);
 
             if (!m_Occupants.IsEmpty)
