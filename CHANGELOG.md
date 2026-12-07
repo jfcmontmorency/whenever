@@ -3,6 +3,17 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.1]
+
+### Changed
+
+- The Trigger Zone material and every Demo sample material now use URP's own **Lit** shader instead of
+  custom Shader Graphs, which did nothing Lit doesn't (a colour, a texture with tiling, Smoothness,
+  Metallic, transparency). Colours, textures, tiling and transparency are unchanged; the materials keep
+  their GUIDs, so scenes and prefabs still point at them. The **Demo Lit**, **Demo Transparent** and
+  **Trigger Zone** Shader Graphs are removed - **Whenever/Hint Effect** is now the only shader the
+  package ships.
+
 ## [0.9.0]
 
 ### Added
