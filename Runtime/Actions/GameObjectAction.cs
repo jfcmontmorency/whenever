@@ -52,5 +52,17 @@ namespace JFCartier.Whenever
                     break;
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's no GameObject to change.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

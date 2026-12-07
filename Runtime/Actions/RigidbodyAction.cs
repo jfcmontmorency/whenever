@@ -49,5 +49,17 @@ namespace JFCartier.Whenever
             rb.useGravity = useGravity;
             rb.isKinematic = isKinematic;
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's no Rigidbody to change.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

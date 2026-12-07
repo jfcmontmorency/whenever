@@ -16,5 +16,17 @@ namespace JFCartier.Whenever
         {
             Events.Invoke();
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (Events == null || Events.GetPersistentEventCount() == 0)
+            {
+                message = "No event set - add one with + below, or remove this Action.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

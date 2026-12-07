@@ -105,6 +105,8 @@ namespace JFCartier.Whenever.Editor
 
         private const float NotToggleWidth = 48f;
 
+        private const float WarningIconWidth = 20f;
+
         private static void DrawElement(Rect rect, SerializedProperty listProperty, int index, bool isConditionList)
         {
             rect = new Rect(rect.x + LeftPadding, rect.y, rect.width - LeftPadding, rect.height);
@@ -153,7 +155,17 @@ namespace JFCartier.Whenever.Editor
                 }
             }
 
-            Rect foldoutRect = new Rect(rect.x, y, rect.width - 24f - notWidth, lineHeight);
+            // Folded away, the warning box below isn't drawn: a warning icon in the header (its message as
+            // the tooltip) keeps a misconfigured element from going unnoticed.
+            float warningWidth = 0f;
+            if (!expanded && TryGetWarning(element, out string headerWarning))
+            {
+                warningWidth = WarningIconWidth;
+                Rect iconRect = new Rect(rect.x + rect.width - 24f - notWidth - WarningIconWidth, y, WarningIconWidth, lineHeight);
+                GUI.Label(iconRect, new GUIContent(EditorGUIUtility.IconContent("console.warnicon.sml").image, headerWarning));
+            }
+
+            Rect foldoutRect = new Rect(rect.x, y, rect.width - 24f - notWidth - warningWidth, lineHeight);
             bool newExpanded = EditorGUI.Foldout(foldoutRect, expanded, label, true);
             SetExpanded(element, newExpanded);
 

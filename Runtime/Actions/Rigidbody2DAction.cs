@@ -50,5 +50,23 @@ namespace JFCartier.Whenever
             if (modifyAngularDamping) rb.angularDamping = angularDamping;
             if (modifyGravityScale) rb.gravityScale = gravityScale;
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's no Rigidbody 2D to change.";
+                return true;
+            }
+
+            if (!modifyBodyType && !modifyMass && !modifyLinearDamping && !modifyAngularDamping && !modifyGravityScale)
+            {
+                message = "Nothing to change - tick at least one setting to modify.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

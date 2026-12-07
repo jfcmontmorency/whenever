@@ -42,5 +42,17 @@ namespace JFCartier.Whenever
                     return false;
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetVariable == null)
+            {
+                message = "Variable is empty - pick a Variable asset, or create one with the + button.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

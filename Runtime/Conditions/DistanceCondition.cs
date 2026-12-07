@@ -41,5 +41,29 @@ namespace JFCartier.Whenever
             float distance = Vector3.Distance(from.position, other.position);
             return ComparisonUtility.Compare(distance, value, operatorValue);
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's nothing to measure from.";
+                return true;
+            }
+
+            if (other == null)
+            {
+                message = "Other is empty - there's nothing to measure to.";
+                return true;
+            }
+
+            if ((operatorValue == ComparisonOperator.LessThan && value <= 0f) || (operatorValue == ComparisonOperator.LessThanOrEqual && value < 0f))
+            {
+                message = "A distance is never below 0 - this comparison is never true. Raise Value.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

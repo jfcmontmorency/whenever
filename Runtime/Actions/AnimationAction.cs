@@ -108,5 +108,23 @@ namespace JFCartier.Whenever
         {
             DestroyGraph();
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's no Animator to control.";
+                return true;
+            }
+
+            if (!stopAnimation && clipToPlay == null && string.IsNullOrEmpty(triggerName))
+            {
+                message = "Nothing to do - set Clip To Play or Trigger Name, or tick Stop Animation.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }
