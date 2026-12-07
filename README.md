@@ -3,9 +3,9 @@
 Attach ordered **Conditions** and **Actions** to a GameObject to build zone triggers and always-on
 condition watchers, without writing code.
 
-Whenever is made for Unity 6 and the **Universal Render Pipeline (URP)**. Its materials and shaders (the
-Trigger Zone prefabs' material, the Demo sample) are URP-only; the Built-in Render Pipeline and HDRP aren't
-supported.
+Whenever is made for Unity 6 and the **Universal Render Pipeline (URP)**. Its materials (the Trigger Zone
+prefabs' material, the Demo sample) use URP's Lit shader, and the Demo sample's Hint Effect shader is
+URP-only; the Built-in Render Pipeline and HDRP aren't supported.
 
 ## Components
 
