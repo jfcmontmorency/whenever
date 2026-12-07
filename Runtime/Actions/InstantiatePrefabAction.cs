@@ -33,5 +33,17 @@ namespace JFCartier.Whenever
 
             Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (prefab == null)
+            {
+                message = "Prefab is empty - there's nothing to spawn.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

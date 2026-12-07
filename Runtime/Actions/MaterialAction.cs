@@ -56,5 +56,23 @@ namespace JFCartier.Whenever
                 RendererMaterialOverride.Apply(renderer, newMaterial);
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && targetRenderer == null)
+            {
+                message = "Target Renderer is empty - there's no Renderer to change.";
+                return true;
+            }
+
+            if (mode != Mode.RestoreOriginal && newMaterial == null)
+            {
+                message = "New Material is empty - there's no material to put on.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

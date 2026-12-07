@@ -32,5 +32,17 @@ namespace JFCartier.Whenever
                 source.Stop();
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (target == null && GetComponent<AudioSource>() == null)
+            {
+                message = "Target is empty and this GameObject has no Audio Source - there's nothing to play.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

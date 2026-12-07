@@ -94,6 +94,11 @@ Not applies to the single condition it's on, not to the ones around it: with **A
 Animation, Audio, Scene, GameObject, Material, Rigidbody, Rigidbody 2D, Transform, Variable, Invoke Events,
 Instantiate Prefab, Wait.
 
+A Condition or Action missing something it needs - an empty Target, a Transform Action with nothing ticked,
+a Distance that can never be true - shows a yellow warning under its fields, or a warning icon in its
+header while it's folded (hover it for the message). With **Debug > Log** on **Everything**, a Condition
+that isn't met also gives that reason in the Console, e.g. `Distance: no (Other is empty)`.
+
 ### Running Actions one after another
 
 By default, every Action in the list starts at the same moment, top to bottom. To space them out in time,

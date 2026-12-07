@@ -288,5 +288,29 @@ namespace JFCartier.Whenever
                 t.localScale = Vector3.Lerp(start.Scale, end.Scale, progress);
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (targetMode == TargetMode.SpecificObject && target == null)
+            {
+                message = "Target is empty - there's no Transform to change.";
+                return true;
+            }
+
+            if (!modifyPosition && !modifyRotation && !modifyScale)
+            {
+                message = "Nothing to change - tick Position, Rotation or Scale.";
+                return true;
+            }
+
+            if (valueSource == ValueSource.ReferenceTransform && valueReference == null)
+            {
+                message = "Value Reference is empty - there's no Transform to copy from.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

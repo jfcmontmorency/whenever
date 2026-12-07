@@ -79,5 +79,23 @@ namespace JFCartier.Whenever
             // that). Normalize to (-180, 180] so the comparison matches what it actually looks like.
             return Mathf.DeltaAngle(0f, raw);
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (target == null)
+            {
+                message = "Target is empty - there's no rotation to measure.";
+                return true;
+            }
+
+            if (space == RotationSpace.RelativeToTransform && relativeTo == null)
+            {
+                message = "Relative To is empty - the world rotation is measured instead.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

@@ -3,6 +3,18 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.0]
+
+### Added
+
+- Configuration warnings on every Condition and Action that can be set up wrong: an empty Target / Object /
+  Variable / Prefab / Action Reference, a Distance that can never be true (Less Than 0), Relative To left
+  empty on Rotation, nothing to do on Animation, Transform, Rigidbody 2D or Invoke Events, no material on
+  Material (Apply/Add), no Audio Source for Audio. Shown under the element's fields, and as a warning icon
+  in its header (message on hover) while it's folded.
+- With Debug > Log on Everything, a Condition that isn't met also gives its warning in the Console, e.g.
+  `Distance: no (Other is empty)`.
+
 ## [0.12.1]
 
 ### Changed

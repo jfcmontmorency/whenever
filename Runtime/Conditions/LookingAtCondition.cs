@@ -61,5 +61,17 @@ namespace JFCartier.Whenever
 
             return false;
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (target == null)
+            {
+                message = "Object is empty - there's nothing to look at.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }

@@ -93,5 +93,17 @@ namespace JFCartier.Whenever
                     return action.IsPressed();
             }
         }
+
+        public override bool TryGetValidationWarning(out string message)
+        {
+            if (source == InputSource.ActionReference && actionReference == null)
+            {
+                message = "Action Reference is empty - pick an action from an Input Actions asset.";
+                return true;
+            }
+
+            message = null;
+            return false;
+        }
     }
 }
