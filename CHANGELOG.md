@@ -3,6 +3,25 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.0]
+
+### Added
+
+- Several **Collider Events** (and **Condition Watchers**) can now sit on the same GameObject: they share
+  the zone, each with its own Conditions, Actions and settings - e.g. music as soon as you walk in, and a
+  door that only opens if you hold E. See "Several Collider Events on one object" in the README.
+- **Label** on Collider Event, Collider Event 2D and Condition Watcher: an optional name to tell them
+  apart, also shown in the debug log ("Room / Door (Whenever) fired.").
+- **Remove Unused Conditions And Actions** in the component's menu, to clear hidden Conditions/Actions no
+  list uses any more.
+
+### Fixed
+
+- Removing a Collider Event or Condition Watcher now removes its hidden Conditions and Actions too,
+  instead of leaving them on the GameObject.
+- **Copy Component** then **Paste Component As New** gives the copy its own Conditions and Actions,
+  instead of two components editing the same ones.
+
 ## [0.10.0]
 
 ### Added

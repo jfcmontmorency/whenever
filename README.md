@@ -133,6 +133,9 @@ independent value like HP without writing a script for it.
 
 ## Base options
 
+- **Label** - optional name, to tell several Collider Events (or Condition Watchers) on the same GameObject
+  apart - e.g. "Music" and "Door". Also shown in the debug log. See "Several Collider Events on one
+  object" below.
 - **Hold Time** - how many seconds the Conditions must stay true, without interruption, before Actions run.
 - **After Trigger** - what happens once Actions have run (deactivate, destroy, do nothing and reset, or
   wait and run Exit Actions once the Conditions/zone go inactive again).
@@ -235,6 +238,26 @@ Two limits, both because Actions are shared by all the objects:
 - **Audio** plays one AudioSource, so objects share it - they don't each get a sound of their own.
 
 Material, Rigidbody, Variable, Invoke Events, Instantiate Prefab and GameObject Actions have no such limit.
+
+### Several Collider Events on one object
+
+A zone has a single Conditions list and a single Actions list. To make the same zone do two independent
+things - play music as soon as you walk in, and open a door only if you hold E for 2 seconds - add a
+second **Collider Event** to the same GameObject instead of copying the collider onto a child object. Both
+share the zone (they see the same objects enter and leave), and each has its own Conditions, Actions,
+Hold Time, After Trigger, Repeat, Trigger For and Hint Material. Give each one a **Label** to tell them
+apart. A Condition Watcher can sit next to them too.
+
+Things to know:
+
+- **After Trigger** acts on the whole GameObject: **Set Inactive**, **Destroy** and **Destroy Parent**
+  also stop the other Collider Events on it.
+- Two Hint Materials on the same Renderer at the same time: the one applied last shows; the original
+  materials still come back once neither needs them.
+- Each Collider Event owns its Conditions and Actions. Removing one removes them too, and **Copy
+  Component** then **Paste Component As New** gives the copy its own Conditions and Actions. If an older
+  version left unused ones behind, choose **Remove Unused Conditions And Actions** from the component's
+  menu (the ⋮ button).
 
 ## Prefabs
 

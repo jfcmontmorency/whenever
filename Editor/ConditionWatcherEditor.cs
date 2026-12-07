@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using JFCartier.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
@@ -8,6 +9,7 @@ namespace JFCartier.Whenever.Editor
     [CustomEditor(typeof(ConditionWatcher))]
     public sealed class ConditionWatcherEditor : UnityEditor.Editor
     {
+        private SerializedProperty m_Label;
         private SerializedProperty m_HoldTime;
         private SerializedProperty m_AfterTrigger;
         private SerializedProperty m_Repeat;
@@ -27,8 +29,13 @@ namespace JFCartier.Whenever.Editor
         private ReorderableList m_ActionsList;
         private ReorderableList m_ExitActionsList;
 
+        // See ColliderEventEditorBase - same removal of the Conditions/Actions along with this component.
+        private GameObject m_Owner;
+        private readonly List<Object> m_Elements = new List<Object>();
+
         private void OnEnable()
         {
+            m_Label = serializedObject.FindProperty("label");
             m_HoldTime = serializedObject.FindProperty("holdTime");
             m_AfterTrigger = serializedObject.FindProperty("afterTrigger");
             m_Repeat = serializedObject.FindProperty("repeat");
@@ -45,6 +52,11 @@ namespace JFCartier.Whenever.Editor
             m_ExitActions = serializedObject.FindProperty("exitActions");
 
             GameObject owner = ((ConditionWatcher)target).gameObject;
+            m_Owner = owner;
+
+            ElementOwnership.MakeUnique(serializedObject);
+            ElementOwnership.CollectElements(serializedObject, m_Elements);
+
             m_ConditionsList = ConditionActionListDrawer.Build(m_Conditions, typeof(ConditionBase), owner);
             m_ActionsList = ConditionActionListDrawer.Build(m_Actions, typeof(ActionBase), owner);
             m_ExitActionsList = ConditionActionListDrawer.Build(m_ExitActions, typeof(ActionBase), owner);
@@ -57,6 +69,7 @@ namespace JFCartier.Whenever.Editor
 
             serializedObject.Update();
 
+            ColliderEventEditorShared.DrawLabel(m_Label);
             ColliderEventEditorShared.DrawDebugLogging(m_DebugLogging);
             ColliderEventEditorShared.DrawCommonFields(null, m_HoldTime, m_AfterTrigger, m_Repeat, m_RepeatInterval, m_MaxRepeats, m_ExitActionsWhenRepeatsFinish);
             ColliderEventEditorShared.DrawHintMaterial(serializedObject, m_ShowHintMaterial, m_HintTargetMode, m_HintRenderer, m_HintMaterial);
@@ -64,6 +77,12 @@ namespace JFCartier.Whenever.Editor
             ColliderEventEditorShared.DrawLists(m_ConditionsList, m_ActionsList, m_ExitActionsList, m_AfterTrigger);
 
             serializedObject.ApplyModifiedProperties();
+            ElementOwnership.CollectElements(serializedObject, m_Elements);
+        }
+
+        private void OnDisable()
+        {
+            if (target == null) ElementOwnership.RemoveLeftovers(m_Owner, m_Elements);
         }
     }
 }

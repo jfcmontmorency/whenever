@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using JFCartier.Whenever;
 using UnityEditor;
@@ -15,6 +16,7 @@ namespace JFCartier.Whenever.Editor
     {
         private const string AnyTagLabel = "Any";
 
+        private SerializedProperty m_Label;
         private SerializedProperty m_TriggerFor;
         private SerializedProperty m_HoldTime;
         private SerializedProperty m_AfterTrigger;
@@ -37,8 +39,13 @@ namespace JFCartier.Whenever.Editor
         private ReorderableList m_ActionsList;
         private ReorderableList m_ExitActionsList;
 
+        // Remembered so the Conditions/Actions can be removed along with this component (see OnDisable).
+        private GameObject m_Owner;
+        private readonly List<Object> m_Elements = new List<Object>();
+
         protected virtual void OnEnable()
         {
+            m_Label = serializedObject.FindProperty("label");
             m_TriggerFor = serializedObject.FindProperty("triggerFor");
             m_HoldTime = serializedObject.FindProperty("holdTime");
             m_AfterTrigger = serializedObject.FindProperty("afterTrigger");
@@ -58,6 +65,11 @@ namespace JFCartier.Whenever.Editor
             m_ExitActions = serializedObject.FindProperty("exitActions");
 
             GameObject owner = ((Component)target).gameObject;
+            m_Owner = owner;
+
+            ElementOwnership.MakeUnique(serializedObject);
+            ElementOwnership.CollectElements(serializedObject, m_Elements);
+
             m_ConditionsList = ConditionActionListDrawer.Build(m_Conditions, typeof(ConditionBase), owner);
             m_ActionsList = ConditionActionListDrawer.Build(m_Actions, typeof(ActionBase), owner);
             m_ExitActionsList = ConditionActionListDrawer.Build(m_ExitActions, typeof(ActionBase), owner);
@@ -72,6 +84,7 @@ namespace JFCartier.Whenever.Editor
 
             serializedObject.Update();
 
+            ColliderEventEditorShared.DrawLabel(m_Label);
             DrawCollidesWith();
             EditorGUILayout.PropertyField(m_DebugColor);
             ColliderEventEditorShared.DrawDebugLogging(m_DebugLogging);
@@ -81,6 +94,14 @@ namespace JFCartier.Whenever.Editor
             ColliderEventEditorShared.DrawLists(m_ConditionsList, m_ActionsList, m_ExitActionsList, m_AfterTrigger);
 
             serializedObject.ApplyModifiedProperties();
+            ElementOwnership.CollectElements(serializedObject, m_Elements);
+        }
+
+        // A null target here means this component was just removed (any other reason to close the
+        // Inspector leaves it in place): take its hidden Conditions/Actions with it.
+        protected virtual void OnDisable()
+        {
+            if (target == null) ElementOwnership.RemoveLeftovers(m_Owner, m_Elements);
         }
 
         // requiredTags stays an array in code (room to allow several tags later), but for now the
