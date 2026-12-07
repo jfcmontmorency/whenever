@@ -3,6 +3,20 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.0]
+
+### Added
+
+- **Hint Effect** shader (Demo sample): **Show Behind Objects** (on by default) draws the parts of the object
+  hidden behind something else as diagonal stripes - **Hatch Color**, **Hatch Spacing**, **Hatch
+  Thickness** - with the Outline showing through, like a character seen through a wall.
+
+### Fixed
+
+- **Hint Effect** shader: the Outline no longer breaks up along the base of an object resting on the ground.
+  New **Contact Tolerance** (0.1 m by default): how far the object can sink into what it touches before that
+  part counts as hidden.
+
 ## [0.13.0]
 
 ### Added

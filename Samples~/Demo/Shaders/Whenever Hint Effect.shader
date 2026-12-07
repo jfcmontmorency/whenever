@@ -4,6 +4,8 @@
 //   - Rim Glow: a glow on the edges facing away from the camera (Fresnel),
 //   - Outline: a line around the silhouette (the mesh pushed out along its normals, kept outside the
 //     object with the stencil buffer),
+//   - Behind Objects: the parts hidden behind other objects drawn as stripes, with the Outline showing
+//     through too - like a character seen through a wall,
 //   - Pulse: all of the above breathing over time.
 // Set an effect's colour alpha (or the Outline Width) to 0 to turn it off.
 //
@@ -23,6 +25,14 @@ Shader "Whenever/Hint Effect"
         [Header(Outline)]
         _OutlineColor ("Outline Color", Color) = (1, 0.78, 0.2, 1)
         _OutlineWidth ("Outline Width (metres)", Range(0, 0.1)) = 0.02
+
+        [Header(Behind Objects)]
+        // The values are the Outline pass's depth test: 8 = Always (seen through everything), 4 = Less Equal.
+        [Enum(Off, 4, On, 8)] _ShowBehind ("Show Behind Objects", Float) = 8
+        _HatchColor ("Hatch Color (alpha = strength)", Color) = (1, 0.78, 0.2, 0.6)
+        _HatchSpacing ("Hatch Spacing (pixels)", Range(3, 32)) = 8
+        _HatchThickness ("Hatch Thickness", Range(0.05, 0.95)) = 0.4
+        _ContactTolerance ("Contact Tolerance (metres)", Range(0, 0.5)) = 0.1
 
         [Header(Pulse)]
         _PulseSpeed ("Pulses Per Second (0 = off)", Range(0, 5)) = 1
@@ -48,6 +58,11 @@ Shader "Whenever/Hint Effect"
             half _RimPower;
             half4 _OutlineColor;
             float _OutlineWidth;
+            float _ShowBehind;
+            half4 _HatchColor;
+            float _HatchSpacing;
+            half _HatchThickness;
+            float _ContactTolerance;
             float _PulseSpeed;
             half _PulseMin;
         CBUFFER_END
@@ -60,11 +75,26 @@ Shader "Whenever/Hint Effect"
             half wave = 0.5 + 0.5 * sin(_Time.y * _PulseSpeed * TWO_PI);
             return lerp(_PulseMin, 1, wave);
         }
+
+        // Moves a point straight towards the camera by Contact Tolerance. It stays at the same place on
+        // screen (it slides along the line of sight), only its depth changes - so whatever it sinks into by
+        // less than that (the ground it rests on) no longer counts as being in front of it.
+        float3 TowardsCamera(float3 positionWS)
+        {
+            return positionWS + normalize(GetCameraPositionWS() - positionWS) * _ContactTolerance;
+        }
+
+        // Show Behind Objects is stored as the Outline's depth test: 8 (Always) means on.
+        bool ShowBehind()
+        {
+            return _ShowBehind > 6;
+        }
         ENDHLSL
 
         // Drawn first, over the object's own surface: Fill blended on top, Rim Glow added to it. Also marks
         // every pixel where the object is visible in the stencil buffer (bit 8, one of the bits URP leaves to
-        // users), for the Outline pass. URP draws SRPDefaultUnlit passes before UniversalForward ones.
+        // users), for the passes after it. URP draws, for each object, its SRPDefaultUnlit pass, then
+        // UniversalForward, then UniversalForwardOnly - which is what orders these three passes.
         Pass
         {
             Name "Fill"
@@ -135,13 +165,86 @@ Shader "Whenever/Hint Effect"
             }
             ENDHLSL
         }
-        // Drawn second: the mesh pushed out along its normals, back faces only. The stencil mark left by the
-        // Fill pass hides it wherever the object itself is visible, so only the line around the silhouette
-        // shows - without it, a bumpy mesh (a rock) gets bits of outline poking through its own surface.
+
+        // Drawn second, only where the object is hidden behind something else (depth test Greater): diagonal
+        // stripes, fixed on screen. Those pixels get the stencil mark too - including the gaps between the
+        // stripes, which are drawn fully transparent rather than skipped - so the Outline stays around the
+        // whole silhouette instead of filling the hidden part.
+        // Pulled towards the camera by Contact Tolerance first, so the bit of the object sunk into the ground
+        // it rests on doesn't count as hidden (no stripes along its base).
+        Pass
+        {
+            Name "Behind Objects"
+            Tags { "LightMode" = "UniversalForward" }
+
+            Stencil
+            {
+                Ref 8
+                ReadMask 8
+                WriteMask 8
+                Comp NotEqual
+                Pass Replace
+            }
+
+            Cull Back
+            ZWrite Off
+            ZTest Greater
+            Blend SrcAlpha OneMinusSrcAlpha
+
+            HLSLPROGRAM
+            #pragma vertex BehindVertex
+            #pragma fragment BehindFragment
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings BehindVertex(Attributes input)
+            {
+                Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(TowardsCamera(positionWS));
+                return output;
+            }
+
+            half4 BehindFragment(Varyings input) : SV_Target
+            {
+                // Off: no stripes and no stencil mark - the Outline is then hidden by objects in front anyway.
+                clip(ShowBehind() ? 1 : -1);
+
+                // positionCS.xy is the pixel position: stripes running diagonally across the screen, softened
+                // over one pixel so they don't flicker as the object moves.
+                float stripe = frac((input.positionCS.x + input.positionCS.y) / _HatchSpacing);
+                float edge = fwidth(stripe) + 0.0001;
+                half stripeMask = smoothstep(_HatchThickness + edge, _HatchThickness - edge, stripe);
+
+                return half4(_HatchColor.rgb, _HatchColor.a * stripeMask * Pulse());
+            }
+            ENDHLSL
+        }
+
+        // Drawn last: the mesh pushed out along its normals, back faces only. The stencil marks left by the
+        // passes above hide it wherever the object itself is (visible or behind something), so only the line
+        // around the silhouette shows - without it, a bumpy mesh (a rock) gets bits of outline poking through
+        // its own surface. With Show Behind Objects on, it's drawn over everything (depth test Always);
+        // otherwise it's pulled towards the camera by Contact Tolerance so it isn't cut up where it dips into
+        // the ground the object rests on.
         Pass
         {
             Name "Outline"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags { "LightMode" = "UniversalForwardOnly" }
 
             // Skips pixels already marked - by the object itself, or by a layer of the outline already drawn
             // there - then marks them: the outline is drawn once per pixel, so it stays even when it's
@@ -157,6 +260,7 @@ Shader "Whenever/Hint Effect"
 
             Cull Front
             ZWrite Off
+            ZTest [_ShowBehind]
             Blend SrcAlpha OneMinusSrcAlpha
 
             HLSLPROGRAM
@@ -188,7 +292,7 @@ Shader "Whenever/Hint Effect"
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 positionWS += normalWS * _OutlineWidth;
 
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = TransformWorldToHClip(TowardsCamera(positionWS));
                 return output;
             }
 
