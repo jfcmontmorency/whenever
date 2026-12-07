@@ -24,9 +24,9 @@ URP-only; the Built-in Render Pipeline and HDRP aren't supported.
 
 1. Drag a ready-made prefab (in this package's `Prefabs` folder) into your scene: `Trigger Zone 3D` for a
    3D project, `Trigger Zone 2D` for a 2D one.
-2. Under Conditions, click "Add Condition" and pick one (e.g. Distance).
+2. Under Conditions, click "Add Condition" and pick **Input** - it waits for the **E** key by default.
 3. Under Actions, click "Add Action" and pick one (e.g. Invoke Events).
-4. Enter Play Mode and walk into the zone.
+4. Enter Play Mode, walk into the zone and press **E**.
 
 ### Using your own shape
 
@@ -69,6 +69,14 @@ Two things to know:
 ## Conditions
 
 Looking At, Input, Variable, Distance, Rotation.
+
+**Distance** compares the distance between two points with a value. A zone already tells you that
+something is *inside* it, so Distance is for what a zone can't say on its own: two objects that both move
+(an enemy and the player), a check with no zone at all (on a Condition Watcher: "the companion is more
+than 20 m from the player"), or one precise spot inside a bigger zone. For that last one, set its **Target
+Mode** to **Entering Objects**: the distance is then measured from whatever entered the zone - with
+**Trigger For: Each Object**, from each object in turn - e.g. a room-sized zone where the Condition is
+"the object that walked in is within 2 m of the lever".
 
 Each condition after the first has an **And/Or** selector relating it to the one above it, read strictly
 top to bottom (e.g. "A Or B And C" reads as "(A Or B) And C").
@@ -215,8 +223,9 @@ In **Each Object** mode:
   single object in Zone mode.
 - **Set Inactive**, **Destroy** and **Destroy Parent** aren't offered: they would remove the whole zone
   after the first object.
-- Conditions are checked separately for each object, so a Condition of your own that uses the object
-  (`RequiresCollisionObjectData`) sees the right one. Hint Material applies to each object too.
+- Conditions are checked separately for each object, so a **Distance** set to Entering Objects - or a
+  Condition of your own that uses the object (`RequiresCollisionObjectData`) - sees the right one. Hint
+  Material applies to each object too.
 
 Two limits, both because Actions are shared by all the objects:
 

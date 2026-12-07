@@ -3,6 +3,27 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.10.0]
+
+### Added
+
+- **Target Mode** on the **Distance** Condition: **Entering Objects** measures the distance from whatever
+  entered the zone (with Trigger For: Each Object, from each object in turn) instead of from a Transform
+  you assign - e.g. a room-sized zone whose Condition is "the object that walked in is within 2 m of the
+  lever". Offered only on Collider Events; existing Distance Conditions keep Specific Object and work as
+  before.
+
+### Changed
+
+- The README's Quick Start now uses **Input** (press **E**) as its first Condition, instead of Distance -
+  a zone already covers "close enough" on its own. The Conditions section explains when Distance is still
+  the right tool.
+
+### Fixed
+
+- The transparent materials (Trigger Zone, Demo Hint, Demo Transparent, Demo Interact) no longer keep a
+  shadow-casting pass, matching what URP's Lit sets up for a transparent surface.
+
 ## [0.9.1]
 
 ### Changed
