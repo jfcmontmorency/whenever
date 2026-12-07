@@ -25,12 +25,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _ContactTolerance: 0.1
+    - _HatchSpacing: 8
+    - _HatchThickness: 0.4
     - _OutlineWidth: 0.02
     - _PulseMin: 0.4
     - _PulseSpeed: 1
     - _RimPower: 3
+    - _ShowBehind: 8
     m_Colors:
     - _FillColor: {r: 1, g: 0.78, b: 0.2, a: 0.25}
+    - _HatchColor: {r: 1, g: 0.78, b: 0.2, a: 0.6}
     - _OutlineColor: {r: 1, g: 0.78, b: 0.2, a: 1}
     - _RimColor: {r: 1, g: 0.78, b: 0.2, a: 1}
   m_BuildTextureStacks: []
