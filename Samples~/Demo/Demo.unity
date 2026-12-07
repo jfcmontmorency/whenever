@@ -4061,7 +4061,7 @@ MonoBehaviour:
   exitActions: []
   holdTime: 0
   afterTrigger: 3
-  debugLog: 2
+  debugLog: 1
   showHintMaterial: 0
   hintTargetMode: 0
   hintRenderer: {fileID: 0}

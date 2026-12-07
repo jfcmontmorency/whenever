@@ -3,6 +3,16 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.1]
+
+### Changed
+
+- A Collider Event or Condition Watcher saved with the old **Debug Logging** ticked now comes back with
+  **Log** set to **Everything** (the default) instead of Fired And Exited; unticked still gives Off.
+  `DebugLogLevel`'s stored values change for this (Off = 0, Everything = 1, Fired And Exited = 2): a Log
+  already set with 0.12.0 to Fired And Exited reads back as Everything and the reverse, so set it again
+  if needed.
+
 ## [0.12.0]
 
 ### Added
