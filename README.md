@@ -3,6 +3,10 @@
 Attach ordered **Conditions** and **Actions** to a GameObject to build zone triggers and always-on
 condition watchers, without writing code.
 
+Whenever is made for Unity 6 and the **Universal Render Pipeline (URP)**. Its materials and shaders (the
+Trigger Zone prefabs' material, the Demo sample) are URP-only; the Built-in Render Pipeline and HDRP aren't
+supported.
+
 ## Components
 
 - **Collider Event** - add alongside any native Collider (mark it "Is Trigger"). Waits for something to
@@ -131,6 +135,29 @@ independent value like HP without writing a script for it.
   hint that an interaction is available, e.g. highlighting the object you can press E on until you
   actually press it. Reflects the combined Condition list result (respecting And/Or), not any single
   Condition on its own.
+  With **Add On Top** ticked, the Hint Material is put on top of the target's own materials instead of
+  replacing them - see "Highlighting with an outline" below.
+
+### Highlighting with an outline
+
+The **Material** Action (Mode **Add**) and the Hint Material (**Add On Top**) add a material **on top of**
+the object's own ones, instead of replacing them like Apply does, so the object keeps its look and gains
+whatever your material draws over and around it. **Restore Original** (or the Hint Material ending) takes
+it off again.
+
+1. Get a highlight material. The Demo sample comes with one ready to use: **Demo Hint Effect**, made with
+   the sample's **Whenever/Hint Effect** shader, which mixes four effects you can each turn off - **Fill**
+   (the object covered with a colour, up to solid), **Rim Glow** (a glow on its edges), **Outline** (a line
+   around its silhouette) and **Pulse** (all of them breathing over time). Any other shader that draws as
+   an extra material works too - one you wrote, one from Shader Graph, or an outline asset.
+2. Either use it as a **Hint Material** (Add On Top ticked) - e.g. highlight the lever you can press E on
+   until you press it - or add a **Material** Action in mode **Add** (and a **Restore Original** one in the
+   Exit Actions, with Execute Exit Actions).
+
+Things to know: the Renderer's extra material slot is drawn over its last sub-mesh, so an object made of
+several sub-meshes may only be highlighted in part. Hint Effect's outline follows the mesh, so it picks up
+the shape of a detailed mesh, and can show gaps at the corners of a hard-edged one (a cube, a crate). On a
+bumpy mesh the Rim Glow shows every bump - set its alpha to 0 for a perfectly flat Fill.
 
 ### Repeating while inside
 
@@ -214,10 +241,8 @@ For any other shape, see "Using your own shape" above.
 Import **Demo** from this package's page in the Package Manager window for a walkable scene that puts
 several Conditions, Actions, and Variables to use together.
 
-Its materials are authored for URP. On a project still using the Built-in Render Pipeline, they'll show up
-pink until you run **Window > Rendering > Render Pipeline Converter** (Unity's own built-in fixer) - a
-one-time, couple-clicks step, not something wrong with the package itself. The package's actual Conditions
-and Actions have no material/shader dependency at all; this only affects the optional Demo sample.
+Its materials and shaders are made for URP. It also includes the **Whenever/Hint Effect** shader and its
+**Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
 
 ## Gotchas
 

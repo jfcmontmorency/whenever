@@ -13,3 +13,8 @@ New Notification 036 (universfield-new-notification-036-485897.mp3)
   Author: Universfield
   Source: https://pixabay.com/sound-effects/technology-new-notification-036-485897/
   License: Pixabay Content License (https://pixabay.com/service/license-summary/)
+
+Namaqualand Boulder 06 (Models/Rock.fbx, Textures/namaqualand_boulder_06_diff_1k.jpg)
+  Authors: Greg Zaal (photography), Jenelle van Heerden (modeling), via Poly Haven
+  Source: https://polyhaven.com/a/namaqualand_boulder_06
+  License: CC0 1.0 Universal (public domain dedication, https://polyhaven.com/license)

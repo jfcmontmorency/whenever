@@ -3,6 +3,31 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0]
+
+### Added
+
+- **Add** mode on the **Material** Action, and **Add On Top** on the **Hint Material**: put a material on
+  top of the Renderer's own materials instead of replacing them. Meant for outline materials (a highlight
+  that keeps the object's look), and works with any outline shader. **Restore Original** and the end of a
+  Hint Material both take it off again. Existing Actions and Hint Materials are unchanged.
+- Demo sample: a **Whenever/Hint Effect** shader (URP) and its **Demo Hint Effect** material, made for
+  Add On Top - **Fill** (a colour over the object, up to solid), **Rim Glow**, **Outline** (around the
+  silhouette only) and **Pulse**, each one optional. Also a rock model to try it on (Poly Haven, CC0).
+- Demo sample: the **Demo Lit** shader now exposes Smoothness and Metallic, and each material can switch
+  to transparent (Surface Options) - its colour's alpha is the opacity. **Demo Interact** uses it.
+
+### Changed
+
+- **URP only.** The Built-in Render Pipeline target is removed from the Trigger Zone and Demo Shader
+  Graphs; Whenever is made for URP (Built-in RP and HDRP aren't supported). The C# components themselves
+  don't depend on any render pipeline.
+
+### Fixed
+
+- Applying a material right after adding one (or the reverse) on the same Renderer no longer mixes the
+  two: both are built from the Renderer's original materials.
+
 ## [0.8.0]
 
 ### Added

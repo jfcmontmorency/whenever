@@ -117,6 +117,9 @@ namespace JFCartier.Whenever.Editor
 
             EditorGUILayout.PropertyField(hintMaterial, new GUIContent("Material"));
 
+            SerializedProperty addsMaterial = so.FindProperty("hintAddsMaterial");
+            EditorGUILayout.PropertyField(addsMaterial, new GUIContent("Add On Top", addsMaterial.tooltip));
+
             EditorGUI.indentLevel--;
         }
 

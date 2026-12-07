@@ -1,6 +1,6 @@
 {
   "name": "com.jfcartier.whenever",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "displayName": "Whenever",
   "description": "Component-based collider/condition-driven event system: attach ordered Condition and Action components to a GameObject to build zone triggers (ColliderEvent) or continuously-evaluated watchers (ConditionWatcher).",
   "unity": "6000.0",
@@ -26,7 +26,7 @@
   "samples": [
     {
       "displayName": "Demo",
-      "description": "A walkable scene demonstrating Conditions, Actions, and Variables together. Materials are authored for URP - on Built-in RP, run Window > Rendering > Render Pipeline Converter first.",
+      "description": "A walkable scene demonstrating Conditions, Actions, and Variables together. Includes a ready-to-use highlight shader (fill, rim glow, outline, pulse) for Hint Materials. Requires URP.",
       "path": "Samples~/Demo"
     }
   ]

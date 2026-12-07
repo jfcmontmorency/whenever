@@ -8,8 +8,8 @@ namespace JFCartier.Whenever.Editor.Drawers
     /// <summary>
     /// Groups fields under "Target" and "Effect" section labels. Target Mode only shows when the owner
     /// has a ColliderEvent (Condition Watcher has no entering object, so it's locked to Specific Object).
-    /// Target Renderer shows whenever Specific Object applies. New Material only shows when Mode is Apply
-    /// - Restore Original needs nothing else, it puts back whatever Apply last remembered.
+    /// Target Renderer shows whenever Specific Object applies. New Material shows for Apply and Add
+    /// - Restore Original needs nothing else, it puts back whatever Apply or Add last remembered.
     /// </summary>
     public static class MaterialActionDrawer
     {
@@ -56,7 +56,7 @@ namespace JFCartier.Whenever.Editor.Drawers
             SerializedProperty modeProp = so.FindProperty("mode");
             DrawField(cursor.NextField(modeProp), modeProp, draw);
 
-            if ((MaterialAction.Mode)modeProp.enumValueIndex == MaterialAction.Mode.Apply)
+            if ((MaterialAction.Mode)modeProp.enumValueIndex != MaterialAction.Mode.RestoreOriginal)
             {
                 SerializedProperty newMaterialProp = so.FindProperty("newMaterial");
                 DrawField(cursor.NextField(newMaterialProp), newMaterialProp, draw);
