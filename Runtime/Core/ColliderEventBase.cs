@@ -53,7 +53,7 @@ namespace JFCartier.Whenever
         // Reused by EvaluateConditions to collect each Condition's result when logging Everything.
         private readonly List<bool> m_ConditionResults = new List<bool>();
 
-        [Tooltip("Optional. Applies a material to a target while the Conditions above aren't all met yet, and restores the original once they are (or once checking stops before they are) - a hint that an interaction is available.")]
+        [Tooltip("Optional. Applies a material to a target while the Conditions above aren't all met yet, and restores the original once they are (or once checking stops before they are) - a hint that an interaction is available. With a Hold Time, a Holding Material can take its place while the Hold Time runs.")]
         public bool showHintMaterial;
 
         [Tooltip("Used when Show Hint Material is on. Entering Objects highlights whatever triggered the zone; Specific Object always highlights the same Renderer below.")]
@@ -67,6 +67,9 @@ namespace JFCartier.Whenever
 
         [Tooltip("Keeps the target's own materials and puts the Hint Material on top of them, instead of replacing them. For a material that only draws an extra layer, such as an outline.")]
         public bool hintAddsMaterial;
+
+        [Tooltip("Optional, only with a Hold Time above 0. Shown on the same target instead of the Hint Material while the Conditions are met and the Hold Time is running - a sign to keep holding. Taken off when the Actions run, or when the Conditions stop being met (the Hint Material comes back).")]
+        public Material holdingMaterial;
 
         [Tooltip("While the zone is occupied (Condition Watcher: while the Conditions stay true), runs the Actions again every Repeat Interval seconds, re-checking the Conditions each time. Only available when After Trigger is Do Nothing or Execute Exit Actions - the other modes remove or deactivate this GameObject after the first run.")]
         public bool repeat;
@@ -111,8 +114,10 @@ namespace JFCartier.Whenever
 
             public bool FinishingRepeats;
 
-            // The Renderer currently wearing the Hint Material on behalf of this cycle, if any.
+            // The Renderer currently wearing the Hint (or Holding) Material on behalf of this cycle, if any,
+            // and which of the two it is.
             public Renderer HintRenderer;
+            public Material HintMaterial;
 
             // Debug log: the Conditions' result last logged, so only changes are logged. Null = not logged
             // yet since the cycle (re)started.
@@ -307,6 +312,8 @@ namespace JFCartier.Whenever
 
                 if (c.HoldTimer >= holdTime)
                 {
+                    // The Holding Material only lasts while the Hold Time runs.
+                    RevertHintMaterial(c);
                     c.Sequence = StartCoroutine(RunActionsCoroutine(c));
                 }
             }
@@ -643,20 +650,29 @@ namespace JFCartier.Whenever
         {
             if (!showHintMaterial) return;
 
-            Renderer renderer = conditionsMet || hintMaterial == null ? null : ResolveHintRenderer(c);
-            if (renderer == c.HintRenderer) return;
+            // Conditions not met: the hint that something can be done. Met, with a Hold Time still running:
+            // the sign to keep holding, if there is one.
+            Material material = conditionsMet ? HoldingMaterialInUse : hintMaterial;
+            Renderer renderer = material == null ? null : ResolveHintRenderer(c);
+            if (renderer == null) material = null;
+            if (renderer == c.HintRenderer && material == c.HintMaterial) return;
 
             Renderer previous = c.HintRenderer;
             c.HintRenderer = renderer;
+            c.HintMaterial = material;
 
+            // Switching from one material to the other on the same Renderer: both are built from the
+            // Renderer's remembered original, so the new one simply replaces the old.
             if (renderer != null)
             {
-                if (hintAddsMaterial) RendererMaterialOverride.Add(renderer, hintMaterial);
-                else RendererMaterialOverride.Apply(renderer, hintMaterial);
+                if (hintAddsMaterial) RendererMaterialOverride.Add(renderer, material);
+                else RendererMaterialOverride.Apply(renderer, material);
             }
 
-            RestoreIfUnused(previous);
+            if (previous != renderer) RestoreIfUnused(previous);
         }
+
+        private Material HoldingMaterialInUse => holdTime > 0f ? holdingMaterial : null;
 
         private Renderer ResolveHintRenderer(Cycle c)
         {
@@ -670,6 +686,7 @@ namespace JFCartier.Whenever
         {
             Renderer previous = c.HintRenderer;
             c.HintRenderer = null;
+            c.HintMaterial = null;
             RestoreIfUnused(previous);
         }
 

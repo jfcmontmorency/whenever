@@ -75,19 +75,32 @@ namespace JFCartier.Whenever.ShowcaseTests
             Assert.AreEqual(closed, door.position.y, 0.05f, "didn't close");
         }
 
+        // The material on top (Add On Top puts the highlight last), without Unity's "(Instance)" suffix.
+        private static string LastMaterial(Renderer renderer)
+        {
+            Material[] materials = renderer.sharedMaterials;
+            return materials[materials.Length - 1].name.Replace(" (Instance)", "");
+        }
+
         [UnityTest]
         public IEnumerator Lever_NeedsEHeld()
         {
             var lamp = Find("2. Hold The Lever/Lamp").GetComponent<Light>();
+            var handle = Find("2. Hold The Lever/Lever/Pivot/Handle").GetComponent<Renderer>();
             yield return EnterZone("2. Hold The Lever/Lever Zone");
 
             yield return new WaitForSeconds(2f);
             Assert.IsFalse(lamp.enabled, "on without holding E");
+            Assert.AreEqual("Demo Hint Effect", LastMaterial(handle), "no hint on the lever");
 
             Hold(Key.E);
-            yield return new WaitForSeconds(2.2f);
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual("Showcase Holding", LastMaterial(handle), "not green while holding");
+
+            yield return new WaitForSeconds(1.7f);
             Release();
             Assert.IsTrue(lamp.enabled, "still off after holding E");
+            Assert.AreEqual("Showcase Gold", LastMaterial(handle), "still highlighted after it was pulled");
         }
 
         [UnityTest]
@@ -128,6 +141,15 @@ namespace JFCartier.Whenever.ShowcaseTests
             m_Player.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             yield return new WaitForSeconds(1.5f);
             Assert.Less(statue.position.z, start - 1f, "didn't move while not watched");
+
+            // Closer now: looking up at its head, its feet are off the bottom of the screen - it's still
+            // being watched.
+            m_Player.transform.rotation = Quaternion.identity;
+            Camera.main.transform.LookAt(Find("5. Don't Look Away/Statue/Head"));
+            yield return new WaitForSeconds(0.5f);
+            float watched = statue.position.z;
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(watched, statue.position.z, 0.01f, "moved while its head was watched");
         }
 
         [UnityTest]

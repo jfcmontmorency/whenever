@@ -31,6 +31,13 @@ namespace JFCartier.Whenever.Tests
             return go;
         }
 
+        /// <summary>Destroys the object after the test, like everything made by the other helpers.</summary>
+        protected T Track<T>(T created) where T : Object
+        {
+            m_Created.Add(created);
+            return created;
+        }
+
         protected T MakeAsset<T>() where T : ScriptableObject
         {
             var asset = ScriptableObject.CreateInstance<T>();

@@ -163,6 +163,10 @@ independent value like HP without writing a script for it.
   Condition on its own.
   With **Add On Top** ticked, the Hint Material is put on top of the target's own materials instead of
   replacing them - see "Highlighting with an outline" below.
+  With a **Hold Time** above 0, **While Holding** appears: a second material shown on the same target, in
+  place of the Hint Material, while the Conditions are met and the Hold Time is running - a sign to keep
+  holding (the Showcase lever turns green). It comes off when the Actions run; let go before the end and
+  the Hint Material comes back. Either one can be left empty.
 - **Debug** (folded) - **Gizmo Color**, the colour of the zone in the Scene view (Collider Events), and
   **Log**, what to write to the Console:
   - **Off** - nothing.
@@ -192,7 +196,11 @@ it off again.
 
 Things to know: the Renderer's extra material slot is drawn over its last sub-mesh, so an object made of
 several sub-meshes may only be highlighted in part. Hint Effect's outline follows the mesh, so it picks up
-the shape of a detailed mesh, and can show gaps at the corners of a hard-edged one (a cube, a crate). On a
+the shape of a detailed mesh. On a hard-edged one (a cube, a cylinder) it would split open at the edges:
+with **Smooth Outline Corners** on (the default), Whenever closes those gaps when it puts the material on.
+That needs a Mesh Renderer whose mesh is readable (**Read/Write** in the model's import settings - Unity's
+built-in Cube, Cylinder and so on already are); otherwise, on a Skinned Mesh Renderer, or with the material
+put on by hand, the gaps can show. On a
 bumpy mesh the Rim Glow shows every bump - set its alpha to 0 for a perfectly flat Fill. **Contact
 Tolerance** is how far the object can sink into what it rests on (the ground) before that part counts as
 hidden: raise it if stripes or a broken outline show along the base of an object half-buried in the ground.
