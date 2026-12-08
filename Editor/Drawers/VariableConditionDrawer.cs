@@ -7,7 +7,8 @@ namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Hides Operator/Threshold until a Variable is picked (their meaning depends on its type). Bool gets
-    /// a plain Value checkbox and String gets an Equals/Not Equals choice instead of Operator - Greater
+    /// a plain Value checkbox and String gets an Equals/Not Equals choice (plus Ignore Case / Ignore Outer
+    /// Spaces) instead of Operator - Greater
     /// Than/Less Than doesn't mean anything useful for either.
     /// </summary>
     public static class VariableConditionDrawer
@@ -46,6 +47,16 @@ namespace JFCartier.Whenever.Editor.Drawers
                     SerializedProperty stringProp = so.FindProperty("stringThreshold");
                     Rect stringRect = cursor.NextField(stringProp);
                     if (draw) EditorGUI.PropertyField(stringRect, stringProp, new GUIContent("Value"));
+
+                    SerializedProperty ignoreCaseProp = so.FindProperty("ignoreCase");
+                    Rect ignoreCaseRect = cursor.NextField(ignoreCaseProp);
+                    if (draw) EditorGUI.PropertyField(ignoreCaseRect, ignoreCaseProp, new GUIContent("Ignore Case",
+                        "\"Sesame\" and \"sesame\" count as the same - handy for a word the player types."));
+
+                    SerializedProperty trimProp = so.FindProperty("trimSpaces");
+                    Rect trimRect = cursor.NextField(trimProp);
+                    if (draw) EditorGUI.PropertyField(trimRect, trimProp, new GUIContent("Ignore Outer Spaces",
+                        "Spaces at the start and end are ignored, so \"sesame \" still matches \"sesame\"."));
                     break;
 
                 case FloatVariable _:

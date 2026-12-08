@@ -18,6 +18,12 @@ namespace JFCartier.Whenever
         public bool boolThreshold;
         public string stringThreshold;
 
+        [Tooltip("Text only: \"Sesame\" and \"sesame\" count as the same - handy for a word the player types.")]
+        public bool ignoreCase;
+
+        [Tooltip("Text only: spaces at the start and end are ignored, so \"sesame \" still matches \"sesame\".")]
+        public bool trimSpaces;
+
         public override bool Evaluate()
         {
             switch (targetVariable)
@@ -36,7 +42,7 @@ namespace JFCartier.Whenever
                 case StringVariable s:
                     // Alphabetical ordering (Greater Than/Less Than) rarely means anything for named
                     // states, so text gets its own Equals/Not Equals/Starts With/Ends With choice.
-                    return ComparisonUtility.Compare(s.RuntimeValue, stringThreshold, textOperator);
+                    return ComparisonUtility.Compare(s.RuntimeValue, stringThreshold, textOperator, ignoreCase, trimSpaces);
 
                 default:
                     return false;

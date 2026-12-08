@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.0]
+
+### Added
+
+- **Variable Condition** on a String Variable: **Ignore Case** and **Ignore Outer Spaces** options, for
+  checking text the player typed (both off by default, so existing comparisons don't change).
+
 ## [0.14.0]
 
 ### Added
