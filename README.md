@@ -327,6 +327,21 @@ A few things that aren't bugs, but are easy to trip over:
   default Cylinder primitive gets a Capsule Collider, rounded ends included. The zone gizmo (Debug > Gizmo Color) draws
   the real collider shape, so a "cylinder" zone will show (and behave) like a capsule.
 
+## Tests
+
+The package comes with Play Mode tests (`Tests/Runtime`). To run them in a project, add the package to its
+`testables` in `Packages/manifest.json`:
+
+```json
+"testables": [ "com.jfcartier.whenever" ]
+```
+
+then open **Window > General > Test Runner**, or run them without opening the editor:
+
+```bash
+Unity -batchmode -nographics -projectPath <project> -runTests -testPlatform PlayMode -testResults results.xml
+```
+
 ## Credits
 
 Initially built starting from the concept behind Alexander Scott's

@@ -64,10 +64,8 @@ namespace JFCartier.Whenever
         // "destroyed since" (do nothing), which look the same once the object is gone.
         private bool m_HadTarget;
         private Rigidbody m_SuspendedRigidbody;
-        private bool m_SuspendedRigidbodyWasKinematic;
         private CharacterController m_SuspendedController;
         private Rigidbody2D m_SuspendedRigidbody2D;
-        private RigidbodyType2D m_SuspendedRigidbody2DBodyType;
 
         public override void Execute()
         {
@@ -88,6 +86,13 @@ namespace JFCartier.Whenever
             }
 
             RestoreRigidbody();
+        }
+
+        // Disabling or destroying this GameObject stops the animation's coroutine: put the target's physics
+        // back now, or a Rigidbody would stay kinematic for good.
+        private void OnDisable()
+        {
+            CancelExecution();
         }
 
         public override void OnAwake()
@@ -139,51 +144,52 @@ namespace JFCartier.Whenever
         {
             if (!cancelPhysicsWhileMoving) return;
 
+            // Shared with every other Transform Action moving the same object, so the original state is
+            // only put back once the last of them is done - see PhysicsSuspension.
             Rigidbody rb = targetTransform.GetComponent<Rigidbody>();
             if (rb != null)
             {
+                PhysicsSuspension.Suspend(rb);
                 m_SuspendedRigidbody = rb;
-                m_SuspendedRigidbodyWasKinematic = rb.isKinematic;
-                rb.isKinematic = true;
             }
 
             // Same idea for a 2D Rigidbody: switch it to Kinematic for the duration of the move.
             Rigidbody2D rb2D = targetTransform.GetComponent<Rigidbody2D>();
             if (rb2D != null)
             {
+                PhysicsSuspension.Suspend(rb2D);
                 m_SuspendedRigidbody2D = rb2D;
-                m_SuspendedRigidbody2DBodyType = rb2D.bodyType;
-                rb2D.bodyType = RigidbodyType2D.Kinematic;
             }
 
             // A CharacterController fights direct Transform edits while enabled - it re-asserts its own
             // collision-resolved position, which can make a Set look like it silently did nothing.
             // Disabling it for the duration of the move is the standard way to teleport one reliably.
             CharacterController controller = targetTransform.GetComponent<CharacterController>();
-            if (controller != null && controller.enabled)
+            if (controller != null && PhysicsSuspension.Suspend(controller))
             {
                 m_SuspendedController = controller;
-                controller.enabled = false;
             }
         }
 
         private void RestoreRigidbody()
         {
-            if (m_SuspendedRigidbody != null)
+            // Checked with ReferenceEquals, not != null: a component destroyed meanwhile must still be
+            // counted down, or it would stay in PhysicsSuspension's lists.
+            if (!ReferenceEquals(m_SuspendedRigidbody, null))
             {
-                m_SuspendedRigidbody.isKinematic = m_SuspendedRigidbodyWasKinematic;
+                PhysicsSuspension.Restore(m_SuspendedRigidbody);
                 m_SuspendedRigidbody = null;
             }
 
-            if (m_SuspendedRigidbody2D != null)
+            if (!ReferenceEquals(m_SuspendedRigidbody2D, null))
             {
-                m_SuspendedRigidbody2D.bodyType = m_SuspendedRigidbody2DBodyType;
+                PhysicsSuspension.Restore(m_SuspendedRigidbody2D);
                 m_SuspendedRigidbody2D = null;
             }
 
-            if (m_SuspendedController != null)
+            if (!ReferenceEquals(m_SuspendedController, null))
             {
-                m_SuspendedController.enabled = true;
+                PhysicsSuspension.Restore(m_SuspendedController);
                 m_SuspendedController = null;
             }
         }
