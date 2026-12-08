@@ -31,6 +31,7 @@ namespace JFCartier.Whenever.Editor
             Register(typeof(VariableCondition), VariableConditionDrawer.Draw, VariableConditionDrawer.GetHeight);
             Register(typeof(MaterialAction), MaterialActionDrawer.Draw, MaterialActionDrawer.GetHeight);
             Register(typeof(GameObjectAction), GameObjectActionDrawer.Draw, GameObjectActionDrawer.GetHeight);
+            Register(typeof(ComponentAction), ComponentActionDrawer.Draw, ComponentActionDrawer.GetHeight);
             Register(typeof(SceneAction), SceneActionDrawer.Draw, SceneActionDrawer.GetHeight);
             Register(typeof(RigidbodyAction), RigidbodyActionDrawer.Draw, RigidbodyActionDrawer.GetHeight);
             Register(typeof(Rigidbody2DAction), Rigidbody2DActionDrawer.Draw, Rigidbody2DActionDrawer.GetHeight);

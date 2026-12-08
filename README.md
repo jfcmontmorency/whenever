@@ -91,8 +91,12 @@ Not applies to the single condition it's on, not to the ones around it: with **A
 
 ## Actions
 
-Animation, Audio, Scene, GameObject, Material, Rigidbody, Rigidbody 2D, Transform, Variable, Invoke Events,
-Instantiate Prefab, Wait.
+Animation, Audio, Scene, GameObject, Component, Material, Rigidbody, Rigidbody 2D, Transform, Variable,
+Invoke Events, Instantiate Prefab, Wait.
+
+**GameObject** enables, disables, toggles or destroys a whole object. **Component** enables, disables or
+toggles just one of its components - a Light, a Collider, a Renderer, an Audio Source, one of your own
+scripts: pick the Target, then the component from the list of those that can be turned on and off.
 
 A Condition or Action missing something it needs - an empty Target, a Transform Action with nothing ticked,
 a Distance that can never be true - shows a yellow warning under its fields, or a warning icon in its
@@ -260,7 +264,8 @@ Two limits, both because Actions are shared by all the objects:
   instant changes, or keep Trigger For on Zone.
 - **Audio** plays one AudioSource, so objects share it - they don't each get a sound of their own.
 
-Material, Rigidbody, Variable, Invoke Events, Instantiate Prefab and GameObject Actions have no such limit.
+Material, Rigidbody, Variable, Invoke Events, Instantiate Prefab, GameObject and Component Actions have no
+such limit.
 
 ### Several Collider Events on one object
 

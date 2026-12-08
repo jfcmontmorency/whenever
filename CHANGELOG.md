@@ -3,6 +3,15 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.0]
+
+### Added
+
+- **Component** Action: enables, disables or toggles one component (a Light, a Collider, a Renderer, one of
+  your scripts...) without touching the rest of its GameObject. The component is picked from a list of the
+  Target's components that can be turned on and off.
+- **GameObject** Action: new **Toggle** operation (enabled if it was disabled, and the other way around).
+
 ## [0.15.0]
 
 ### Added
