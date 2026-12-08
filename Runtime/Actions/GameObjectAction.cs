@@ -3,15 +3,17 @@ using UnityEngine;
 namespace JFCartier.Whenever
 {
     /// <summary>
-    /// Enables, disables, or destroys a GameObject.
+    /// Enables, disables, toggles, or destroys a GameObject.
     /// </summary>
     public sealed class GameObjectAction : ActionBase
     {
+        // Explicit values: Toggle was added after Destroy, and the number is what's saved in scenes.
         public enum Operation
         {
-            Enable,
-            Disable,
-            Destroy,
+            Enable = 0,
+            Disable = 1,
+            Toggle = 3,
+            Destroy = 2,
         }
 
         public TargetMode targetMode = TargetMode.SpecificObject;
@@ -45,6 +47,10 @@ namespace JFCartier.Whenever
 
                 case Operation.Disable:
                     go.SetActive(false);
+                    break;
+
+                case Operation.Toggle:
+                    go.SetActive(!go.activeSelf);
                     break;
 
                 case Operation.Destroy:
