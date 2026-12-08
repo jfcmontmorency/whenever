@@ -37,7 +37,7 @@ namespace JFCartier.Whenever.Tools
         private static Font s_Font;
         private static AudioClip s_Sound;
         private static Material s_Transparent, s_Dark, s_Grid, s_HintEffect, s_ConditionMet;
-        private static Material s_Wood, s_Gold, s_Stone, s_Lava, s_Metal;
+        private static Material s_Wood, s_Gold, s_Stone, s_Lava, s_Metal, s_Holding;
         private static Transform s_Root;
         private static GameObject s_Player;
         private static readonly List<ColliderEventBase> s_Events = new List<ColliderEventBase>();
@@ -119,13 +119,13 @@ namespace JFCartier.Whenever.Tools
             Move(zone, zone.ExitActions, door.transform, door.transform.position, 0.8f);
         }
 
-        // Hold Time + a Held key, with the Hint Effect on the lever until it's done - partly hidden behind a
-        // pillar, so the hatching shows through.
+        // Hold Time + a Held key, with the Hint Effect on the lever until E is pressed, then a green Holding
+        // Material until it's done - partly hidden behind a pillar, so the hatching shows through.
         private static void HoldTheLever(Vector3 at)
         {
             Transform station = Station("2. Hold The Lever", at,
-                "Hold E for 1.5 seconds.\nThe lever glows until it's pulled -\neven through the pillar.",
-                "Input (Held) + Hold Time  -  Hint Material");
+                "Hold E for 1.5 seconds.\nThe lever glows, even through the pillar,\nand turns green while you hold.",
+                "Input (Held) + Hold Time  -  Hint Material + While Holding");
 
             GameObject lever = Make("Lever", station, new Vector3(0f, 0f, 3f));
             Box("Base", lever.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1f, 0.5f, 1f), s_Metal);
@@ -142,6 +142,7 @@ namespace JFCartier.Whenever.Tools
             zone.hintTargetMode = TargetMode.SpecificObject;
             zone.hintRenderer = handle.GetComponent<Renderer>();
             zone.hintMaterial = s_HintEffect;
+            zone.holdingMaterial = s_Holding;
             zone.hintAddsMaterial = true;
 
             var key = Add<InputCondition>(zone, zone.Conditions);
@@ -788,6 +789,35 @@ namespace JFCartier.Whenever.Tools
             s_Stone = Lit("Showcase Stone", new Color(0.5f, 0.5f, 0.52f));
             s_Metal = Lit("Showcase Metal", new Color(0.35f, 0.4f, 0.45f), metallic: 0.6f);
             s_Lava = Lit("Showcase Lava", new Color(0.9f, 0.25f, 0.05f), emission: new Color(1.5f, 0.35f, 0.05f));
+            s_Holding = HoldingEffect();
+        }
+
+        /// <summary>
+        /// The Hint Effect in green, filled in more and pulsing fast: the lever's "keep holding" look, in
+        /// Materials/Showcase - created once, then reused (same GUID).
+        /// </summary>
+        private static Material HoldingEffect()
+        {
+            string folder = EnsureFolder("Materials", "Showcase");
+            string path = $"{folder}/Showcase Holding.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(s_HintEffect.shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.CopyPropertiesFromMaterial(s_HintEffect);
+            var green = new Color(0.35f, 1f, 0.45f);
+            material.SetColor("_FillColor", new Color(green.r, green.g, green.b, 0.45f));
+            material.SetColor("_RimColor", new Color(green.r, green.g, green.b, 1f));
+            material.SetColor("_OutlineColor", new Color(green.r, green.g, green.b, 1f));
+            material.SetColor("_HatchColor", new Color(green.r, green.g, green.b, 0.6f));
+            material.SetFloat("_OutlineWidth", 0.03f);
+            material.SetFloat("_PulseSpeed", 3f);
+            material.SetFloat("_PulseMin", 0.3f);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         private static T Load<T>(string relativePath) where T : Object

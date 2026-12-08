@@ -33,6 +33,7 @@ Material:
     - _PulseSpeed: 1
     - _RimPower: 3
     - _ShowBehind: 8
+    - _SmoothOutline: 1
     m_Colors:
     - _FillColor: {r: 1, g: 0.78, b: 0.2, a: 0.25}
     - _HatchColor: {r: 1, g: 0.78, b: 0.2, a: 0.6}

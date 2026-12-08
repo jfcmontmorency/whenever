@@ -32,6 +32,7 @@ namespace JFCartier.Whenever
             Material[] materials = new Material[original.Length];
             for (int i = 0; i < materials.Length; i++) materials[i] = material;
             renderer.materials = materials;
+            UpdateOutlineNormals(renderer, material);
         }
 
         /// <summary>
@@ -49,6 +50,15 @@ namespace JFCartier.Whenever
             for (int i = 0; i < original.Length; i++) materials[i] = original[i];
             materials[original.Length] = material;
             renderer.materials = materials;
+            UpdateOutlineNormals(renderer, material);
+        }
+
+        // An outline material (Whenever's Hint Effect) gets gap-free directions to push the mesh along;
+        // anything else gets the Renderer's own vertex streams back.
+        private static void UpdateOutlineNormals(Renderer renderer, Material material)
+        {
+            if (SmoothOutlineNormals.Wants(material)) SmoothOutlineNormals.Attach(renderer);
+            else SmoothOutlineNormals.Detach(renderer);
         }
 
         // Only remember the first Apply/Add - a second one before a Restore (e.g. re-entering before the
@@ -73,6 +83,8 @@ namespace JFCartier.Whenever
                 renderer.materials = original;
                 s_Originals.Remove(renderer);
             }
+
+            SmoothOutlineNormals.Detach(renderer);
         }
     }
 }

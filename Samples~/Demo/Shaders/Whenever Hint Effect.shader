@@ -9,8 +9,12 @@
 //   - Pulse: all of the above breathing over time.
 // Set an effect's colour alpha (or the Outline Width) to 0 to turn it off.
 //
-// Universal Render Pipeline only. The outline follows the mesh's normals, so on hard-edged meshes (a cube,
-// a crate) it can show gaps at the corners - smooth meshes give a clean line.
+// Universal Render Pipeline only. The outline follows the mesh's normals. On hard-edged meshes (a cube, a
+// cylinder) those split apart at the edges and leave gaps - with Smooth Outline Corners on, Whenever closes
+// them when it puts the material on (Hint Material, Material Action) by giving the vertices shared
+// directions (UV channel 7, through the Renderer's additional vertex streams). That needs a MeshRenderer
+// whose mesh has Read/Write turned on; put on by hand, or on a Skinned Mesh Renderer, the plain normals are
+// used.
 Shader "Whenever/Hint Effect"
 {
     Properties
@@ -25,6 +29,7 @@ Shader "Whenever/Hint Effect"
         [Header(Outline)]
         _OutlineColor ("Outline Color", Color) = (1, 0.78, 0.2, 1)
         _OutlineWidth ("Outline Width (metres)", Range(0, 0.1)) = 0.02
+        [ToggleUI] _SmoothOutline ("Smooth Outline Corners", Float) = 1
 
         [Header(Behind Objects)]
         // The values are the Outline pass's depth test: 8 = Always (seen through everything), 4 = Less Equal.
@@ -58,6 +63,7 @@ Shader "Whenever/Hint Effect"
             half _RimPower;
             half4 _OutlineColor;
             float _OutlineWidth;
+            float _SmoothOutline;
             float _ShowBehind;
             half4 _HatchColor;
             float _HatchSpacing;
@@ -272,6 +278,9 @@ Shader "Whenever/Hint Effect"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                // Set by Whenever (Smooth Outline Corners): xyz = a direction shared by every vertex at the
+                // same place, w = how far to stretch it. All zero when it isn't there.
+                float4 smoothNormalOS : TEXCOORD7;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -289,8 +298,16 @@ Shader "Whenever/Hint Effect"
 
                 // Pushed out in world space, so the width stays in metres whatever the object's scale.
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-                positionWS += normalWS * _OutlineWidth;
+                float3 normalOS = input.normalOS;
+                float stretch = 1;
+                if (_SmoothOutline > 0.5 && input.smoothNormalOS.w > 0)
+                {
+                    normalOS = input.smoothNormalOS.xyz;
+                    stretch = input.smoothNormalOS.w;
+                }
+
+                float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                positionWS += normalWS * (_OutlineWidth * stretch);
 
                 output.positionCS = TransformWorldToHClip(TowardsCamera(positionWS));
                 return output;

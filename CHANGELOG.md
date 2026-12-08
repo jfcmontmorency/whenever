@@ -3,6 +3,26 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.18.0]
+
+### Added
+
+- **While Holding** (Hint Material, shown when Hold Time is above 0): a material put on the hint's target
+  instead of the Hint Material while the Conditions are met and the Hold Time is running, so the player can
+  see they have to keep holding. Taken off when the Actions run; the Hint Material comes back if the
+  Conditions stop being met first. The Showcase lever turns green while E is held.
+
+### Fixed
+
+- **Hint Effect**'s Outline no longer splits open at the hard edges of a mesh (a cylinder's rims, a cube's
+  corners): put on by a Hint Material or a Material Action, every vertex at the same place is now pushed out
+  in the same direction. New **Smooth Outline Corners** option on the shader, on by default. Needs a Mesh
+  Renderer with a readable mesh (Read/Write) - a warning says so otherwise.
+- **Looking At** now sees an object as soon as any part of it is on screen (the box around its Renderers),
+  not only its pivot: a statue whose feet were below the bottom of the screen counted as unseen while you
+  were looking at its head. Its obstacle check also ignores triggers - an invisible zone no longer hides
+  what's behind it.
+
 ## [0.17.0]
 
 ### Added

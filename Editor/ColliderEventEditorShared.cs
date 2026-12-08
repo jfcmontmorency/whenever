@@ -111,7 +111,7 @@ namespace JFCartier.Whenever.Editor
         /// <summary>
         /// Target Mode only shows when the owner is a Collider Event (Condition Watcher has no entering
         /// object, so it's locked to Specific Object). Target/Material only show once Show Hint Material
-        /// is on.
+        /// is on, and While Holding only with a Hold Time above 0.
         /// </summary>
         public static void DrawHintMaterial(SerializedObject so, SerializedProperty showHintMaterial, SerializedProperty hintTargetMode, SerializedProperty hintRenderer, SerializedProperty hintMaterial)
         {
@@ -138,6 +138,14 @@ namespace JFCartier.Whenever.Editor
             }
 
             EditorGUILayout.PropertyField(hintMaterial, new GUIContent("Material"));
+
+            // Only a Hold Time leaves a moment between the Conditions being met and the Actions running.
+            SerializedProperty holdTime = so.FindProperty("holdTime");
+            if (holdTime.hasMultipleDifferentValues || holdTime.floatValue > 0f)
+            {
+                SerializedProperty holdingMaterial = so.FindProperty("holdingMaterial");
+                EditorGUILayout.PropertyField(holdingMaterial, new GUIContent("While Holding", holdingMaterial.tooltip));
+            }
 
             SerializedProperty addsMaterial = so.FindProperty("hintAddsMaterial");
             EditorGUILayout.PropertyField(addsMaterial, new GUIContent("Add On Top", addsMaterial.tooltip));
