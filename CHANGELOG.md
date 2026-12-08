@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.17.0]
+
+### Added
+
+- **Showcase** scene in the Demo sample: twelve stations, each a small game situation built without code
+  (sliding door, lever with Hint Effect, key and locked door, a statue that moves while you don't look,
+  bell, password typed in an Input Field, lava with respawn, a timed sequence, crates handled one by one,
+  a chest with two Collider Events, a switch). Each station's board says what to do and what it uses.
+
+### Fixed
+
+- A **Collider Event** (3D or 2D) now notices that an object has left when Unity sends no exit event because
+  its collider was turned off, moved and turned back on - a CharacterController teleported out of the zone
+  by a Transform Action, for example. The zone used to stay occupied: Exit Actions never ran, and Repeat kept
+  going after the object was gone.
+
 ## [0.16.2]
 
 ### Fixed
