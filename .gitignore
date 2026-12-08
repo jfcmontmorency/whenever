@@ -1,4 +1,5 @@
 .DS_Store
 
-# The global gitignore's "*~" backup-file rule accidentally matches this UPM convention folder name.
+# The global gitignore's "*~" backup-file rule accidentally matches these folder names (UPM ignores folders ending in ~).
 !Samples~/
+!Tools~/

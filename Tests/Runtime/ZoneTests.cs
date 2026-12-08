@@ -65,6 +65,53 @@ namespace JFCartier.Whenever.Tests
             Assert.AreEqual(1, exited.Count);
         }
 
+        // A CharacterController teleported out (turned off, moved, turned back on - what a Transform Action
+        // does) gets no exit event from Unity: the zone must still notice it has left (0.17.0).
+        [UnityTest]
+        public IEnumerator Zone_SeesACharacterControllerTeleportedOut()
+        {
+            ColliderEvent zone = MakeZone();
+            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
+            AddCounter(zone.gameObject, zone.Actions);
+            Counter exited = AddCounter(zone.gameObject, zone.ExitActions);
+
+            GameObject character = Make("Character", Outside);
+            var controller = character.AddComponent<CharacterController>();
+            yield return Settle();
+
+            character.transform.position = Vector3.zero;
+            yield return Settle();
+
+            controller.enabled = false;
+            character.transform.position = Outside;
+            controller.enabled = true;
+            yield return Settle();
+
+            Assert.AreEqual(1, exited.Count, "the zone still thinks it's inside");
+        }
+
+        // Turned off while being moved inside the zone (an animated Transform Action): still inside.
+        [UnityTest]
+        public IEnumerator Zone_KeepsACharacterControllerMovedInside()
+        {
+            ColliderEvent zone = MakeZone();
+            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
+            AddCounter(zone.gameObject, zone.Actions);
+            Counter exited = AddCounter(zone.gameObject, zone.ExitActions);
+
+            GameObject character = Make("Character", Vector3.zero);
+            var controller = character.AddComponent<CharacterController>();
+            yield return Settle();
+
+            controller.enabled = false;
+            character.transform.position = new Vector3(0.5f, 0f, 0f);
+            yield return Settle();
+            controller.enabled = true;
+            yield return Settle();
+
+            Assert.AreEqual(0, exited.Count, "left while it never did");
+        }
+
         [UnityTest]
         public IEnumerator Zone_HoldTime_DelaysTheActions()
         {

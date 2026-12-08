@@ -92,8 +92,10 @@ namespace JFCartier.Whenever
         /// </summary>
         private sealed class Cycle
         {
-            // Each Object mode only: the object this cycle belongs to. The Zone cycle follows collidingObject.
+            // Each Object mode only: the object this cycle belongs to, and the collider it entered with. The
+            // Zone cycle follows collidingObject.
             public GameObject Target;
+            public Component EnteredCollider;
 
             public bool Checking;
             public bool HasFired;
@@ -320,12 +322,19 @@ namespace JFCartier.Whenever
         /// Each Object mode: something entered the zone. Gives it a cycle of its own, which starts checking
         /// straight away. Does nothing if that object already has one.
         /// </summary>
-        protected void ObjectEntered(GameObject go)
+        protected void ObjectEntered(GameObject go, Component collider)
         {
             if (go == null || FindObjectCycle(go) != null) return;
 
-            m_ObjectCycles.Add(new Cycle { Target = go, Checking = true });
+            m_ObjectCycles.Add(new Cycle { Target = go, EnteredCollider = collider, Checking = true });
         }
+
+        /// <summary>
+        /// False once the object that entered with this collider is clearly no longer inside, though Unity sent
+        /// no exit event - it doesn't for a collider turned off and back on somewhere else (a CharacterController
+        /// teleported out of the zone). Collider Events check the bounds; Condition Watchers have no zone.
+        /// </summary>
+        protected virtual bool IsStillInside(Component collider) => true;
 
         /// <summary>
         /// Each Object mode: something left the zone. Ends its cycle the way leaving ends the zone's in Zone
@@ -369,14 +378,14 @@ namespace JFCartier.Whenever
 
         private void UpdateObjectCycles()
         {
-            // Unity sends no exit event for an object that is destroyed or deactivated while inside, so
-            // those cycles end here, as if the object had walked out.
+            // Unity sends no exit event for an object that is destroyed or deactivated while inside, or moved
+            // out with its collider turned off, so those cycles end here, as if the object had walked out.
             for (int i = m_ObjectCycles.Count - 1; i >= 0; i--)
             {
                 if (i >= m_ObjectCycles.Count) continue;
 
                 Cycle c = m_ObjectCycles[i];
-                if (c.Target == null || !c.Target.activeInHierarchy)
+                if (c.Target == null || !c.Target.activeInHierarchy || !IsStillInside(c.EnteredCollider))
                 {
                     EndObjectCycle(c);
                 }

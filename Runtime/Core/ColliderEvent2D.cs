@@ -29,6 +29,22 @@ namespace JFCartier.Whenever
         {
             base.Start();
             m_Collider = GetComponent<Collider2D>();
+            m_Occupants.IsStillInside = IsStillInside;
+        }
+
+        // A safety net for the exit Unity doesn't send when an object's collider is turned off, moved and
+        // turned back on (a CharacterController teleported by a Transform Action): once it doesn't even overlap
+        // the zone's bounds, it has left. Bounds are a little larger than the shapes, so this never drops an
+        // object that is really inside. While its collider is off it can't be told, so it's kept - an
+        // object carried across the zone with its collider off (an animated move) stays inside.
+        protected override bool IsStillInside(Component entered)
+        {
+            if (!(entered is Collider2D other) || other == null || m_Collider == null) return true;
+            if (!other.enabled || !m_Collider.enabled) return true;
+
+            // 2D physics ignores depth: only X and Y count.
+            Bounds a = other.bounds, b = m_Collider.bounds;
+            return a.min.x <= b.max.x && a.max.x >= b.min.x && a.min.y <= b.max.y && a.max.y >= b.min.y;
         }
 
         // Only Collider Event and Collider Event 2D can give each object its own run (Trigger For).
@@ -78,11 +94,11 @@ namespace JFCartier.Whenever
 
             if (EachObject)
             {
-                ObjectEntered(other.gameObject);
+                ObjectEntered(other.gameObject, other);
                 return;
             }
 
-            m_Occupants.Enter(other.gameObject);
+            m_Occupants.Enter(other.gameObject, other);
             collidingObject = other.gameObject;
             BeginChecking();
         }

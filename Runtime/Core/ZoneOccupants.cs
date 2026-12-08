@@ -10,11 +10,23 @@ namespace JFCartier.Whenever
     /// latest one still inside.
     ///
     /// Unity sends no exit event for an object that is destroyed or deactivated while overlapping a trigger,
-    /// so such objects are dropped as soon as they're looked at (see Latest and IsEmpty).
+    /// nor for one whose collider is turned off and back on somewhere else (a CharacterController teleported
+    /// out of the zone), so such objects are dropped as soon as they're looked at (see Latest and IsEmpty).
     /// </summary>
     internal sealed class ZoneOccupants
     {
-        private readonly List<GameObject> m_Objects = new List<GameObject>();
+        private struct Entry
+        {
+            public GameObject Object;
+            public Component Collider;
+        }
+
+        private readonly List<Entry> m_Objects = new List<Entry>();
+
+        /// <summary>
+        /// Given the collider an object entered with, false once it's clearly no longer inside. Set by the zone.
+        /// </summary>
+        public System.Func<Component, bool> IsStillInside;
 
         /// <summary>
         /// The object that entered most recently and is still inside, or null if the zone is empty.
@@ -24,7 +36,7 @@ namespace JFCartier.Whenever
             get
             {
                 Prune();
-                return m_Objects.Count > 0 ? m_Objects[m_Objects.Count - 1] : null;
+                return m_Objects.Count > 0 ? m_Objects[m_Objects.Count - 1].Object : null;
             }
         }
 
@@ -45,11 +57,11 @@ namespace JFCartier.Whenever
         /// <summary>
         /// Adds an object (it becomes the latest). Does nothing if it is already tracked.
         /// </summary>
-        public void Enter(GameObject go)
+        public void Enter(GameObject go, Component collider)
         {
             if (go == null || Contains(go)) return;
 
-            m_Objects.Add(go);
+            m_Objects.Add(new Entry { Object = go, Collider = collider });
         }
 
         public void Exit(GameObject go)
@@ -69,7 +81,7 @@ namespace JFCartier.Whenever
         {
             for (int i = 0; i < m_Objects.Count; i++)
             {
-                if (ReferenceEquals(m_Objects[i], go)) return i;
+                if (ReferenceEquals(m_Objects[i].Object, go)) return i;
             }
 
             return -1;
@@ -79,9 +91,10 @@ namespace JFCartier.Whenever
         {
             for (int i = m_Objects.Count - 1; i >= 0; i--)
             {
-                GameObject go = m_Objects[i];
+                GameObject go = m_Objects[i].Object;
 
-                if (go == null || !go.activeInHierarchy)
+                if (go == null || !go.activeInHierarchy
+                    || (IsStillInside != null && !IsStillInside(m_Objects[i].Collider)))
                 {
                     m_Objects.RemoveAt(i);
                 }

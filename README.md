@@ -298,8 +298,14 @@ For any other shape, see "Using your own shape" above.
 
 ## Sample
 
-Import **Demo** from this package's page in the Package Manager window for a walkable scene that puts
-several Conditions, Actions, and Variables to use together.
+Import **Demo** from this package's page in the Package Manager window. It has two walkable scenes:
+
+- **Demo** - one station per Condition and Action, to see each of them on its own.
+- **Showcase** - twelve small game situations that combine them: a door that opens and closes, a lever to
+  hold with a highlight, a key and a locked door, a statue that moves while you don't look, a password to
+  type, lava that hurts and respawns you, a timed sequence, crates handled one by one, two Collider Events
+  on one chest, a switch. Each station's board says what to do and which options it uses - and nothing in
+  it needs code.
 
 Its materials and shaders are made for URP. It also includes the **Whenever/Hint Effect** shader and its
 **Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
