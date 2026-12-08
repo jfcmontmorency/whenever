@@ -3,6 +3,27 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.2]
+
+### Fixed
+
+- **Transform** Action: two Transform Actions moving the same object at once could leave its Rigidbody (or
+  Rigidbody 2D) kinematic for good - the second one remembered the state the first had set and put that back
+  at the end. Its CharacterController could also be turned back on while the other was still moving it. The
+  original state is now shared and only put back once the last of them is done.
+- **Transform** Action: disabling or destroying the Collider Event's GameObject during an animation now puts
+  the target's physics back, instead of leaving it kinematic.
+
+### Added
+
+- Play Mode tests (`Tests/Runtime`): zones, Condition Watcher, Hold Time, Exit Actions, Transform Action
+  physics handling and missing targets, Component and GameObject Toggle, text comparison. See **Tests** in
+  the README to run them.
+
+### Removed
+
+- `KNOWN_ISSUES.md`: its only entry (the CharacterController case above) is fixed.
+
 ## [0.16.1]
 
 ### Fixed
