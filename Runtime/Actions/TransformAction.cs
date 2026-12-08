@@ -59,6 +59,10 @@ namespace JFCartier.Whenever
         public override bool RequiresCollisionObjectData => targetMode == TargetMode.EnteringObjects;
 
         private Coroutine m_ActiveCoroutine;
+
+        // Whether Target was ever set during play - tells "left empty" (use this GameObject) apart from
+        // "destroyed since" (do nothing), which look the same once the object is gone.
+        private bool m_HadTarget;
         private Rigidbody m_SuspendedRigidbody;
         private bool m_SuspendedRigidbodyWasKinematic;
         private CharacterController m_SuspendedController;
@@ -86,6 +90,11 @@ namespace JFCartier.Whenever
             RestoreRigidbody();
         }
 
+        public override void OnAwake()
+        {
+            m_HadTarget = target != null;
+        }
+
         private Transform ResolveTarget(GameObject collidingObject)
         {
             if (targetMode == TargetMode.EnteringObjects)
@@ -93,7 +102,15 @@ namespace JFCartier.Whenever
                 return collidingObject != null ? collidingObject.transform : null;
             }
 
-            return target != null ? target : transform;
+            if (target != null)
+            {
+                m_HadTarget = true;
+                return target;
+            }
+
+            // Empty means this GameObject - but a Target that was there and got destroyed during play means
+            // nothing to move (falling back here would make the zone move itself).
+            return m_HadTarget ? null : transform;
         }
 
         private void Run(Transform targetTransform)
@@ -214,10 +231,28 @@ namespace JFCartier.Whenever
 
             if (valueSource == ValueSource.ReferenceTransform)
             {
-                rawPosition = valueReference != null ? (space == Space.World ? valueReference.position : valueReference.localPosition) : start.Position;
-                rawRotationDelta = valueReference != null ? (space == Space.World ? valueReference.eulerAngles : valueReference.localEulerAngles) : Vector3.zero;
-                rawRotationQuat = valueReference != null ? (space == Space.World ? valueReference.rotation : valueReference.localRotation) : start.Rotation;
-                rawScale = valueReference != null ? valueReference.localScale : start.Scale;
+                if (valueReference != null)
+                {
+                    rawPosition = space == Space.World ? valueReference.position : valueReference.localPosition;
+                    rawRotationDelta = space == Space.World ? valueReference.eulerAngles : valueReference.localEulerAngles;
+                    rawRotationQuat = space == Space.World ? valueReference.rotation : valueReference.localRotation;
+                    rawScale = valueReference.localScale;
+                }
+                else if (valueMode == ValueMode.Additive)
+                {
+                    // Nothing to add (adding the start values instead would double the position/scale).
+                    rawPosition = Vector3.zero;
+                    rawRotationDelta = Vector3.zero;
+                    rawRotationQuat = Quaternion.identity;
+                    rawScale = Vector3.zero;
+                }
+                else
+                {
+                    rawPosition = start.Position;
+                    rawRotationDelta = Vector3.zero;
+                    rawRotationQuat = start.Rotation;
+                    rawScale = start.Scale;
+                }
             }
 
             return new EndState
@@ -241,13 +276,21 @@ namespace JFCartier.Whenever
 
             while (elapsed < duration)
             {
+                // The target was destroyed mid-animation: stop quietly instead of throwing every frame.
+                if (t == null)
+                {
+                    RestoreRigidbody();
+                    m_ActiveCoroutine = null;
+                    yield break;
+                }
+
                 elapsed += Time.deltaTime;
                 float progress = EaseUtility.Evaluate(ease, customCurve, elapsed / duration);
                 Apply(t, progress, start, end);
                 yield return null;
             }
 
-            Apply(t, 1f, start, end);
+            if (t != null) Apply(t, 1f, start, end);
             RestoreRigidbody();
             m_ActiveCoroutine = null;
         }
@@ -291,12 +334,6 @@ namespace JFCartier.Whenever
 
         public override bool TryGetValidationWarning(out string message)
         {
-            if (targetMode == TargetMode.SpecificObject && target == null)
-            {
-                message = "Target is empty - there's no Transform to change.";
-                return true;
-            }
-
             if (!modifyPosition && !modifyRotation && !modifyScale)
             {
                 message = "Nothing to change - tick Position, Rotation or Scale.";

@@ -3,6 +3,18 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.1]
+
+### Fixed
+
+- **Transform** Action: a Target destroyed during play no longer makes the Action move its own GameObject
+  instead - it now does nothing. Leaving Target empty still means "this GameObject", as its tooltip says, so
+  it no longer shows a "Target is empty" warning.
+- **Transform** Action: a Target destroyed while it's being animated stops the animation quietly instead of
+  throwing a MissingReferenceException.
+- **Transform** Action: Additive with Reference Transform and no Value Reference no longer doubles the
+  position, rotation and scale - nothing moves, as intended.
+
 ## [0.16.0]
 
 ### Added
