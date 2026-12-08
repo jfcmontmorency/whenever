@@ -30,17 +30,30 @@ namespace JFCartier.Whenever
             }
         }
 
-        public static bool Compare(string current, string target, TextComparison comparison)
+        /// <param name="ignoreCase">"Sesame" and "sesame" count as the same text.</param>
+        /// <param name="trim">Spaces (and tabs, line breaks) at the start and end of both texts are ignored.</param>
+        public static bool Compare(string current, string target, TextComparison comparison,
+            bool ignoreCase = false, bool trim = false)
         {
             current ??= string.Empty;
             target ??= string.Empty;
 
+            if (trim)
+            {
+                current = current.Trim();
+                target = target.Trim();
+            }
+
+            System.StringComparison mode = ignoreCase
+                ? System.StringComparison.OrdinalIgnoreCase
+                : System.StringComparison.Ordinal;
+
             switch (comparison)
             {
-                case TextComparison.Equals: return current == target;
-                case TextComparison.NotEquals: return current != target;
-                case TextComparison.StartsWith: return current.StartsWith(target, System.StringComparison.Ordinal);
-                case TextComparison.EndsWith: return current.EndsWith(target, System.StringComparison.Ordinal);
+                case TextComparison.Equals: return string.Equals(current, target, mode);
+                case TextComparison.NotEquals: return !string.Equals(current, target, mode);
+                case TextComparison.StartsWith: return current.StartsWith(target, mode);
+                case TextComparison.EndsWith: return current.EndsWith(target, mode);
                 default: return false;
             }
         }
