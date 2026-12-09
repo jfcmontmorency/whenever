@@ -20,6 +20,10 @@ URP-only; the Built-in Render Pipeline and HDRP aren't supported.
 - **Condition Watcher** - no Collider needed. Checks the Conditions continuously from the moment the
   scene starts, for things that don't happen at a place (e.g. "wait until the player has 3 keys").
 
+In the Hierarchy, a GameObject with a Collider Event shows a green zone icon at the right of its row, and
+one with a Condition Watcher an amber eye - with a count when it has several, faded when they're all turned
+off, and their Labels when you hover it. Turn them off in **Preferences > Whenever**.
+
 ## Quick start
 
 1. Drag a ready-made prefab (in this package's `Prefabs` folder) into your scene: `Trigger Zone 3D` for a
@@ -306,16 +310,24 @@ For any other shape, see "Using your own shape" above.
 
 ## Sample
 
-Import **Demo** from this package's page in the Package Manager window. It has two walkable scenes:
+Import **Demo** from this package's page in the Package Manager window. It has three walkable scenes:
 
 - **Demo** - one station per Condition and Action, to see each of them on its own.
-- **Showcase** - twelve small game situations that combine them: a door that opens and closes, a lever to
-  hold with a highlight, a key and a locked door, a statue that moves while you don't look, a password to
-  type, lava that hurts and respawns you, a timed sequence, crates handled one by one, two Collider Events
-  on one chest, a switch. Each station's board says what to do and which options it uses - and nothing in
-  it needs code.
+- **Demo 2D** - the 2D side: a side-view corridor (A / D to walk, Space to jump) with Collider Event 2D zones and
+  the Rigidbody 2D Action (gravity scale, body type, mass, entering objects), plus a lift moved by a key press.
+- **Showcase** - twenty-four small game situations that combine them, in four rows from the basics to
+  combinations: a door that opens and closes, an animated drawbridge, a bell, a switch, crates that float, a station about feedback
+  (a prompt, an outline, a glow, sparks, a sound); a
+  locked door and the key that opens it, a lever to hold with a highlight, coins to collect, a statue that moves while you
+  don't look, crates handled one by one; two Collider Events on one chest, a timed sequence, lava that hurts
+  and respawns you (with hearts), a password to type, a valve to line up, a generator to crank three times; and a row of **Invoke Events**
+  examples (particles, a text, a light's intensity, a clip, a bool, several calls at once).
+  A big progress board at the back, run by Condition Watchers, lights a lamp as you solve each station.
+  Each station has two boards - what to do and which options it uses, and the steps to build it yourself -
+  and nothing in it needs code. The scene is dark on purpose, so the lamps of the examples show.
 
-Its materials and shaders are made for URP. It also includes the **Whenever/Hint Effect** shader and its
+Its materials and shaders are made for URP. The Showcase's text uses TextMesh Pro: the first time you open
+it, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
 **Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
 
 ## Gotchas
@@ -343,8 +355,8 @@ A few things that aren't bugs, but are easy to trip over:
 
 ## Tests
 
-The package comes with Play Mode tests (`Tests/Runtime`). To run them in a project, add the package to its
-`testables` in `Packages/manifest.json`:
+The package comes with Play Mode tests (`Tests/Runtime`) and Edit Mode tests (`Tests/Editor`). To run them
+in a project, add the package to its `testables` in `Packages/manifest.json`:
 
 ```json
 "testables": [ "com.jfcartier.whenever" ]
@@ -355,6 +367,8 @@ then open **Window > General > Test Runner**, or run them without opening the ed
 ```bash
 Unity -batchmode -nographics -projectPath <project> -runTests -testPlatform PlayMode -testResults results.xml
 ```
+
+(`-testPlatform EditMode` for the Edit Mode ones.)
 
 ## Credits
 

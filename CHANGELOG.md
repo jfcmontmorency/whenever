@@ -3,6 +3,78 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.19.0]
+
+### Added
+
+- **Hierarchy icons**: a GameObject with a Collider Event (or Collider Event 2D) shows a green zone icon at
+  the right of its row, one with a Condition Watcher an amber eye - with a count when it has several, faded
+  when they're all turned off, and their Labels in the tooltip. The same icons now mark the components
+  themselves (Inspector, Add Component). Can be turned off in **Preferences > Whenever**. Edit Mode tests
+  for it (`Tests/Editor`).
+
+- **Showcase**: five new stations - a valve to line up (Rotation Condition, Additive turns, a Condition
+  Watcher with Exit Actions), crates that float (Rigidbody Action), coins (After Trigger: Set Inactive, an
+  Int Variable added to), a generator cranked three times (Input on Release, Max Repeats, Exit Actions When
+  Repeats Finish) and a drawbridge (Animation Action with an Animator Trigger). Hearts at the lava, each shown
+  by its own Condition Watcher. A big **progress board** at the back of the scene, like a ball park's: one
+  Condition Watcher per lamp (fifteen stations set a "done" Variable), each waiting for its station to be
+  solved, and a last one (all of them, And) that raises a trophy.
+- **Demo**: the two Actions that had no station now have one, at the end of the Actions row: **Component**
+  (turns a Collider off: the box stays, you walk through it) and **Wait** (a pause, a move that takes time,
+  then - once it's over - a change of material).
+- **Demo 2D**: a new scene in the Demo sample for 2D games - a side-view corridor with a Rigidbody2D player
+  (`PlayerMovement2D`: A / D, Space, Shift). Five stations: **Rigidbody 2D** (Gravity Scale, Body Type, Mass,
+  Entering Objects with Trigger For: Each Object) and a **Transform** lift moved by pressing E, all using
+  Collider Event 2D.
+- **Showcase**: a fourth row, **Invoke Events** (stations 18 to 23): a method with no parameter (Particle System
+  Play / Stop), a string (a text board), a float (a light's intensity, two events), an Object (an Audio Source
+  playing a different clip per event), a bool (a rope and a Rigidbody's Is Kinematic, two calls in one Action)
+  and four calls in one Action (a light, a disco ball, music and confetti). The progress board has a fourth row.
+- **Showcase**: a new station, **Feedback** (6, last of level 1): what tells the player an object can be
+  used - a "Press E" prompt (GameObject Action), a Hint Material outline, a glow (Component Action on a
+  Light) - and what answers the press: a sound, sparks (Instantiate Prefab of a self-destroying particle
+  prefab, **Showcase Sparks**) and a lamp turning green. The other stations are renumbered, and the progress
+  board is wider to fit a sixth lamp on level 1.
+- **Showcase**: the Drawbridge and Switch no longer have an unexplained block (the zone and the board say what to do).
+- **Showcase**: every station that plays a sound now lists Audio in its concepts and steps.
+- **Showcase**: a second board next to each station's, with a few short steps to build it yourself in the
+  Inspector; the first board lists the concepts the station uses, Trigger Zone included.
+- **Showcase**: the Locked Door is now first, across the whole station: press E and a second Collider Event
+  (Label Locked, Not on the key Variable) plays an error sound; the key is found at the next station,
+  numbered 6b (the door is 6a).
+
+### Changed
+
+- **Showcase**: its text is now TextMesh Pro (hidden behind objects in front of it, shrunk to fit its board
+  instead of running past it - needs the TMP Essential Resources, which Unity offers to import), and every
+  station's board is an instance of one **Showcase Sign** prefab. The repeated pieces are prefabs too:
+  station floor (with its light), door, gate frame, lamp, level sign.
+- **Showcase lighting**: the scene is dark, with no directional light - each station has its own light, and the
+  example lamps are much brighter (Switch, Lever, Sequence, Generator). The ground and floors are matte, the
+  ground's grid glows a little so it shows between the stations, and the zones you step in stop below eye
+  level (1.5 m) so you can see their top.
+- **Showcase**: the Chest opens toward you (its hinge is at the back); the Sequence turns a platform instead
+  of lifting it; three coins instead of five; a more fitting sound for the sliding door.
+- **Showcase layout**: the stations are grouped in three rows by level (the basics, Conditions and
+  Variables, combinations) and renumbered in that order, closer together, each on its own floor with a low
+  curb (open at the front left, next to the boards). The valve has a pointer and a single mark (a full bar lined up twice per turn, but opened the gate
+  only once). The floating crates also turn on the way up, so they tumble when they fall.
+- **Demo sample sounds**: every Showcase station now has its own sound (doors, lever, key, bell, coins,
+  crank, engine, drawbridge, a fanfare at the end...), from Kenney's CC0 packs. The Demo scene's Audio
+  station plays the new Chime.
+
+### Fixed
+
+- A Collider Event / Collider Event 2D could miss something that entered fast: Unity reports the enter a
+  moment before the colliders overlap, and the "it has already left" safety net (added in 0.17) dropped the
+  object right away, so it never triggered (seen with Trigger For: Each Object - re-entering a zone with a
+  fall or a jump did nothing). An object now has half a second to be seen inside before that check applies.
+
+### Removed
+
+- The Pixabay notification sound, whose license doesn't allow redistributing it as a file.
+
 ## [0.18.0]
 
 ### Added

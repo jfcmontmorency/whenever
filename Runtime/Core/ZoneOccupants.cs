@@ -19,7 +19,15 @@ namespace JFCartier.Whenever
         {
             public GameObject Object;
             public Component Collider;
+
+            // Unity reports an enter slightly BEFORE the colliders overlap for something moving fast, so an
+            // object is only judged "no longer inside" once it has been seen inside, or after a grace time.
+            public bool Confirmed;
+            public float EnteredAt;
         }
+
+        // How long an object may go without overlapping the zone after Unity reported it entering.
+        internal const float EnterGraceSeconds = 0.5f;
 
         private readonly List<Entry> m_Objects = new List<Entry>();
 
@@ -61,7 +69,7 @@ namespace JFCartier.Whenever
         {
             if (go == null || Contains(go)) return;
 
-            m_Objects.Add(new Entry { Object = go, Collider = collider });
+            m_Objects.Add(new Entry { Object = go, Collider = collider, EnteredAt = Time.unscaledTime });
         }
 
         public void Exit(GameObject go)
@@ -91,10 +99,26 @@ namespace JFCartier.Whenever
         {
             for (int i = m_Objects.Count - 1; i >= 0; i--)
             {
-                GameObject go = m_Objects[i].Object;
+                Entry entry = m_Objects[i];
+                GameObject go = entry.Object;
 
-                if (go == null || !go.activeInHierarchy
-                    || (IsStillInside != null && !IsStillInside(m_Objects[i].Collider)))
+                if (go == null || !go.activeInHierarchy)
+                {
+                    m_Objects.RemoveAt(i);
+                    continue;
+                }
+
+                if (IsStillInside == null) continue;
+
+                if (IsStillInside(entry.Collider))
+                {
+                    if (!entry.Confirmed)
+                    {
+                        entry.Confirmed = true;
+                        m_Objects[i] = entry;
+                    }
+                }
+                else if (entry.Confirmed || Time.unscaledTime - entry.EnteredAt >= EnterGraceSeconds)
                 {
                     m_Objects.RemoveAt(i);
                 }

@@ -100,6 +100,10 @@ namespace JFCartier.Whenever
             public GameObject Target;
             public Component EnteredCollider;
 
+            // Seen overlapping the zone yet, and when it entered (see ZoneOccupants.EnterGraceSeconds).
+            public bool Confirmed;
+            public float EnteredAt;
+
             public bool Checking;
             public bool HasFired;
             public bool ActionsExecuting;
@@ -333,7 +337,7 @@ namespace JFCartier.Whenever
         {
             if (go == null || FindObjectCycle(go) != null) return;
 
-            m_ObjectCycles.Add(new Cycle { Target = go, EnteredCollider = collider, Checking = true });
+            m_ObjectCycles.Add(new Cycle { Target = go, EnteredCollider = collider, Checking = true, EnteredAt = Time.unscaledTime });
         }
 
         /// <summary>
@@ -392,8 +396,18 @@ namespace JFCartier.Whenever
                 if (i >= m_ObjectCycles.Count) continue;
 
                 Cycle c = m_ObjectCycles[i];
-                if (c.Target == null || !c.Target.activeInHierarchy || !IsStillInside(c.EnteredCollider))
+                if (c.Target == null || !c.Target.activeInHierarchy)
                 {
+                    EndObjectCycle(c);
+                }
+                else if (IsStillInside(c.EnteredCollider))
+                {
+                    c.Confirmed = true;
+                }
+                else if (c.Confirmed || Time.unscaledTime - c.EnteredAt >= ZoneOccupants.EnterGraceSeconds)
+                {
+                    // Not seen overlapping within the grace time: Unity reported the enter early for something
+                    // moving fast, so a short wait is normal; a longer one means it was moved out.
                     EndObjectCycle(c);
                 }
             }

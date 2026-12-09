@@ -9,10 +9,18 @@ Inter (Inter-Black.ttf)
   License: SIL Open Font License, Version 1.1
   Full license text: Samples~/Demo/Fonts/LICENSE.txt
 
-New Notification 036 (universfield-new-notification-036-485897.mp3)
-  Author: Universfield
-  Source: https://pixabay.com/sound-effects/technology-new-notification-036-485897/
-  License: Pixabay Content License (https://pixabay.com/service/license-summary/)
+Sound effects (Audio/*.ogg), by Kenney (https://kenney.nl), renamed from these packs:
+  Sci-Fi Sounds: Door Open (doorOpen_000), Door Close (doorClose_000), Float (forceField_000),
+    Engine (engineCircular_000)
+  RPG Audio: Lever (metalLatch), Unlock (metalClick), Chest Creak (creak1), Coin (handleCoins),
+    Drawbridge (creak2), Slide Open (doorOpen_1), Slide Close (doorClose_1)
+  Impact Sounds: Bell (impactBell_heavy_000), Hurt (impactPunch_medium_000),
+    Valve Click (impactMetal_light_000), Crank (impactMetal_medium_000)
+  Interface Sounds: Chime (confirmation_002), Terminal Accept (confirmation_003), Error (error_001)
+  Digital Audio: Key (powerUp2), Respawn (phaseJump1)
+  UI Audio: Button (click1), Switch (switch2)
+  Music Jingles: Fanfare (jingles_STEEL07)
+  License: CC0 1.0 Universal (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/)
 
 Namaqualand Boulder 06 (Models/Rock.fbx, Textures/namaqualand_boulder_06_diff_1k.jpg)
   Authors: Greg Zaal (photography), Jenelle van Heerden (modeling), via Poly Haven
