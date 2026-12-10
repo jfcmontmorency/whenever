@@ -3,6 +3,45 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.0]
+
+### Added
+
+- **Demo**: a `Whenever/Diagonal Stripes` shader (URP, unlit) and a `Demo Stripes` material: black diagonal stripes
+  on a white background by default. Both colours (their alpha counts: see-through stripes or background), the
+  number of stripes, their thickness, their direction and Depth Write are set on the material; the stripes follow
+  the mesh's UVs.
+- **Animation Action**: it can now set a Bool, Int or Float parameter of the Animator Controller, not only a
+  Trigger (see Changed).
+- **Demo**: a third row, **Zone Options**, with one station for each setting of a Collider Event that had none:
+  After Trigger (Destroy, Do Nothing, Exit Actions), Hint Material, Hold Time (with a Holding Material), the Or
+  operator, Repeat and Trigger For: Each Object (E drops a cube; every object that enters the plate turns green).
+  New `Demo Cube` prefab for that last one.
+- **Demo**: a fourth row, **Variables**, puts Set Variable (true and false), Variable and Variable Watcher side
+  by side, with a HUD in the corner of the screen showing HasKey - red "false", green "true" - driven by a
+  Condition Watcher with Exit Actions (no code). The Variable stations now undo themselves when the variable goes
+  back to false (or when you leave), so you can set it as often as you like.
+- **Demo**: each station's label has a smaller second line (a `Subtext` child in the Collider Event Example
+  prefab) for the explanation, so the titles can stay short.
+- **Demo**: the examples are rebuilt with a new prefab, **New Collider Event Example**: the zone (a footstep pad) is
+  at the near end of a 9 m lane and the box it acts on at the far end, so every station reads the same way: step on
+  the pad, watch the box. Same four rows and 5 m columns, with one-line explanations written the same way
+  everywhere ("Enables or disables a component"), and a `New AnimationAction` clip and controller that keep the
+  box at the lane's height. The zones' debug colour is fully transparent (the pad has a mesh).
+
+### Changed
+
+- **Animation Action**: the three fields (Stop Animation, Clip To Play, Trigger Name) are replaced by one **Effect**
+  menu that shows only what it needs: Set Trigger, Set Bool, Set Int or Set Float (a parameter name, plus a value
+  for the last three), Play Clip, or Stop. Existing Animation Actions are converted when they load; the
+  `stopAnimation` and `triggerName` fields of the C# class are now `effect` and `parameterName`.
+- **Demo**: the scene is now a grid. Actions, Conditions and Zone Options are three rows 20 m apart, each station
+  in a 5 m column starting at the same x, in alphabetical order, all facing the same way; row signs say which is
+  which, and you start next to them. Before, the stations were in rows with three different spacings and
+  Variable, Set Variable and Scene stood on their own. The Or Operator station now works as often as you press
+  E or Q. The Scene station's pad is now the size of a column, labels
+  are short enough not to overlap, and the Variable stations say they need Set Variable first.
+
 ## [0.19.0]
 
 ### Added

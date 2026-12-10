@@ -28,16 +28,15 @@ Material:
     - _ContactTolerance: 0.1
     - _HatchSpacing: 8
     - _HatchThickness: 0.4
-    - _OutlineWidth: 0.02
-    - _PulseMin: 0.4
-    - _PulseSpeed: 1
-    - _RimPower: 3
+    - _OutlineWidth: 0.1
+    - _PulseMin: 0.683
+    - _PulseSpeed: 0
+    - _RimPower: 5.09
     - _ShowBehind: 8
-    - _SmoothOutline: 1
     m_Colors:
-    - _FillColor: {r: 1, g: 0.78, b: 0.2, a: 0.25}
-    - _HatchColor: {r: 1, g: 0.78, b: 0.2, a: 0.6}
-    - _OutlineColor: {r: 1, g: 0.78, b: 0.2, a: 1}
-    - _RimColor: {r: 1, g: 0.78, b: 0.2, a: 1}
+    - _FillColor: {r: 1, g: 0.7254902, b: 0, a: 0.2901961}
+    - _HatchColor: {r: 1, g: 0.78, b: 0.19999996, a: 0.6}
+    - _OutlineColor: {r: 1, g: 0.78, b: 0.19999996, a: 0.5176471}
+    - _RimColor: {r: 1, g: 0.78, b: 0.2, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

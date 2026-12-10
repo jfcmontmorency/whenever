@@ -1121,7 +1121,8 @@ namespace JFCartier.Whenever.Tools
 
             var lower = Add<AnimationAction>(zone, zone.Actions);
             lower.target = animator;
-            lower.triggerName = "Lower";
+            lower.effect = AnimationAction.AnimationEffect.SetTrigger;
+            lower.parameterName = "Lower";
             PlaySound(zone, zone.Actions, Speaker(pivot.transform, Vector3.zero, "Drawbridge"));
             SetBool(zone, zone.Actions, Done("Bridge"), true);
         }
@@ -1297,7 +1298,7 @@ namespace JFCartier.Whenever.Tools
             ["Drawbridge"] =
                 "1. A Trigger Zone. After Trigger: Do Nothing.\n" +
                 "2. Condition: Input, key E.\n" +
-                "3. Action: Animation, Trigger Name Lower (the bridge's Animator).\n4. Action: Audio.",
+                "3. Action: Animation, Set Trigger Lower (the bridge's Animator).\n4. Action: Audio.",
             ["Bell"] =
                 "1. A Trigger Zone. After Trigger: Do Nothing, Repeat on.\n" +
                 "2. Conditions: Input E, Or Input F.\n" +
