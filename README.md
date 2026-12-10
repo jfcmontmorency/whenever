@@ -312,7 +312,10 @@ For any other shape, see "Using your own shape" above.
 
 Import **Demo** from this package's page in the Package Manager window. It has three walkable scenes:
 
-- **Demo** - one station per Condition and Action, to see each of them on its own.
+- **Demo** - a grid, 5 m per column, four rows read left to right: **Actions** (one station per Action),
+  **Conditions** (one per Condition), **Zone Options** (the Collider Event's own settings: After Trigger, Hint
+  Material, Hold Time, Or, Repeat, Trigger For: Each Object) and **Variables** (Set Variable, Variable and
+  Variable Watcher side by side, with a HUD showing the variable).
 - **Demo 2D** - the 2D side: a side-view corridor (A / D to walk, Space to jump) with Collider Event 2D zones and
   the Rigidbody 2D Action (gravity scale, body type, mass, entering objects), plus a lift moved by a key press.
 - **Showcase** - twenty-four small game situations that combine them, in four rows from the basics to

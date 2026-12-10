@@ -31296,9 +31296,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   targetMode: 1
   target: {fileID: 1589151651}
-  stopAnimation: 0
+  effect: 0
   clipToPlay: {fileID: 0}
-  triggerName: Lower
+  parameterName: Lower
+  boolValue: 1
+  intValue: 0
+  floatValue: 0
+  m_LegacyStop: -1
 --- !u!114 &1538074121
 MonoBehaviour:
   m_ObjectHideFlags: 2
