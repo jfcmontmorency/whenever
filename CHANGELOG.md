@@ -3,6 +3,33 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.21.0]
+
+### Added
+
+- **Demo**: a **Watchers** section, stations with a Condition Watcher and no zone at all, so no collider is needed:
+  Distance Watcher (walk toward the box), Input Watcher (hold E from anywhere), Looking At Watcher (look at the box)
+  and the Variable Watcher.
+- **Demo**: every station's sign now has a small coloured **tag** naming the concept it shows (Action, Condition,
+  Option, Variable, Watcher; Collider is ready for later) above the title, and a **call to action** text at the
+  bottom for the stations that need the player to do something (press E, look at the box...). The tag and the
+  title are one TextMesh Pro text, so the tag never overlaps a title that wraps. New `StationLabel` script in the
+  sample: pick the Concept and write the Title, the colours are in `StationLabel.ColorOf`.
+- **Demo**: the Trigger For station drops three spheres on each of two plates, one set to Zone and one to Each
+  Object, so the difference is visible: one run for the whole zone, or one per sphere. New `Demo Sphere` prefab.
+- **Demo**: four materials for the new panels (`Demo Info Alpha`, `Demo Success Alpha 1`, `Demo Warning Alpha`,
+  `Demo Stripes Watcher`).
+
+### Changed
+
+- **Demo**: the stations are now one street instead of rows: 15 columns of 5 m with a station on each side facing
+  the other, in the order Actions, Conditions, Options, Variables, Watchers, with no gaps between categories. The
+  Or Operator (now tagged Condition) and Hint Material come at the end of the Conditions, since the stations
+  before them already use them.
+- **Demo**: the HUD that shows the variable stays hidden until Set Variable has been used (to true or to false).
+- **Demo**: all texts follow one pattern: the title is the Inspector's name for the setting, the line under it
+  says what it does, in the third person, in sentence case, with no full stop. After Trigger is one station.
+
 ## [0.20.0]
 
 ### Added
