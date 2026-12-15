@@ -57,6 +57,11 @@ namespace JFCartier.Whenever
 
             s_Rigidbodies2D[rb] = entry;
             rb.bodyType = RigidbodyType2D.Kinematic;
+
+            // Unlike a 3D Rigidbody, a Kinematic 2D one keeps its velocity and carries on with it by itself. Take
+            // it away, so the move is the only thing moving the body and it falls again from rest afterwards.
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
         }
 
         public static void Restore(Rigidbody2D rb)

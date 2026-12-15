@@ -310,7 +310,7 @@ For any other shape, see "Using your own shape" above.
 
 ## Sample
 
-Import **Demo** from this package's page in the Package Manager window. It has three walkable scenes:
+Import **Demo** from this package's page in the Package Manager window. It has three walkable scenes, and a `Games` folder with six more:
 
 - **Demo** - one street, 5 m per column, with a station on each side facing the other, in this order: **Actions**
   (one station per Action), **Conditions** (one per Condition, plus the Or Operator and the Hint Material),
@@ -319,6 +319,11 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   coloured tag for the concept it shows, a description, and what to do when something is needed.
 - **Demo 2D** - the 2D side: a side-view corridor (A / D to walk, Space to jump) with Collider Event 2D zones and
   the Rigidbody 2D Action (gravity scale, body type, mass, entering objects), plus a lift moved by a key press.
+- **Games** - Pong, Flappy and Invaders, each in two scenes: a 2D one and a 2.5D one (3D physics, a perspective
+  camera). They are complete small games, with a score, a game over and a restart, made of Unity and Whenever
+  components only: there is no game script. The keyboard moves and shoots, Constant Forces push the paddles and
+  the ship, Collider Events catch goals and hits, Condition Watchers hold the rules and spawn the pipes and bombs,
+  and Variables keep the state and the score. Open the Rules object of a scene to read them one by one.
 - **Showcase** - twenty-four small game situations that combine them, in four rows from the basics to
   combinations: a door that opens and closes, an animated drawbridge, a bell, a switch, crates that float, a station about feedback
   (a prompt, an outline, a glow, sparks, a sound); a

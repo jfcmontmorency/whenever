@@ -3,6 +3,23 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.22.0]
+
+### Added
+
+- **Demo**: a `Games` folder with Pong, Flappy and Invaders, each as a 2D scene and a 2.5D scene (3D physics, a
+  perspective camera), six in all. They are made of Unity and Whenever components only - no game script - and show
+  what the package can build: keys held or pressed, Constant Forces to move and serve, Collider Events for goals and
+  hits, Condition Watchers for the rules, spawners and score display, Variables for the state, and prefabs that move
+  and destroy themselves. They use the built-in tags Player, Respawn, Finish and GameController, as a sample can't
+  add tags.
+
+### Fixed
+
+- **Transform Action**: with Cancel Physics While Moving on, a Rigidbody 2D kept the speed it had and kept
+  drifting while it was moved, then fell again at the old speed once the move ended. Its speed is now taken away
+  for the move, as for a 3D Rigidbody. Setting a position without animating it does the same.
+
 ## [0.21.0]
 
 ### Added
