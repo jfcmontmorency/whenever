@@ -795,7 +795,7 @@ namespace JFCartier.Whenever.Tools
             var reset = Add<TransformAction>(zone, zone.ExitActions);
             reset.target = block.transform;
             reset.modifyPosition = true;
-            reset.position = block.transform.position;
+            reset.position = block.transform.localPosition; // Space.Self: relative to the station, not the world
             reset.modifyRotation = true;
             reset.rotation = Vector3.zero;
             reset.space = Space.Self;

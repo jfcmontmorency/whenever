@@ -503,7 +503,8 @@ namespace JFCartier.Whenever.ShowcaseTests
         {
             var body = Find("22. Drop/Block").GetComponent<Rigidbody>();
             GameObject rope = Find("22. Drop/Rope").gameObject;
-            float top = body.position.y;
+            Vector3 start = body.position;
+            float top = start.y;
             Assert.IsTrue(body.isKinematic && rope.activeSelf, "not held at the start");
 
             yield return EnterZone("22. Drop/Drop Zone");
@@ -517,6 +518,8 @@ namespace JFCartier.Whenever.ShowcaseTests
             yield return new WaitForSeconds(0.3f);
             Assert.IsTrue(body.isKinematic && rope.activeSelf, "not held again");
             Assert.AreEqual(top, body.position.y, 0.05f, "the block didn't go back up");
+            Assert.AreEqual(start.x, body.position.x, 0.05f, "the block came back at the wrong x");
+            Assert.AreEqual(start.z, body.position.z, 0.05f, "the block came back at the wrong z");
         }
 
         [UnityTest]

@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.23.1]
+
+### Fixed
+
+- **Showcase**: the Drop station's block now goes back to where it started. Its reset used the world position as a
+  local one, so the block came back far away.
+
 ## [0.23.0]
 
 ### Added
