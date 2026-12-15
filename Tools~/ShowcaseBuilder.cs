@@ -59,7 +59,7 @@ namespace JFCartier.Whenever.Tools
         private static GameObject s_SignPrefab, s_FloorPrefab, s_LevelSignPrefab, s_FramePrefab, s_DoorPrefab, s_LampPrefab, s_SparksPrefab;
         private static Material s_Transparent, s_Dark, s_Grid, s_Ground, s_HintEffect, s_ConditionMet;
         private static Material s_Wood, s_Gold, s_Stone, s_Lava, s_Metal, s_Holding, s_Red, s_BulbOff, s_Floor, s_Spark;
-        private static GameObject s_Crate;
+        private static GameObject s_Crate, s_Ball;
         private static Transform s_Root;
         private static GameObject s_Player;
         private static readonly List<ColliderEventBase> s_Events = new List<ColliderEventBase>();
@@ -99,6 +99,7 @@ namespace JFCartier.Whenever.Tools
             BuildEnvironment();
             s_Player = BuildPlayer();
             s_Crate = CratePrefab();
+            s_Ball = BallPrefab();
             s_SignPrefab = SignPrefab();
             s_FloorPrefab = StationFloorPrefab();
             s_LevelSignPrefab = LevelSignPrefab();
@@ -115,6 +116,7 @@ namespace JFCartier.Whenever.Tools
                 ("Level 2\nConditions and Variables", new Action<Vector3>[] { LockedDoor, PickUpTheKey, HoldTheLever, Coins, Statue, Crates }),
                 ("Level 3\nCombinations", new Action<Vector3>[] { Chest, Sequence, Lava, Password, Valve, Generator }),
                 ("Level 4\nInvoke Events", new Action<Vector3>[] { Particles, MessageBoard, Dimmer, Soundboard, DropBlock, Party }),
+                ("Level 5\nVelocity", new Action<Vector3>[] { Cannon, LaunchPad }),
             };
 
             s_Number = 0;
@@ -509,6 +511,80 @@ namespace JFCartier.Whenever.Tools
             var restore = Add<MaterialAction>(plate, plate.ExitActions);
             restore.targetMode = TargetMode.EnteringObjects;
             restore.mode = MaterialAction.Mode.RestoreOriginal;
+        }
+
+        // Instantiate Prefab with an Initial Velocity and a Lifetime: the cannon's ball leaves at 10 m/s along the
+        // muzzle (Self) and removes itself 3 seconds later. A trigger zone on the target sees it go by.
+        private static void Cannon(Vector3 at)
+        {
+            Transform station = Station("Cannon", at,
+                "Press E on the button to fire the cannon.\nHit the target.",
+                "Instantiate Prefab (Initial Velocity, Lifetime)  -  Entering Objects  -  Material  -  Audio");
+
+            Box("Base", station, new Vector3(1.5f, 0.35f, 0.5f), new Vector3(1.2f, 0.7f, 1.2f), s_Stone);
+            GameObject barrel = Primitive(PrimitiveType.Cylinder, "Barrel", station, new Vector3(1.5f, 1f, 1f), new Vector3(0.5f, 0.7f, 0.5f), s_Metal, false);
+            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            GameObject muzzle = Make("Muzzle", station, new Vector3(1.5f, 1f, 1.8f));
+            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+
+            ColliderEvent fire = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
+            fire.afterTrigger = AfterTrigger.DoNothing;
+            fire.repeat = true; // one ball per press, not per visit
+            fire.repeatInterval = 0.3f;
+            var press = Add<InputCondition>(fire, fire.Conditions);
+            press.key = Key.E;
+            var shoot = Add<InstantiatePrefabAction>(fire, fire.Actions);
+            shoot.prefab = s_Ball;
+            shoot.destination = muzzle.transform;
+            shoot.initialVelocity = new Vector3(0f, 0f, 10f);
+            shoot.velocitySpace = Space.Self;
+            shoot.lifetime = 3f;
+            PlaySound(fire, fire.Actions, Speaker(station, new Vector3(1.5f, 1f, 1f), "Respawn"));
+
+            GameObject target = Box("Target", station, new Vector3(1.5f, 1f, 7f), new Vector3(2.4f, 2f, 0.3f), s_Wood, collider: false);
+            ColliderEvent hit = Zone("Target Zone", station, new Vector3(1.5f, 0f, 7f), new Vector3(2.4f, 1.5f, 1f));
+            hit.requiredTags = Array.Empty<string>(); // the ball isn't tagged
+            var paint = Add<MaterialAction>(hit, hit.Actions);
+            paint.targetRenderer = target.GetComponent<Renderer>();
+            paint.newMaterial = s_ConditionMet;
+            SetBool(hit, hit.Actions, Done("Cannon"), true);
+        }
+
+        // Rigidbody Action, Velocity: a crate that lands on the pad is thrown back up at 9 m/s, so it keeps
+        // bouncing. Instantiate Prefab's Lifetime removes the crates after a while.
+        private static void LaunchPad(Vector3 at)
+        {
+            Transform station = Station("Launch Pad", at,
+                "Press E on the button to drop a crate.\nThe pad throws it back up.",
+                "Rigidbody (Velocity)  -  Entering Objects  -  Trigger For: Each Object  -  Instantiate Prefab (Lifetime)");
+
+            Box("Pad", station, new Vector3(1.5f, 0.05f, 3f), new Vector3(2f, 0.1f, 2f), s_Gold);
+            GameObject dropPoint = Make("Drop Point", station, new Vector3(1.5f, 4f, 3f));
+            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+
+            ColliderEvent button = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
+            button.afterTrigger = AfterTrigger.DoNothing;
+            button.repeat = true;
+            button.repeatInterval = 0.5f;
+            var press = Add<InputCondition>(button, button.Conditions);
+            press.key = Key.E;
+            var spawn = Add<InstantiatePrefabAction>(button, button.Actions);
+            spawn.prefab = s_Crate;
+            spawn.destination = dropPoint.transform;
+            spawn.lifetime = 20f;
+            PlaySound(button, button.Actions, Speaker(station, new Vector3(-2.5f, 1f, 1f), "Button"));
+
+            ColliderEvent pad = Zone("Pad Zone", station, new Vector3(1.5f, 0f, 3f), new Vector3(2f, 0.6f, 2f));
+            pad.requiredTags = Array.Empty<string>(); // crates aren't tagged
+            pad.triggerFor = TriggerFor.EachObject;
+            pad.afterTrigger = AfterTrigger.ExecuteExitActions;
+            var launch = Add<RigidbodyAction>(pad, pad.Actions);
+            launch.targetMode = TargetMode.EnteringObjects;
+            launch.modifyVelocity = true;
+            launch.velocity = new Vector3(0f, 9f, 0f);
+            launch.useGravity = true;
+            PlaySound(pad, pad.Actions, Speaker(station, new Vector3(1.5f, 1f, 3f), "Float"));
+            SetBool(pad, pad.Actions, Done("Launch Pad"), true);
         }
 
         // Two Collider Events on the same zone, each with its own Label, Conditions and Actions.
@@ -1143,14 +1219,15 @@ namespace JFCartier.Whenever.Tools
                     ("Valve", Done("Valve")), ("Generator", Done("Generator")) }),
                 ("Level 4", new[] { ("Particles", (Variable)Done("Particles")), ("Message Board", Done("Message Board")), ("Dimmer", Done("Dimmer")),
                     ("Soundboard", Done("Soundboard")), ("Drop", Done("Drop")), ("Party", Done("Party")) }),
+                ("Level 5", new[] { ("Cannon", (Variable)Done("Cannon")), ("Launch Pad", Done("Launch Pad")) }),
             };
 
-            const float cell = 2.9f, rowHeight = 2f, centerY = 7.6f, firstX = -4.6f;
+            const float cell = 2.9f, rowHeight = 1.8f, centerY = 7.6f, firstX = -4.6f;
             Transform board = Make("Progress Board", s_Root, new Vector3(0f, 0f, z)).transform;
             Box("Post L", board, new Vector3(-9f, 1.5f, 0.1f), new Vector3(0.5f, 3f, 0.5f), s_Wood);
             Box("Post R", board, new Vector3(9f, 1.5f, 0.1f), new Vector3(0.5f, 3f, 0.5f), s_Wood);
-            Box("Board", board, new Vector3(0f, centerY, 0f), new Vector3(23f, 9.6f, 0.4f), s_Dark);
-            Text3D("Title", board, new Vector3(0f, centerY + 4.2f, -0.25f), new Vector2(21f, 1f),
+            Box("Board", board, new Vector3(0f, centerY, 0f), new Vector3(23f, 11f, 0.4f), s_Dark);
+            Text3D("Title", board, new Vector3(0f, centerY + 4.8f, -0.25f), new Vector2(21f, 1f),
                 "PROGRESS  -  light every lamp to raise the trophy", 6f, new Color(1f, 0.78f, 0.2f), TextAlignmentOptions.Center);
             PointLight("Board Light", board, new Vector3(0f, 9f, -9f), 180f, 30f);
 
@@ -1159,7 +1236,7 @@ namespace JFCartier.Whenever.Tools
 
             for (int row = 0; row < levels.Length; row++)
             {
-                float y = centerY + 2.6f - row * rowHeight;
+                float y = centerY + 3.2f - row * rowHeight;
                 Text3D($"{levels[row].title} Label", board, new Vector3(-8.3f, y, -0.25f), new Vector2(2.8f, 1f),
                     levels[row].title, 4f, Color.white, TextAlignmentOptions.Center);
 
@@ -1345,6 +1422,15 @@ namespace JFCartier.Whenever.Tools
                 "2. Plate zone: no Required Tags, Trigger For: Each Object.\n" +
                 "3. Actions: Material, Entering Objects, green.\n" +
                 "4. Exit Actions: Restore Original.",
+            ["Cannon"] =
+                "1. A Trigger Zone: Input E, Repeat on. The ball is a prefab with a Rigidbody (Use Gravity off).\n" +
+                "2. Action: Instantiate Prefab at the muzzle.\n" +
+                "3. Initial Velocity (0, 0, 10), Space: Self. Lifetime: 3.\n" +
+                "4. The target is a zone with no Required Tags: Material + Variable.",
+            ["Launch Pad"] =
+                "1. Button zone: Input E. Action: Instantiate Prefab (crate), Lifetime 20.\n" +
+                "2. Pad zone: no Required Tags, Trigger For: Each Object.\n" +
+                "3. Action: Rigidbody, Entering Objects, Velocity (0, 9, 0), Set.",
             ["Chest"] =
                 "1. A Trigger Zone. Event Glow: Material (Hint Effect). Exit Actions: Restore Original.\n" +
                 "2. A second event, Open: Input E, Held. Hold Time 1.\n" +
@@ -2121,6 +2207,20 @@ namespace JFCartier.Whenever.Tools
                 "Steps", 1.15f, Color.white, TextAlignmentOptions.TopLeft);
 
             return SavePrefab(root);
+        }
+
+        private static GameObject BallPrefab()
+        {
+            string path = $"{s_Demo}/Prefabs/Showcase Ball.prefab";
+            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            temp.name = "Showcase Ball";
+            temp.transform.localScale = Vector3.one * 0.4f;
+            temp.GetComponent<Renderer>().sharedMaterial = s_Gold;
+            var body = temp.AddComponent<Rigidbody>();
+            body.useGravity = false; // a straight shot
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
+            Object.DestroyImmediate(temp);
+            return prefab;
         }
 
         private static GameObject CratePrefab()

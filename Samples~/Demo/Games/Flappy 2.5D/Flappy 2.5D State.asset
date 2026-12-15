@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Flappy 2.5D State
   m_EditorClassIdentifier: 
-  m_Id: e70778ac27404cf3a58062f45af7a1c9
+  m_Id: e2336897ce844a1dbb9cbec8414c8baf
   Persistent: 0
   m_InitialValue: 0

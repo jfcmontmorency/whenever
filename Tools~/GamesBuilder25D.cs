@@ -35,8 +35,8 @@ namespace JFCartier.Whenever.Tools
             Solid("Wall Far", world, new Vector3(0f, 0.3f, 6.1f), new Vector3(22.4f, 0.6f, 0.5f), s_LitBlue);
             Solid("Wall Near", world, new Vector3(0f, 0.3f, -6.1f), new Vector3(22.4f, 0.6f, 0.5f), s_LitBlue);
 
-            // The ball: a sphere on the table, bouncy, with gravity off. The serve is a Constant Force switched on for
-            // a moment; it pushes along the ball's own forward, so turning the ball aims the serve.
+            // The ball: a sphere on the table, bouncy, with gravity off. The serve gives it a velocity along its own
+            // forward, so turning the ball aims the serve.
             GameObject ball = Solid("Ball", world, new Vector3(0f, 0.3f, 0f), Vector3.one * 0.6f, s_LitWhite, PrimitiveType.Sphere);
             ball.tag = Hero;
             ball.GetComponent<Collider>().sharedMaterial = s_Bouncy3D;
@@ -45,9 +45,6 @@ namespace JFCartier.Whenever.Tools
             ballBody.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
             ballBody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             ball.transform.rotation = Quaternion.Euler(0f, 65f, 0f);
-            var serveForce = ball.AddComponent<ConstantForce>();
-            serveForce.relativeForce = new Vector3(0f, 0f, 30f);
-            serveForce.enabled = false;
 
             Paddle25D(world, "Left Paddle", -9f, s_LitBlue, Key.W, Key.S);
             Paddle25D(world, "Right Paddle", 9f, s_LitGreen, Key.UpArrow, Key.DownArrow);
@@ -79,9 +76,7 @@ namespace JFCartier.Whenever.Tools
             Is(serve, ballMoving, 0);
             serve.holdTime = 1f;
             Set(serve, ballMoving, 1);
-            Enable(serve, serve.Actions, serveForce, true);
-            Wait(serve, 0.3f);
-            Enable(serve, serve.Actions, serveForce, false);
+            Velocity(serve, serve.Actions, ballBody, new Vector3(0f, 0f, 9f), Space.Self);
 
             Goal25D(rules, "Goal Left - Right scores", -11.5f, right, ball, -115f, ballMoving);
             Goal25D(rules, "Goal Right - Left scores", 11.5f, left, ball, 115f, ballMoving);
@@ -125,11 +120,8 @@ namespace JFCartier.Whenever.Tools
             collider.convex = true;
             var body = paddle.AddComponent<Rigidbody>();
             Heavy25D(body, RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation);
-            // One Constant Force along the paddle's forward. An object can only have one, and the paddle looks the
-            // same turned around, so the other key just turns it half a turn first.
-            ConstantForce push = Pusher(paddle, 9f, Vector3.forward);
-            Steer(parent, $"{name} forward ({forward})", paddle, push, forward, 0f);
-            Steer(parent, $"{name} back ({back})", paddle, push, back, 180f);
+            Move25D(parent, $"{name} forward ({forward})", paddle, forward, new Vector3(0f, 0f, 9f));
+            Move25D(parent, $"{name} back ({back})", paddle, back, new Vector3(0f, 0f, -9f));
         }
 
         private static void Goal25D(Transform parent, string name, float x, IntVariable scorer, GameObject ball,
@@ -208,14 +200,7 @@ namespace JFCartier.Whenever.Tools
             var flap = Watcher(rules, "Space - flap");
             OnPress(flap, Key.Space);
             Is(flap, state, Playing);
-            var up = Add<TransformAction>(flap, flap.Actions);
-            up.target = bird.transform;
-            up.modifyPosition = true;
-            up.position = new Vector3(0f, 1.2f, 0f);
-            up.valueMode = ValueMode.Additive;
-            up.animate = true;
-            up.duration = 0.2f;
-            up.ease = Ease.EaseOut;
+            Velocity(flap, flap.Actions, birdBody, new Vector3(0f, 5f, 0f), Space.World, true);
 
             var spawner = Watcher(rules, "While playing - spawn pipes");
             Is(spawner, state, Playing);
@@ -224,7 +209,7 @@ namespace JFCartier.Whenever.Tools
             spawner.repeatInterval = 0.01f;
             foreach (Transform point in points)
             {
-                Spawn(spawner, spawner.Actions, pipe, point);
+                Spawn(spawner, spawner.Actions, pipe, point, new Vector3(-3.5f, 0f, 0f), 8f);
                 Wait(spawner, 1.8f);
             }
 
@@ -255,7 +240,9 @@ namespace JFCartier.Whenever.Tools
         private static GameObject PipePrefab25D(IntVariable state, IntVariable score)
         {
             var root = new GameObject("Pipe Pair 2.5D");
-            Kinematic(root);
+            var body = root.AddComponent<Rigidbody>();
+            body.useGravity = false;
+            body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
 
             foreach ((string name, float y) in new[] { ("Top", 5.7f), ("Bottom", -5.7f) })
             {
@@ -271,13 +258,10 @@ namespace JFCartier.Whenever.Tools
             point.valueMode = ValueMode.Additive;
             point.intValue = 1;
 
-            var mover = Watcher(root.transform, "Move left, then destroy");
-            Travel(mover, root.transform, new Vector3(-26f, 0f, 0f), 7.5f);
-            mover.afterTrigger = AfterTrigger.DestroyParent;
-
+            // It's launched by the spawner, with a velocity and a lifetime. When the bird dies, it stops.
             var freeze = Watcher(root.transform, "Game over - stop moving");
             Is(freeze, state, Over);
-            SetActive(freeze, freeze.Actions, mover.gameObject, false);
+            Velocity(freeze, freeze.Actions, body, Vector3.zero);
 
             var clear = Watcher(root.transform, "New run - destroy");
             Is(clear, state, Ready);
@@ -313,12 +297,11 @@ namespace JFCartier.Whenever.Tools
             Transform muzzle = new GameObject("Muzzle").transform;
             muzzle.SetParent(ship.transform, false);
             muzzle.position = shipHome + new Vector3(0f, 0f, 0.8f);
-            ConstantForce push = Pusher(ship, 8f, Vector3.right);
-            Steer(world, "Ship left (LeftArrow)", ship, push, Key.LeftArrow, 180f);
-            Steer(world, "Ship right (RightArrow)", ship, push, Key.RightArrow, 0f);
+            Move25D(world, "Ship left (LeftArrow)", ship, Key.LeftArrow, new Vector3(-8f, 0f, 0f));
+            Move25D(world, "Ship right (RightArrow)", ship, Key.RightArrow, new Vector3(8f, 0f, 0f));
 
-            GameObject bullet = ProjectilePrefab25D("Bullet 2.5D", Shot, new Vector3(0.16f, 0.16f, 0.5f), s_LitYellow, 13f, 1f);
-            GameObject bomb = ProjectilePrefab25D("Bomb 2.5D", Danger, new Vector3(0.3f, 0.3f, 0.45f), s_LitRed, -12f, 3f);
+            GameObject bullet = ProjectilePrefab25D("Bullet 2.5D", Shot, new Vector3(0.16f, 0.16f, 0.5f), s_LitYellow);
+            GameObject bomb = ProjectilePrefab25D("Bomb 2.5D", Danger, new Vector3(0.3f, 0.3f, 0.45f), s_LitRed);
 
             var formation = new GameObject("Invaders");
             Kinematic(formation);
@@ -354,7 +337,7 @@ namespace JFCartier.Whenever.Tools
                     gun.repeatInterval = 0.01f;
                     int index = r * columns + c;
                     Wait(gun, 9f + (index * 7 % 18) * 0.9f);
-                    Spawn(gun, gun.Actions, bomb, gun.transform);
+                    Spawn(gun, gun.Actions, bomb, gun.transform, new Vector3(0f, 0f, -12f), 3f);
                 }
             }
 
@@ -380,7 +363,7 @@ namespace JFCartier.Whenever.Tools
             var shoot = Watcher(rules, "Space - shoot");
             OnPress(shoot, Key.Space);
             Is(shoot, state, Playing);
-            Spawn(shoot, shoot.Actions, bullet, muzzle);
+            Spawn(shoot, shoot.Actions, bullet, muzzle, new Vector3(0f, 0f, 13f), 1.1f);
 
             var march = Watcher(rules, "While playing - march");
             Is(march, state, Playing);
@@ -428,18 +411,17 @@ namespace JFCartier.Whenever.Tools
             SaveGame(scene, "Invaders 2.5D");
         }
 
-        private static GameObject ProjectilePrefab25D(string name, string tag, Vector3 size, Material material, float distance, float seconds)
+        // Just a trigger with a Rigidbody: the Instantiate Prefab Action gives it its velocity and its lifetime.
+        private static GameObject ProjectilePrefab25D(string name, string tag, Vector3 size, Material material)
         {
             var root = new GameObject(name) { tag = tag };
-            Kinematic(root);
+            var body = root.AddComponent<Rigidbody>();
+            body.useGravity = false;
+            body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
             var box = root.AddComponent<BoxCollider>();
             box.size = size;
             box.isTrigger = true;
             Visual(PrimitiveType.Cube, "Visual", root.transform, Vector3.zero, size, material);
-
-            var life = Watcher(root.transform, "Fly, then destroy");
-            Travel(life, root.transform, new Vector3(0f, 0f, distance), seconds);
-            life.afterTrigger = AfterTrigger.DestroyParent;
 
             return SavePrefab(root, "Invaders 2.5D", name);
         }
@@ -502,38 +484,24 @@ namespace JFCartier.Whenever.Tools
             return body;
         }
 
-        // Heavy and strongly damped: it moves at a steady speed while pushed, stops at once, and a ball can't shove it.
+        // Heavy, so a ball can't shove it, and stuck to its line.
         private static void Heavy25D(Rigidbody body, RigidbodyConstraints constraints)
         {
             body.useGravity = false;
             body.mass = 1000f;
-            body.linearDamping = 12f;
             body.constraints = constraints;
         }
 
-        // A Constant Force along one of the object's own directions, off until a key turns it on. Its strength balances the damping
-        // for the speed asked, whatever the mass.
-        private static ConstantForce Pusher(GameObject target, float speed, Vector3 direction)
+        // "While this key is held, move at this velocity; let go and stop." Repeating keeps it going when two keys overlap.
+        private static void Move25D(Transform parent, string name, GameObject target, Key key, Vector3 velocity)
         {
             var body = target.GetComponent<Rigidbody>();
-            var push = target.AddComponent<ConstantForce>();
-            push.relativeForce = direction * (speed * body.mass * body.linearDamping);
-            push.enabled = false;
-            return push;
-        }
-
-        // "While this key is held, face this way and push."
-        private static void Steer(Transform parent, string name, GameObject target, ConstantForce push, Key key, float yaw)
-        {
             var watcher = Watcher(parent, name);
             While(watcher, key);
-            var turn = Add<TransformAction>(watcher, watcher.Actions);
-            turn.target = target.transform;
-            turn.modifyRotation = true;
-            turn.rotation = new Vector3(0f, yaw, 0f);
-            turn.cancelPhysicsWhileMoving = false; // it must not stop the body
-            Enable(watcher, watcher.Actions, push, true);
-            Enable(watcher, watcher.ExitActions, push, false);
+            watcher.repeat = true;
+            watcher.repeatInterval = 0.01f;
+            Velocity(watcher, watcher.Actions, body, velocity);
+            Velocity(watcher, watcher.ExitActions, body, Vector3.zero);
         }
 
         private static ColliderEvent Zone25D(Transform parent, string name, Vector3 center, Vector3 size, string requiredTag)

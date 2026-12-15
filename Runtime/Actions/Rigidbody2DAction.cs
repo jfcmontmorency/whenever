@@ -28,6 +28,17 @@ namespace JFCartier.Whenever
         public bool modifyGravityScale;
         public float gravityScale = 1f;
 
+        public bool modifyVelocity;
+
+        [Tooltip("The speed and direction, in units per second.")]
+        public Vector2 velocity;
+
+        [Tooltip("Set: becomes the new velocity. Additive: added to the current one, like a push.")]
+        public ValueMode velocityMode = ValueMode.Set;
+
+        [Tooltip("World: the direction is the world's. Self: the direction is relative to the Rigidbody's own rotation, so (5, 0) is five units per second along its right.")]
+        public Space velocitySpace = Space.World;
+
         public override bool RequiresCollisionObjectData => targetMode == TargetMode.EnteringObjects;
 
         public override void Execute()
@@ -49,6 +60,13 @@ namespace JFCartier.Whenever
             if (modifyLinearDamping) rb.linearDamping = linearDamping;
             if (modifyAngularDamping) rb.angularDamping = angularDamping;
             if (modifyGravityScale) rb.gravityScale = gravityScale;
+
+            // A Static body can't move: leave it alone.
+            if (modifyVelocity && rb.bodyType != RigidbodyType2D.Static)
+            {
+                Vector2 value = velocitySpace == Space.Self ? (Vector2)rb.transform.TransformDirection(velocity) : velocity;
+                rb.linearVelocity = velocityMode == ValueMode.Additive ? rb.linearVelocity + value : value;
+            }
         }
 
         public override bool TryGetValidationWarning(out string message)
@@ -59,7 +77,7 @@ namespace JFCartier.Whenever
                 return true;
             }
 
-            if (!modifyBodyType && !modifyMass && !modifyLinearDamping && !modifyAngularDamping && !modifyGravityScale)
+            if (!modifyBodyType && !modifyMass && !modifyLinearDamping && !modifyAngularDamping && !modifyGravityScale && !modifyVelocity)
             {
                 message = "Nothing to change - tick at least one setting to modify.";
                 return true;

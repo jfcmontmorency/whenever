@@ -98,6 +98,13 @@ Not applies to the single condition it's on, not to the ones around it: with **A
 Animation, Audio, Scene, GameObject, Component, Material, Rigidbody, Rigidbody 2D, Transform, Variable,
 Invoke Events, Instantiate Prefab, Wait.
 
+**Rigidbody** and **Rigidbody 2D** can also give a body a **Velocity**: set it (the body moves at that speed from now
+on, whatever it did before) or add to it (a push), in the world's directions or the body's own (Self, so
+`(0, 0, 5)` is five metres per second forward). Set it to zero to stop it. **Instantiate Prefab** can start the new
+object with an **Initial Velocity** (World, or Self: relative to the spawn point's rotation) and a **Lifetime**,
+after which it removes itself - enough for a bullet, a ball or a pipe, with no script. The prefab needs a Rigidbody
+or Rigidbody 2D on its root.
+
 **GameObject** enables, disables, toggles or destroys a whole object. **Component** enables, disables or
 toggles just one of its components - a Light, a Collider, a Renderer, an Audio Source, one of your own
 scripts: pick the Target, then the component from the list of those that can be turned on and off.
@@ -321,16 +328,18 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   the Rigidbody 2D Action (gravity scale, body type, mass, entering objects), plus a lift moved by a key press.
 - **Games** - Pong, Flappy and Invaders, each in two scenes: a 2D one and a 2.5D one (3D physics, a perspective
   camera). They are complete small games, with a score, a game over and a restart, made of Unity and Whenever
-  components only: there is no game script. The keyboard moves and shoots, Constant Forces push the paddles and
-  the ship, Collider Events catch goals and hits, Condition Watchers hold the rules and spawn the pipes and bombs,
-  and Variables keep the state and the score. Open the Rules object of a scene to read them one by one.
-- **Showcase** - twenty-four small game situations that combine them, in four rows from the basics to
+  components only: there is no game script. The keyboard moves and shoots (a held key sets a Velocity, and
+  letting go sets it back to zero), Instantiate Prefab launches the bullets, bombs and pipes with a Velocity and a
+  Lifetime, Collider Events catch goals and hits, Condition Watchers hold the rules, and Variables keep the state and
+  the score. Open the Rules object of a scene to read them one by one.
+- **Showcase** - twenty-six small game situations that combine them, in five rows from the basics to
   combinations: a door that opens and closes, an animated drawbridge, a bell, a switch, crates that float, a station about feedback
   (a prompt, an outline, a glow, sparks, a sound); a
   locked door and the key that opens it, a lever to hold with a highlight, coins to collect, a statue that moves while you
   don't look, crates handled one by one; two Collider Events on one chest, a timed sequence, lava that hurts
   and respawns you (with hearts), a password to type, a valve to line up, a generator to crank three times; and a row of **Invoke Events**
-  examples (particles, a text, a light's intensity, a clip, a bool, several calls at once).
+  examples (particles, a text, a light's intensity, a clip, a bool, several calls at once); and a row about
+  **Velocity**: a cannon that fires a ball with a speed and a lifetime, and a pad that throws crates back up.
   A big progress board at the back, run by Condition Watchers, lights a lamp as you solve each station.
   Each station has two boards - what to do and which options it uses, and the steps to build it yourself -
   and nothing in it needs code. The scene is dark on purpose, so the lamps of the examples show.

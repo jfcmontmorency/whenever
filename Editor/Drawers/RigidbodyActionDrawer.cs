@@ -20,6 +20,7 @@ namespace JFCartier.Whenever.Editor.Drawers
             "modifyMass", "mass",
             "modifyLinearDamping", "linearDamping",
             "modifyAngularDamping", "angularDamping",
+            "modifyVelocity", "velocity", "velocityMode", "velocitySpace",
         };
 
         public static void Draw(Rect rect, SerializedObject so)
@@ -73,6 +74,7 @@ namespace JFCartier.Whenever.Editor.Drawers
             y = DrawToggledValue(rect, so, "modifyMass", "mass", y, draw);
             y = DrawToggledValue(rect, so, "modifyLinearDamping", "linearDamping", y, draw);
             y = DrawToggledValue(rect, so, "modifyAngularDamping", "angularDamping", y, draw);
+            y = DrawVelocity(rect, so, y, draw);
 
             Rect remainingRect = new Rect(rect.x, y, rect.width, rect.height);
             y += draw
@@ -82,6 +84,26 @@ namespace JFCartier.Whenever.Editor.Drawers
             EditorGUI.indentLevel--;
 
             return y - rect.y;
+        }
+
+        private static float DrawVelocity(Rect rect, SerializedObject so, float y, bool draw)
+        {
+            float lineHeight = EditorGUIUtility.singleLineHeight;
+
+            SerializedProperty toggleProp = so.FindProperty("modifyVelocity");
+            if (draw) EditorGUI.PropertyField(new Rect(rect.x, y, rect.width, lineHeight), toggleProp);
+            y += lineHeight + 2f;
+
+            if (toggleProp.boolValue)
+            {
+                foreach (string name in new[] { "velocity", "velocityMode", "velocitySpace" })
+                {
+                    if (draw) EditorGUI.PropertyField(new Rect(rect.x, y, rect.width, lineHeight), so.FindProperty(name));
+                    y += lineHeight + 2f;
+                }
+            }
+
+            return y;
         }
 
         private static float DrawToggledValue(Rect rect, SerializedObject so, string toggleName, string valueName, float y, bool draw)

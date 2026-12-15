@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Invaders 2.5D Left
   m_EditorClassIdentifier: 
-  m_Id: 61b835ca15b945fcb86c9fa841ee7408
+  m_Id: f4673646da324ec5bfeca81a15866b63
   Persistent: 0
   m_InitialValue: 0

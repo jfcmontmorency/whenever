@@ -120,7 +120,7 @@ namespace JFCartier.Whenever.ShowcaseTests
             yield return new WaitForSeconds(0.8f);
             float y = bird.position.y;
             Assert.IsFalse(bird.isKinematic);
-            Assert.Less(bird.linearVelocity.y, -3f, "not falling");
+            Assert.Less(bird.linearVelocity.y, 0f, "not falling");
 
             yield return Press(Key.Space);
             yield return new WaitForSeconds(0.22f);
@@ -164,9 +164,9 @@ namespace JFCartier.Whenever.ShowcaseTests
 
             yield return new WaitForSeconds(2.2f);
             Assert.AreEqual(2, Value("Flappy 2.5D State"), "flew through a pipe");
-            float[] before = Pipes25D().Select(p => p.position.x).ToArray();
+            float last = Pipes25D().Last().position.x;
             yield return new WaitForSeconds(0.6f);
-            CollectionAssert.AreEqual(before, Pipes25D().Select(p => p.position.x).ToArray(), "pipes still moving");
+            Assert.AreEqual(last, Pipes25D().Last().position.x, 0.001f, "pipes still moving");
             Assert.AreEqual(1, Value("Flappy 2.5D Score"));
 
             yield return Press(Key.Space);

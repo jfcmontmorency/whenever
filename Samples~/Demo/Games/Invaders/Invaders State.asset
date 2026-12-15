@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Invaders State
   m_EditorClassIdentifier: 
-  m_Id: 68a9edd8db97419cab0fb7598c0bd02c
+  m_Id: 500402a1196c4fb5b7cd39e9f96415bd
   Persistent: 0
   m_InitialValue: 0

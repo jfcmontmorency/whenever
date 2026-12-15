@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Pong State
   m_EditorClassIdentifier: 
-  m_Id: e7f02d9b837e46a69121c1eac9f54425
+  m_Id: 5e20f1eeb972481a99b941adeafdc48d
   Persistent: 0
   m_InitialValue: 0

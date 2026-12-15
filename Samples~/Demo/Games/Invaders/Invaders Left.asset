@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Invaders Left
   m_EditorClassIdentifier: 
-  m_Id: 29e8a187e21f48dfb853a185ddb5678b
+  m_Id: e54fb3d97d324c62be751ac781c7bc9d
   Persistent: 0
   m_InitialValue: 0

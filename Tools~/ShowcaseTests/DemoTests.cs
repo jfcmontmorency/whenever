@@ -248,6 +248,35 @@ namespace JFCartier.Whenever.ShowcaseTests
         }
 
         [UnityTest]
+        public IEnumerator InstantiatePrefab_TheAxesGoAwayAfterTheirLifetime()
+        {
+            Transform station = Find("Examples/Instantiate Prefab");
+            yield return Teleport(station.Find("Trigger Zone 3D").position);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(1, SpawnCount(), "nothing was spawned");
+            yield return new WaitForSeconds(5.2f);
+            Assert.AreEqual(0, SpawnCount(), "the axes are still there after their lifetime");
+        }
+
+        [UnityTest]
+        public IEnumerator Velocity_TheBoxJumps()
+        {
+            Transform station = Find("Examples/Velocity");
+            var body = station.Find("Target").GetComponent<Rigidbody>();
+            float start = body.position.y;
+            yield return Teleport(station.Find("Trigger Zone 3D").position);
+
+            float highest = start;
+            for (int i = 0; i < 20; i++)
+            {
+                yield return new WaitForSeconds(0.05f);
+                highest = Mathf.Max(highest, body.position.y);
+            }
+
+            Assert.Greater(highest, start + 1.5f, "the box didn't jump");
+        }
+
+        [UnityTest]
         public IEnumerator InvokeEvents_SpawnsAStackOfBoxes()
         {
             Transform station = Find("Examples/Invoke Events");

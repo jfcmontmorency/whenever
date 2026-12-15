@@ -3,6 +3,28 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.23.0]
+
+### Added
+
+- **Rigidbody Action** and **Rigidbody 2D Action**: a **Velocity** option. It sets the body's speed (Set) or adds to
+  it (Additive), in World directions or relative to the body's own rotation (Self). Setting it to zero stops the
+  body. A kinematic Rigidbody, or a static Rigidbody 2D, is left alone. Off by default, so existing Actions are
+  unchanged.
+- **Instantiate Prefab Action**: an **Initial Velocity** (World, or Self: relative to the spawn point's rotation)
+  given to the new object's Rigidbody or Rigidbody 2D, and a **Lifetime** after which it destroys itself. Both are
+  off by default. A warning shows if a velocity is set and the prefab's root has no Rigidbody.
+- **Demo**: a **Velocity** station (the box jumps), and the axes of the Instantiate Prefab station now go away after
+  five seconds.
+- **Showcase**: a fifth row, **Velocity**, with a cannon (Instantiate Prefab with a velocity and a lifetime) and a
+  launch pad that throws crates back up (Rigidbody Action, Velocity). Twenty-six stations in all.
+
+### Changed
+
+- **Games**: the six games now use these options instead of workarounds. Paddles and ships move by setting a
+  velocity while a key is held; the serve, the flap, the bullets, the bombs and the pipes are launched with a
+  velocity and a lifetime; the Constant Forces, the "fly, then destroy" watchers and the Static/Dynamic trick are gone.
+
 ## [0.22.0]
 
 ### Added

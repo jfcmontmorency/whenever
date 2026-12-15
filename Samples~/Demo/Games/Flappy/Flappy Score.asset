@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Flappy Score
   m_EditorClassIdentifier: 
-  m_Id: 347e971388da44e78eb12582f5ea0175
+  m_Id: edb2fd112cce42adbd578a4951028242
   Persistent: 0
   m_InitialValue: 0

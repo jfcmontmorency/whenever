@@ -540,6 +540,63 @@ namespace JFCartier.Whenever.ShowcaseTests
         }
 
         [UnityTest]
+        public IEnumerator Cannon_FiresABallThatHitsTheTargetAndGoesAway()
+        {
+            var met = Load<Material>("Materials/Demo Condition Met.mat");
+            Transform station = Station("Cannon");
+            Renderer target = station.Find("Target").GetComponent<Renderer>();
+            Assert.AreNotEqual(met.name, target.sharedMaterial.name);
+
+            yield return EnterZone(station.name + "/Button Zone");
+            yield return Press(Key.E);
+            yield return new WaitForSeconds(0.2f);
+            Rigidbody ball = Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).FirstOrDefault(r => r.name.StartsWith("Showcase Ball"));
+            Assert.IsNotNull(ball, "no ball was fired");
+            Assert.That(ball.linearVelocity.z, Is.EqualTo(10f).Within(0.5f), "the velocity should follow the muzzle");
+
+            yield return new WaitForSeconds(1.2f);
+            StringAssert.StartsWith(met.name, target.sharedMaterial.name, "the target wasn't hit");
+            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Cannon.asset").RuntimeValue);
+
+            yield return new WaitForSeconds(2.2f);
+            Assert.IsTrue(Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).All(r => !r.name.StartsWith("Showcase Ball")), "the ball stayed after its lifetime");
+        }
+
+        [UnityTest]
+        public IEnumerator LaunchPad_ThrowsTheCrateBackUp()
+        {
+            Transform station = Station("Launch Pad");
+            yield return EnterZone(station.name + "/Button Zone");
+            yield return Press(Key.E);
+
+            Rigidbody crate = null;
+            float highest = 0f;
+            for (float t = 0f; t < 3f; t += Time.deltaTime)
+            {
+                crate ??= Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).FirstOrDefault(r => r.name.StartsWith("Showcase Crate"));
+                if (crate != null) highest = Mathf.Max(highest, crate.position.y);
+                yield return null;
+            }
+
+            Assert.IsNotNull(crate, "no crate was dropped");
+            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Launch Pad.asset").RuntimeValue, "the pad didn't fire");
+            // Dropped from 4 m above the pad, it can't be thrown back above the drop point unless the pad launched it.
+            Assert.Greater(highest, 3.9f);
+        }
+
+        private static Transform Station(string name)
+        {
+            Transform root = GameObject.Find("Showcase").transform;
+            foreach (Transform child in root)
+            {
+                if (Regex.IsMatch(child.name, $@"^\d+[a-z]?\. {name}$")) return child;
+            }
+
+            Assert.Fail($"missing station {name}");
+            return null;
+        }
+
+        [UnityTest]
         public IEnumerator Progress_LightsUpAndRaisesTheTrophy()
         {
             // Every lamp's Variable but the drawbridge's.
@@ -548,6 +605,7 @@ namespace JFCartier.Whenever.ShowcaseTests
                 "Done Particles", "Done Message Board", "Done Dimmer", "Done Soundboard", "Done Drop", "Done Party",
                 "Done Door", "Done Bell", "Done Switch", "Done Float", "Done Feedback", "Done Locked Door", "Has Key", "Done Lever",
                 "Done Coins", "Done Crates", "Done Chest", "Done Sequence", "Done Password", "Done Valve", "Done Generator",
+                "Done Cannon", "Done Launch Pad",
             };
             Transform trophy = Find("Progress Board/Trophy");
             float down = trophy.position.y;

@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b19a3fc3bb9540dc803161f015a4f79, type: 3}
   m_Name: Pong Left Score
   m_EditorClassIdentifier: 
-  m_Id: 993863ca2a3e4309a05ad1fe4a259509
+  m_Id: b227e9723b13499cabb6859f1275c22b
   Persistent: 0
   m_InitialValue: 0

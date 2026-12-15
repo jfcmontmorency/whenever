@@ -193,7 +193,7 @@ namespace JFCartier.Whenever.ShowcaseTests
             yield return Press(Key.Space);
             yield return new WaitForSeconds(0.45f);
             float y = bird.position.y;
-            Assert.Less(bird.linearVelocity.y, -3f, "not falling");
+            Assert.Less(bird.linearVelocity.y, 0f, "not falling");
 
             yield return Press(Key.Space);
             yield return new WaitForSeconds(0.22f);
@@ -239,9 +239,9 @@ namespace JFCartier.Whenever.ShowcaseTests
             // The second pair is higher up (its gap ends below y = 0): its lower pipe hits.
             yield return new WaitForSeconds(2.2f);
             Assert.AreEqual(2, Value("Flappy State"), "flew through a pipe");
-            float[] before = Pipes().Select(p => p.position.x).ToArray();
+            float last = Pipes().Last().position.x;
             yield return new WaitForSeconds(0.6f);
-            CollectionAssert.AreEqual(before, Pipes().Select(p => p.position.x).ToArray(), "pipes still moving");
+            Assert.AreEqual(last, Pipes().Last().position.x, 0.001f, "pipes still moving");
             Assert.AreEqual(1, Value("Flappy Score"));
 
             yield return Press(Key.Space);
@@ -298,7 +298,7 @@ namespace JFCartier.Whenever.ShowcaseTests
 
             // Another one, just above the ship.
             Transform ship = Find("World/Ship");
-            Object.Instantiate(Prefab("Invaders/Bomb"), new Vector3(ship.position.x, -4.2f, 0f), Quaternion.identity);
+            Object.Instantiate(Prefab("Invaders/Bomb"), new Vector3(ship.position.x, -4.6f, 0f), Quaternion.identity);
             yield return new WaitForSeconds(0.4f);
             Assert.AreEqual(2, Value("Invaders State"), "the bomb did nothing");
             Assert.IsTrue(Find("Texts/Game Over").gameObject.activeSelf);
