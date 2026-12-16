@@ -9,7 +9,7 @@ namespace TIM.Whenever.Samples
     /// <see cref="ActionBase"/>; nothing in the package knows about it, and it shows up in the Add Action list by itself.
     /// This file is all there is to it.
     /// </summary>
-    public sealed class ShakeAction : ActionBase
+    public sealed class DemoCustomShakeAction : ActionBase
     {
         [Tooltip("What to shake.")]
         public Transform target;

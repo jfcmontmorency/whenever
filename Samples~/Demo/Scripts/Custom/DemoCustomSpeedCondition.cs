@@ -8,7 +8,7 @@ namespace TIM.Whenever.Samples
     /// <see cref="ConditionBase"/>; it asks for the entering object with RequiresCollisionObjectData, like the
     /// built-in Distance Condition does, and shows up in the Add Condition list by itself. This file is all there is to it.
     /// </summary>
-    public sealed class SpeedCondition : ConditionBase
+    public sealed class DemoCustomSpeedCondition : ConditionBase
     {
         [Tooltip("How the object's speed is compared with Speed.")]
         public ComparisonOperator operatorValue = ComparisonOperator.GreaterThan;

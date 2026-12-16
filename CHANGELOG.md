@@ -3,6 +3,14 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.26.1]
+
+### Changed
+
+- **Demo sample**: the two examples of your own are now called **Demo Custom Shake** and **Demo Custom Speed** (`DemoCustomShakeAction`,
+  `DemoCustomSpeedCondition`), so that in the Add Action / Add Condition lists it is clear they come from the Demo, that
+  they are examples of elements of your own, and that they are not part of the package. Their GUIDs are unchanged.
+
 ## [0.26.0]
 
 ### Added

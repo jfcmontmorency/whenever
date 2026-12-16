@@ -1,4 +1,4 @@
-// Tests of the two Demo examples of "your own" elements (Samples~/Demo/Scripts/Custom): ShakeAction and SpeedCondition.
+// Tests of the two Demo examples of "your own" elements (Samples~/Demo/Scripts/Custom): DemoCustomShakeAction and DemoCustomSpeedCondition.
 // Same setup as ShowcaseTests: copy this folder into the project's Assets, import the Demo sample, then run the Play
 // Mode tests.
 
@@ -28,7 +28,7 @@ namespace TIM.Whenever.ShowcaseTests
         public IEnumerator Shake_MovesTheTargetThenPutsItBack()
         {
             Transform target = Target(new Vector3(1f, 2f, 3f));
-            ShakeAction shake = Shake(target, strength: 0.5f, seconds: 0.6f);
+            DemoCustomShakeAction shake = Shake(target, strength: 0.5f, seconds: 0.6f);
 
             shake.Execute();
             yield return new WaitForSeconds(0.2f);
@@ -44,7 +44,7 @@ namespace TIM.Whenever.ShowcaseTests
         public IEnumerator Shake_FadesOut()
         {
             Transform target = Target(Vector3.zero);
-            ShakeAction shake = Shake(target, strength: 1f, seconds: 1f);
+            DemoCustomShakeAction shake = Shake(target, strength: 1f, seconds: 1f);
 
             shake.Execute();
             yield return new WaitForSeconds(0.9f);
@@ -57,7 +57,7 @@ namespace TIM.Whenever.ShowcaseTests
         public IEnumerator Shake_HitAgainStartsFromTheRealPosition()
         {
             Transform target = Target(new Vector3(5f, 0f, 0f));
-            ShakeAction shake = Shake(target, strength: 0.5f, seconds: 0.5f);
+            DemoCustomShakeAction shake = Shake(target, strength: 0.5f, seconds: 0.5f);
 
             shake.Execute();
             yield return new WaitForSeconds(0.2f);
@@ -74,7 +74,7 @@ namespace TIM.Whenever.ShowcaseTests
             Transform target = Target(Vector3.zero);
             target.SetParent(parent, false);
             target.localPosition = new Vector3(0f, 1f, 0f);
-            ShakeAction shake = Shake(target, strength: 0.3f, seconds: 0.3f);
+            DemoCustomShakeAction shake = Shake(target, strength: 0.3f, seconds: 0.3f);
 
             shake.Execute();
             yield return new WaitForSeconds(0.5f);
@@ -86,7 +86,7 @@ namespace TIM.Whenever.ShowcaseTests
         public IEnumerator Shake_IsPutBackWhenTheZoneIsSwitchedOffInTheMiddle()
         {
             Transform target = Target(new Vector3(0f, 4f, 0f));
-            ShakeAction shake = Shake(target, strength: 0.5f, seconds: 1f);
+            DemoCustomShakeAction shake = Shake(target, strength: 0.5f, seconds: 1f);
 
             shake.Execute();
             yield return new WaitForSeconds(0.2f);
@@ -102,7 +102,7 @@ namespace TIM.Whenever.ShowcaseTests
             ColliderEvent zone = Zone();
             zone.afterTrigger = AfterTrigger.SetInactive;
             Transform target = Target(Vector3.zero);
-            ShakeAction shake = zone.gameObject.AddComponent<ShakeAction>();
+            DemoCustomShakeAction shake = zone.gameObject.AddComponent<DemoCustomShakeAction>();
             shake.target = target;
             shake.seconds = 0.5f;
             zone.Actions.Add(shake);
@@ -121,7 +121,7 @@ namespace TIM.Whenever.ShowcaseTests
             ColliderEvent zone = Zone();
             zone.afterTrigger = AfterTrigger.ExecuteExitActions;
             Transform target = Target(new Vector3(0f, 0f, 7f));
-            ShakeAction shake = zone.gameObject.AddComponent<ShakeAction>();
+            DemoCustomShakeAction shake = zone.gameObject.AddComponent<DemoCustomShakeAction>();
             shake.target = target;
             shake.strength = 0.5f;
             shake.seconds = 5f;
@@ -141,7 +141,7 @@ namespace TIM.Whenever.ShowcaseTests
         [Test]
         public void Shake_WarnsWithoutATarget()
         {
-            ShakeAction shake = Shake(null, 0.1f, 1f);
+            DemoCustomShakeAction shake = Shake(null, 0.1f, 1f);
             Assert.IsTrue(shake.TryGetValidationWarning(out string message));
             StringAssert.Contains("Target", message);
 
@@ -155,7 +155,7 @@ namespace TIM.Whenever.ShowcaseTests
         [Test]
         public void Speed_ReadsARigidbody()
         {
-            SpeedCondition condition = Speed(4f);
+            DemoCustomSpeedCondition condition = Speed(4f);
             GameObject body = Make("Body");
             Rigidbody rb = body.AddComponent<Rigidbody>();
             rb.useGravity = false;
@@ -170,7 +170,7 @@ namespace TIM.Whenever.ShowcaseTests
         [Test]
         public void Speed_ReadsARigidbody2D()
         {
-            SpeedCondition condition = Speed(4f);
+            DemoCustomSpeedCondition condition = Speed(4f);
             GameObject body = Make("Body2D");
             Rigidbody2D rb = body.AddComponent<Rigidbody2D>();
             rb.gravityScale = 0f;
@@ -185,7 +185,7 @@ namespace TIM.Whenever.ShowcaseTests
         [UnityTest]
         public IEnumerator Speed_ReadsACharacterController()
         {
-            SpeedCondition condition = Speed(8f);
+            DemoCustomSpeedCondition condition = Speed(8f);
             GameObject player = Make("Player");
             var controller = player.AddComponent<CharacterController>();
 
@@ -202,7 +202,7 @@ namespace TIM.Whenever.ShowcaseTests
         [Test]
         public void Speed_UsesTheOperator()
         {
-            SpeedCondition condition = Speed(2f);
+            DemoCustomSpeedCondition condition = Speed(2f);
             condition.operatorValue = ComparisonOperator.LessThan; // "standing still or slow"
             GameObject body = Make("Body");
             Rigidbody rb = body.AddComponent<Rigidbody>();
@@ -217,7 +217,7 @@ namespace TIM.Whenever.ShowcaseTests
         [Test]
         public void Speed_NothingToMeasureIsNotFast()
         {
-            SpeedCondition condition = Speed(1f);
+            DemoCustomSpeedCondition condition = Speed(1f);
             Assert.IsFalse(condition.Evaluate(), "no entering object");
             Assert.IsFalse(condition.Evaluate((GameObject)null));
             Assert.IsFalse(condition.Evaluate(Make("Plain")), "nothing that has a speed");
@@ -228,7 +228,7 @@ namespace TIM.Whenever.ShowcaseTests
         {
             // The whole point: the entering object is handed to the Condition by the Collider Event.
             ColliderEvent zone = Zone();
-            SpeedCondition condition = zone.gameObject.AddComponent<SpeedCondition>();
+            DemoCustomSpeedCondition condition = zone.gameObject.AddComponent<DemoCustomSpeedCondition>();
             condition.speed = 4f;
             zone.Conditions.Add(condition);
             var flag = zone.gameObject.AddComponent<DemoCustomFlag>();
@@ -265,18 +265,18 @@ namespace TIM.Whenever.ShowcaseTests
             return t;
         }
 
-        private ShakeAction Shake(Transform target, float strength, float seconds)
+        private DemoCustomShakeAction Shake(Transform target, float strength, float seconds)
         {
-            var shake = Make("Shake").AddComponent<ShakeAction>();
+            var shake = Make("Shake").AddComponent<DemoCustomShakeAction>();
             shake.target = target;
             shake.strength = strength;
             shake.seconds = seconds;
             return shake;
         }
 
-        private SpeedCondition Speed(float speed)
+        private DemoCustomSpeedCondition Speed(float speed)
         {
-            var condition = Make("Speed").AddComponent<SpeedCondition>();
+            var condition = Make("Speed").AddComponent<DemoCustomSpeedCondition>();
             condition.speed = speed;
             return condition;
         }
