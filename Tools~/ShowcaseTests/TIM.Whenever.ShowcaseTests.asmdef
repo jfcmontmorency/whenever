@@ -4,6 +4,7 @@
     "references": [
         "TIM.Whenever",
         "TIM.Whenever.Osc",
+        "TIM.Whenever.Demo.Custom",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",

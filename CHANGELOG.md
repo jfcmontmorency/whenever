@@ -3,6 +3,17 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.26.0]
+
+### Added
+
+- **Demo sample**: two examples of Actions and Conditions of your own, in `Scripts/Custom` (one file each, plus an
+  assembly definition so they can be tested): **Shake** shakes a Transform for a while and puts it back (it has a
+  Duration, so After Trigger waits for it, and a `CancelExecution`, so Exit Actions stop it) and **Speed** is met when the
+  object that entered the zone goes faster or slower than a speed (Rigidbody, Rigidbody 2D or Character Controller). They
+  are not placed in a scene yet: add them from the Add Action / Add Condition lists. Tested
+  (`Tools~/ShowcaseTests/DemoCustomTests.cs`).
+
 ## [0.25.0]
 
 ### Changed
