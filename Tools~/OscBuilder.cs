@@ -1,6 +1,6 @@
 // Builds the OSC sample's scene ("OSC.unity") from code: a pad that sends an OSC message while Space is held, a
 // lamp that lights up when that message arrives (on UDP port 9001, so out of the box it goes out through the
-// network card and comes back), and a screen listing the messages received.
+// network card and comes back).
 //
 // Not part of the package (folders ending in ~ are ignored by Unity). To (re)build the scene:
 //   1. copy Samples~/OSC into a project's Assets (as an imported sample would be), and this file into Assets/Editor;
@@ -89,7 +89,6 @@ namespace JFCartier.Whenever.Tools
 
             BuildSender();
             BuildReceiver();
-            BuildScreen();
 
             int problems = Validate();
             string path = $"{s_Folder}/OSC.unity";
@@ -103,8 +102,8 @@ namespace JFCartier.Whenever.Tools
         private static void BuildSender()
         {
             Transform sender = new GameObject("Sender").transform;
-            GameObject pad = Primitive(PrimitiveType.Cylinder, "Pad", sender, new Vector3(-5.5f, 0.15f, 0f), new Vector3(3.6f, 0.15f, 3.6f), s_Off);
-            Label("Pad Label", sender, new Vector3(-5.5f, 2.3f, 0f), "SEND\nhold Space", 0.4f, TextAnchor.MiddleCenter);
+            GameObject pad = Primitive(PrimitiveType.Cylinder, "Pad", sender, new Vector3(-3.5f, 0.15f, 0f), new Vector3(3.6f, 0.15f, 3.6f), s_Off);
+            Label("Pad Label", sender, new Vector3(-3.5f, 2.3f, 0f), "SEND\nhold Space", 0.4f, TextAnchor.MiddleCenter);
 
             ConditionWatcher button = Watcher("Pad Watcher", sender);
             button.afterTrigger = AfterTrigger.ExecuteExitActions;
@@ -133,9 +132,9 @@ namespace JFCartier.Whenever.Tools
         private static void BuildReceiver()
         {
             Transform receiver = new GameObject("Receiver").transform;
-            Primitive(PrimitiveType.Cylinder, "Stand", receiver, new Vector3(5.5f, 0.6f, 0f), new Vector3(0.5f, 0.6f, 0.5f), s_Board);
-            GameObject lamp = Primitive(PrimitiveType.Sphere, "Lamp", receiver, new Vector3(5.5f, 1.9f, 0f), Vector3.one * 1.6f, s_Off);
-            Label("Lamp Label", receiver, new Vector3(5.5f, 3.4f, 0f), "RECEIVE\nlamp", 0.4f, TextAnchor.MiddleCenter);
+            Primitive(PrimitiveType.Cylinder, "Stand", receiver, new Vector3(3.5f, 0.6f, 0f), new Vector3(0.5f, 0.6f, 0.5f), s_Board);
+            GameObject lamp = Primitive(PrimitiveType.Sphere, "Lamp", receiver, new Vector3(3.5f, 1.9f, 0f), Vector3.one * 1.6f, s_Off);
+            Label("Lamp Label", receiver, new Vector3(3.5f, 3.4f, 0f), "RECEIVE\nlamp", 0.4f, TextAnchor.MiddleCenter);
 
             ConditionWatcher watcher = Watcher("Lamp Watcher", receiver);
             watcher.afterTrigger = AfterTrigger.ExecuteExitActions;
@@ -147,18 +146,6 @@ namespace JFCartier.Whenever.Tools
 
             Material(watcher, watcher.Actions, lamp.GetComponent<Renderer>(), s_LampOn);
             Restore(watcher, watcher.ExitActions, lamp.GetComponent<Renderer>());
-        }
-
-        // A screen listing what arrives on the port.
-        private static void BuildScreen()
-        {
-            Transform screen = new GameObject("Screen").transform;
-            Primitive(PrimitiveType.Cube, "Board", screen, new Vector3(0f, 2.3f, 0.3f), new Vector3(6.4f, 3.4f, 0.2f), s_Board);
-
-            Label("Messages", screen, new Vector3(-2.9f, 3.7f, 0.1f), "", 0.24f, TextAnchor.UpperLeft);
-            var monitor = screen.Find("Messages").gameObject.AddComponent<OscMonitor>();
-            monitor.port = LoopbackPort;
-            monitor.lines = 7;
         }
 
         // ------------------------------------------------------------------------------------------------

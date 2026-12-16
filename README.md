@@ -404,25 +404,28 @@ it, Unity offers to import the **TMP Essential Resources** - accept. It also inc
 ### OSC sample
 
 A second sample, **OSC**, talks to the world outside Unity: TouchDesigner, Max, Pure Data, Ableton, an Arduino or ESP32
-with an OSC library, another computer. It is also a full example of the section above: its Action and its
-Condition are ordinary classes that derive from `ActionBase` and `ConditionBase`, written outside the package, with no
-dependency (just a UDP socket from .NET).
+with an OSC library, another computer. It is also a full example of the section above: **two files**, one Action and
+one Condition, ordinary classes that derive from `ActionBase` and `ConditionBase`, written outside the package, with no
+dependency (just a UDP socket from .NET). To use them in a project without importing the sample, copy those two
+files (`OscSendAction.cs` and `OscMessageCondition.cs`) anywhere in your Assets.
 
 - **Osc Send** (Action) - sends one OSC message when it runs: a **Host** (an IP address, or a name; 127.0.0.1 is this
   computer), a **Port**, an **Address** (like `/whenever/button`) and a value - a float, an int, a bool, a text, or none.
 - **Osc Message** (Condition) - listens on a UDP **Port** and is met when a message with that **Address** has a value that
   passes the comparison (**Greater Than 0.5**, **Equal To 3**...). A button or a slider on the other side is just a
   number. A message with no value counts as 1, true as 1 and false as 0. A button that goes 1 then 0 between two frames
-  is not missed: the press counts once.
+  is not missed: the press counts once. **Log Messages** writes everything that arrives on the port in the Console, to see
+  what a board or TouchDesigner sends.
 
 The **OSC** scene shows both without any hardware: hold **Space** and the pad sends `/whenever/button 1` (and 0 when you let go)
-to port 9001; a lamp listens on that port, so it lights up after a trip through the network card, and a screen lists
-what arrives. To try it for real, change the **Host** and **Port** of the Send action to your TouchDesigner or Arduino, and
-the **Port** and **Address** of the Condition to what it sends.
+to port 9001; a lamp listens on that port, so it lights up after a trip through the network card. To try it for real, change
+the **Host** and **Port** of the Send action to your TouchDesigner or Arduino, and the **Port** and **Address** of the
+Condition to what it sends.
 
 Good to know: OSC over UDP has no delivery guarantee (it is fine on a local network, a lost message is just lost), a
 firewall may block the port, only the first value of a message is compared, addresses are matched exactly (no `*` wildcards),
-and the sample does not build for WebGL, which has no sockets.
+and the sample does not build for WebGL, which has no sockets. The sample's `.asmdef` only keeps WebGL out; the two files
+work without it.
 
 ## Gotchas
 

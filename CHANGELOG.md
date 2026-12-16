@@ -3,6 +3,16 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.24.1]
+
+### Changed
+
+- **OSC sample**: down to two files, `OscSendAction.cs` and `OscMessageCondition.cs`, instead of seven. The Action only
+  has to write a message and the Condition only has to read one, so each carries what it needs and nothing is shared.
+  Gone: the message class, the history, the monitor screen in the scene. Kept: bundles, values (float, int, bool, text,
+  none), the brief press that is not missed, several Conditions on one port. New: a **Log Messages** option on the
+  Condition, in place of the screen. The scene and the tests (`OscTests.cs`) follow.
+
 ## [0.24.0]
 
 ### Added
