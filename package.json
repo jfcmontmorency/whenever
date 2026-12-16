@@ -1,6 +1,6 @@
 {
   "name": "com.jfcartier.whenever",
-  "version": "0.23.1",
+  "version": "0.24.0",
   "displayName": "Whenever",
   "description": "Component-based collider/condition-driven event system: attach ordered Condition and Action components to a GameObject to build zone triggers (ColliderEvent) or continuously-evaluated watchers (ConditionWatcher).",
   "unity": "6000.0",
@@ -28,6 +28,11 @@
       "displayName": "Demo",
       "description": "Three walkable scenes: Demo (one station per Action, Condition and Collider Event setting), Demo 2D (the 2D Collider Event and Rigidbody 2D Action) and Showcase (twenty-four game situations combining them, from the basics to combinations, no code). Includes a ready-to-use highlight shader (fill, rim glow, outline, pulse) for Hint Materials. Requires URP.",
       "path": "Samples~/Demo"
+    },
+    {
+      "displayName": "OSC",
+      "description": "Talk to TouchDesigner, an Arduino or any OSC software: an Osc Send Action and an Osc Message Condition (UDP, no dependency), written outside the package as an example of your own elements, and a scene to try them. Requires URP.",
+      "path": "Samples~/OSC"
     }
   ]
 }

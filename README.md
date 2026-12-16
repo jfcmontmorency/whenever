@@ -140,6 +140,59 @@ A few details:
   for the whole sequence.
 - **Set Inactive**, **Destroy** and **Destroy Parent** wait for the whole sequence to finish first.
 
+## Writing your own Actions and Conditions
+
+Whenever is open: you can add an Action or a Condition without touching the package. Write a class that derives
+from `ActionBase` or `ConditionBase`, in your own scripts (or in your own assembly definition, which then needs a
+reference to `JFCartier.Whenever`). It shows up by itself in the **Add Action** / **Add Condition** lists, named
+after the class without its `Action` / `Condition` ending, and it works everywhere the built-in ones do: in a
+Collider Event, a Condition Watcher, Exit Actions, Wait, Repeat, Hold Time, Not, And / Or.
+
+An Action only has to say what it does:
+
+```csharp
+using JFCartier.Whenever;
+using UnityEngine;
+
+public class ShakeCameraAction : ActionBase
+{
+    [Tooltip("How strong the shake is.")]
+    public float strength = 0.3f;
+
+    public override void Execute()
+    {
+        // your code
+    }
+}
+```
+
+Its public fields are drawn in the Inspector as they are, with their `[Tooltip]`s. A Condition is the same, with
+`Evaluate()` returning true when it is met:
+
+```csharp
+public class HealthLowCondition : ConditionBase
+{
+    public float below = 20f;
+
+    public override bool Evaluate() => PlayerHealth.Current < below;
+}
+```
+
+Everything else is optional, to override only when you need it:
+
+| Override | What it is for |
+| --- | --- |
+| `RequiresCollisionObjectData`, `Execute(GameObject)` / `Evaluate(GameObject)` | Get the object that entered the zone (like **Entering Objects** on the built-in Actions). Only for a Collider Event. |
+| `Duration` | How long the Action takes. After Trigger (Set Inactive, Destroy...) waits for it to finish. |
+| `CancelExecution()` | The Exit Actions came while the Action was still running: stop your coroutine or tween. |
+| `OnAwake()`, `ResetState()` | One-time setup, and cleaning up when the zone starts over. |
+| `TryGetValidationWarning(out message)` | The yellow warning in the Inspector when something required is empty. |
+| `PausesSequence`, `GetPauseSeconds(...)` | An Action that holds back the ones below it, like **Wait**. |
+
+The Action is a component on the same GameObject as its Collider Event; Whenever adds and hides it for you.
+`Tests/Runtime/CustomElements.cs` has three small ones written the same way, and `CustomElementTests` shows them
+running. For a real one that talks to the outside world, import the **OSC** sample (see "Sample" below).
+
 ## Variables
 
 Instead of typing a string key, create a Variable asset (**Assets > Create > Whenever >
@@ -347,6 +400,29 @@ Import **Demo** from this package's page in the Package Manager window. It has t
 Its materials and shaders are made for URP. The Showcase's text uses TextMesh Pro: the first time you open
 it, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
 **Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
+
+### OSC sample
+
+A second sample, **OSC**, talks to the world outside Unity: TouchDesigner, Max, Pure Data, Ableton, an Arduino or ESP32
+with an OSC library, another computer. It is also a full example of the section above: its Action and its
+Condition are ordinary classes that derive from `ActionBase` and `ConditionBase`, written outside the package, with no
+dependency (just a UDP socket from .NET).
+
+- **Osc Send** (Action) - sends one OSC message when it runs: a **Host** (an IP address, or a name; 127.0.0.1 is this
+  computer), a **Port**, an **Address** (like `/whenever/button`) and a value - a float, an int, a bool, a text, or none.
+- **Osc Message** (Condition) - listens on a UDP **Port** and is met when a message with that **Address** has a value that
+  passes the comparison (**Greater Than 0.5**, **Equal To 3**...). A button or a slider on the other side is just a
+  number. A message with no value counts as 1, true as 1 and false as 0. A button that goes 1 then 0 between two frames
+  is not missed: the press counts once.
+
+The **OSC** scene shows both without any hardware: hold **Space** and the pad sends `/whenever/button 1` (and 0 when you let go)
+to port 9001; a lamp listens on that port, so it lights up after a trip through the network card, and a screen lists
+what arrives. To try it for real, change the **Host** and **Port** of the Send action to your TouchDesigner or Arduino, and
+the **Port** and **Address** of the Condition to what it sends.
+
+Good to know: OSC over UDP has no delivery guarantee (it is fine on a local network, a lost message is just lost), a
+firewall may block the port, only the first value of a message is compared, addresses are matched exactly (no `*` wildcards),
+and the sample does not build for WebGL, which has no sockets.
 
 ## Gotchas
 

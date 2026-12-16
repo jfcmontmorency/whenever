@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.24.0]
+
+### Added
+
+- **OSC sample**: an Action that sends an OSC message and a Condition that listens for one, to talk to TouchDesigner,
+  an Arduino and the like. They are written outside the package, like a user's own, in a sample of their own (`Samples~/OSC`,
+  with a scene: hold Space, the pad sends, the lamp lights through the network). The OSC codec (messages and bundles),
+  a UDP sender and a listener on Unity's main thread need nothing else. Tested over a real UDP socket and in the scene
+  (`Tools~/ShowcaseTests/OscTests.cs`).
+- **README**: a "Writing your own Actions and Conditions" section. Whenever was already open - a class that derives
+  from `ActionBase` or `ConditionBase`, in your own scripts or assembly, appears in the Add lists and works like the
+  built-in ones - but nothing said so.
+- **Tests**: a Condition and two Actions written outside the package (`Tests/Runtime/CustomElements.cs`), run in a
+  zone and in a Condition Watcher with a Duration, `CancelExecution`, the entering object and a Condition gating the Actions,
+  and checked in the Add lists (Edit Mode).
+
 ## [0.23.1]
 
 ### Fixed

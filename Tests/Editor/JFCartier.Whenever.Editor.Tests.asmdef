@@ -5,7 +5,8 @@
         "JFCartier.Whenever",
         "JFCartier.Whenever.Editor",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "JFCartier.Whenever.Tests"
     ],
     "includePlatforms": [
         "Editor"
