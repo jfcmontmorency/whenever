@@ -1,8 +1,8 @@
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor.Drawers
+namespace TIM.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Shows Relative To only when Space is Relative To Transform.

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEditor;
 #endif
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Loads or unloads a scene.

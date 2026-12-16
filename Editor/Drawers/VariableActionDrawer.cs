@@ -1,9 +1,9 @@
-using JFCartier.Whenever;
-using JFCartier.Whenever.Editor;
+using TIM.Whenever;
+using TIM.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor.Drawers
+namespace TIM.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Shows only the value field matching the referenced Variable's type, and only shows the

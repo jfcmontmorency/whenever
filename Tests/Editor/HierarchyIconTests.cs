@@ -1,12 +1,12 @@
 using System;
 using System.Reflection;
-using JFCartier.Whenever.Editor;
+using TIM.Whenever.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace JFCartier.Whenever.Tests.Editor
+namespace TIM.Whenever.Tests.Editor
 {
     /// <summary>The Hierarchy icons: what each GameObject is marked with, and that the icons exist.</summary>
     public class HierarchyIconTests

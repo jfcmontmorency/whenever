@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     [CreateAssetMenu(menuName = "Whenever/Variables/Int Variable", fileName = "New Int Variable")]
     public sealed class IntVariable : VariableBase<int>

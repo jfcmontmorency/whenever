@@ -532,7 +532,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a92f28de6ef04b69ab05194dfd044ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ColliderEvent
+  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ColliderEvent
   label: 
   conditions: []
   actions: []

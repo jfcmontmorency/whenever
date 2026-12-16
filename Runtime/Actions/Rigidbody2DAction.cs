@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// The 2D counterpart of RigidbodyAction: changes one or more properties on a Rigidbody2D. Every

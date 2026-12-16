@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Compares a Transform's rotation on one axis, in degrees, against a threshold value. Useful for

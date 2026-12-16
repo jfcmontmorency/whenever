@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Continuously checks its Conditions from the moment the scene starts - no zone, no Collider needed.
@@ -8,7 +8,7 @@ namespace JFCartier.Whenever
     /// For a physical zone the player walks into, use ColliderEvent instead.
     /// </summary>
     [AddComponentMenu("Whenever/Condition Watcher")]
-    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Condition Watcher Icon.png")]
+    [Icon("Packages/com.tim.whenever/Editor/Icons/Condition Watcher Icon.png")]
     public sealed class ConditionWatcher : ColliderEventBase
     {
         // No physical exit event exists for a watcher, so re-check the condition fold while waiting to

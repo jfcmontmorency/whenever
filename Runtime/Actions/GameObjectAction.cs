@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Enables, disables, toggles, or destroys a GameObject.

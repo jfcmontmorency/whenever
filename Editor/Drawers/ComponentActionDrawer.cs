@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using JFCartier.Whenever;
-using JFCartier.Whenever.Editor;
+using TIM.Whenever;
+using TIM.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor.Drawers
+namespace TIM.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Target is a GameObject field, and Component a dropdown of that GameObject's components that can be

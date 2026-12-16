@@ -1,9 +1,9 @@
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Field-drawing code shared by ColliderEventEditor and ConditionWatcherEditor.

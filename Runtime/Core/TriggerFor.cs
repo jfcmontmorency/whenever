@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Whether a zone runs once for everything inside it, or once for each object that enters.

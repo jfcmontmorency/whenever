@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// The Inspector for both zone types: ColliderEvent (3D) and ColliderEvent2D share every field it

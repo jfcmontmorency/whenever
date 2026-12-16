@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace JFCartier.Whenever.Samples
+namespace TIM.Whenever.Samples
 {
     /// <summary>
     /// Bare-bones first-person controller for the example scene - just enough to walk into trigger zones

@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Osc
+namespace TIM.Whenever.Osc
 {
     /// <summary>
     /// Sends an OSC message over the network - to TouchDesigner, Max, Pure Data, Ableton, an Arduino or ESP32

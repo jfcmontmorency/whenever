@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     [CustomEditor(typeof(ConditionWatcher))]
     public sealed class ConditionWatcherEditor : UnityEditor.Editor

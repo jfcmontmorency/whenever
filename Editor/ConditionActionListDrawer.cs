@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Draws a Condition or Action list as a ReorderableList: drag to reorder, native +/- buttons, an

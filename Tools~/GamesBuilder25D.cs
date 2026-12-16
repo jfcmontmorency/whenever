@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace JFCartier.Whenever.Tools
+namespace TIM.Whenever.Tools
 {
     public static partial class GamesBuilder
     {

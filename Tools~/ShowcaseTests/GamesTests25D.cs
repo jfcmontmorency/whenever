@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.ShowcaseTests
+namespace TIM.Whenever.ShowcaseTests
 {
     public partial class GamesTests
     {

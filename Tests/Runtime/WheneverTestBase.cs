@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Tests
+namespace TIM.Whenever.Tests
 {
     /// <summary>
     /// Builds the small scenes the tests need from code, and destroys everything it made after each test.

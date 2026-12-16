@@ -5,7 +5,7 @@
 // Not part of the package (folders ending in ~ are ignored by Unity). To (re)build the scenes:
 //   1. import the Demo sample in a project, and copy this file into that project's Assets/Editor folder;
 //   2. run Tools > Whenever > Build Games - or, without opening the editor:
-//      Unity -batchmode -nographics -projectPath <project> -executeMethod JFCartier.Whenever.Tools.GamesBuilder.BuildFromCommandLine -quit
+//      Unity -batchmode -nographics -projectPath <project> -executeMethod TIM.Whenever.Tools.GamesBuilder.BuildFromCommandLine -quit
 
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace JFCartier.Whenever.Tools
+namespace TIM.Whenever.Tools
 {
     public static partial class GamesBuilder
     {

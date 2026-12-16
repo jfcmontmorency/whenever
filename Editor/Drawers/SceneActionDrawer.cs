@@ -1,9 +1,9 @@
-using JFCartier.Whenever;
-using JFCartier.Whenever.Editor;
+using TIM.Whenever;
+using TIM.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor.Drawers
+namespace TIM.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Shows Additive only when Operation is Load or Load Async - unloading has no additive/single

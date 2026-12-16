@@ -18,7 +18,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-namespace JFCartier.Whenever.ShowcaseTests
+namespace TIM.Whenever.ShowcaseTests
 {
     public partial class GamesTests
     {
@@ -80,7 +80,7 @@ namespace JFCartier.Whenever.ShowcaseTests
                 {
                     Assert.IsNotNull(behaviour, $"{game}: a missing script");
                     string assembly = behaviour.GetType().Assembly.GetName().Name;
-                    Assert.IsTrue(assembly == "JFCartier.Whenever" || assembly.StartsWith("Unity"),
+                    Assert.IsTrue(assembly == "TIM.Whenever" || assembly.StartsWith("Unity"),
                         $"{game}: {behaviour.name} uses {behaviour.GetType().FullName}");
                 }
             }

@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Easing preset used when animating a value over a duration. Custom reveals an AnimationCurve field.

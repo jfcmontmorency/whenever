@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Base class for every Variable asset (FloatVariable, IntVariable, BoolVariable, StringVariable).

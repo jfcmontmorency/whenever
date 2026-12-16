@@ -1,8 +1,8 @@
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Draws a Variable object field with a small "+" button glued to its right edge, that creates a

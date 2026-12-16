@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.Tests
+namespace TIM.Whenever.Tests
 {
     /// <summary>
     /// Whenever has to stay open: someone can write an Action or a Condition in their own assembly, without touching

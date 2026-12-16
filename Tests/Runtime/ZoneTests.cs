@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.Tests
+namespace TIM.Whenever.Tests
 {
     /// <summary>Collider Event and Condition Watcher: when the Actions and Exit Actions run.</summary>
     public class ZoneTests : WheneverTestBase

@@ -5,13 +5,13 @@
 // Not part of the package (folders ending in ~ are ignored by Unity). To (re)build the scene:
 //   1. copy Samples~/OSC into a project's Assets (as an imported sample would be), and this file into Assets/Editor;
 //   2. run Tools > Whenever > Build OSC Scene - or, without opening the editor:
-//      Unity -batchmode -nographics -projectPath <project> -executeMethod JFCartier.Whenever.Tools.OscBuilder.BuildFromCommandLine -quit
+//      Unity -batchmode -nographics -projectPath <project> -executeMethod TIM.Whenever.Tools.OscBuilder.BuildFromCommandLine -quit
 //   3. copy the OSC folder back into Samples~/OSC (the scene, the materials and every .meta Unity wrote).
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using JFCartier.Whenever.Osc;
+using TIM.Whenever.Osc;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,7 +19,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace JFCartier.Whenever.Tools
+namespace TIM.Whenever.Tools
 {
     public static class OscBuilder
     {

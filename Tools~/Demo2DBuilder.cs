@@ -5,21 +5,21 @@
 // Not part of the package (folders ending in ~ are ignored by Unity). To (re)build the scene:
 //   1. import the Demo sample in a project, and copy this file into that project's Assets/Editor folder;
 //   2. run Tools > Whenever > Build Demo 2D Scene - or, without opening the editor:
-//      Unity -batchmode -nographics -projectPath <project> -executeMethod JFCartier.Whenever.Tools.Demo2DBuilder.BuildFromCommandLine -quit
+//      Unity -batchmode -nographics -projectPath <project> -executeMethod TIM.Whenever.Tools.Demo2DBuilder.BuildFromCommandLine -quit
 //   3. copy "Demo 2D.unity" (with its .meta) and Scripts/PlayerMovement2D.cs.meta from the imported sample back
 //      into Samples~/Demo.
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using JFCartier.Whenever.Samples;
+using TIM.Whenever.Samples;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace JFCartier.Whenever.Tools
+namespace TIM.Whenever.Tools
 {
     public static class Demo2DBuilder
     {

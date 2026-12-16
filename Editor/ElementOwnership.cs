@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Keeps the rule "every Condition/Action component belongs to exactly one list, on its own

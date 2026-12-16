@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.Tests
+namespace TIM.Whenever.Tests
 {
     /// <summary>Hint Material, and the Holding Material shown in its place while the Hold Time runs (0.18.0).</summary>
     public class HintMaterialTests : WheneverTestBase

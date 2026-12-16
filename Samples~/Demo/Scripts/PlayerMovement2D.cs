@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace JFCartier.Whenever.Samples
+namespace TIM.Whenever.Samples
 {
     /// <summary>
     /// Bare-bones side-view controller for the 2D example scene: A / D (or the arrow keys) to walk, Space to

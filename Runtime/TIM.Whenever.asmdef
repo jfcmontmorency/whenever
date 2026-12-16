@@ -1,13 +1,11 @@
 {
-    "name": "JFCartier.Whenever.Osc",
-    "rootNamespace": "JFCartier.Whenever.Osc",
+    "name": "TIM.Whenever",
+    "rootNamespace": "",
     "references": [
-        "JFCartier.Whenever"
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
-    "excludePlatforms": [
-        "WebGL"
-    ],
+    "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],

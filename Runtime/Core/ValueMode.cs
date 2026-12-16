@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Whether a value gets replaced outright (Set) or added to the current value (Additive).

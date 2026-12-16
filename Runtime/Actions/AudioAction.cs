@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Plays or stops an AudioSource, using whatever clip/volume/loop it's already configured with.

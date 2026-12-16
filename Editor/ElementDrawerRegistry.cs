@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using JFCartier.Whenever;
-using JFCartier.Whenever.Editor.Drawers;
+using TIM.Whenever;
+using TIM.Whenever.Editor.Drawers;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Maps a Condition/Action type to a custom drawer, for the few types whose fields need conditional

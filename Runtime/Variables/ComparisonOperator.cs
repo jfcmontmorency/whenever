@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Used for numeric comparisons: DistanceCondition, RotationCondition, and the Global/GameObject

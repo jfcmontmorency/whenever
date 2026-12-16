@@ -3,6 +3,17 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.25.0]
+
+### Changed
+
+- **Renamed, so the package is not tied to a person**: the package name is now `com.tim.whenever` (was
+  `com.jfcartier.whenever`), the namespace `TIM.Whenever` (and `.Editor`, `.Editor.Drawers`, `.Samples`, `.Osc`), and the
+  assembly definitions follow (`TIM.Whenever`, `TIM.Whenever.Editor`, `TIM.Whenever.Osc`...; their GUIDs are
+  unchanged, so references by GUID still work). **Breaking** for anyone who uses it: change the dependency's name in
+  `Packages/manifest.json`, `using JFCartier.Whenever;` into `using TIM.Whenever;`, and the references in your own
+  assembly definitions. The Add Action / Add Condition lists, the scenes and the prefabs are not affected.
+
 ## [0.24.1]
 
 ### Changed

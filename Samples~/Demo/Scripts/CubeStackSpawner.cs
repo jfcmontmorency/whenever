@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever.Samples
+namespace TIM.Whenever.Samples
 {
     /// <summary>
     /// Spawns a vertical stack of cube copies, each with a Rigidbody, when SpawnStack() is called - meant

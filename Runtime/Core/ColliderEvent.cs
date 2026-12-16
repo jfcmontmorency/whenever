@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Attach any native Collider (mark it "Is Trigger") to a GameObject alongside this component to build
@@ -9,7 +9,7 @@ namespace JFCartier.Whenever
     /// ConditionWatcher instead.
     /// </summary>
     [AddComponentMenu("Whenever/Collider Event")]
-    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Collider Event Icon.png")]
+    [Icon("Packages/com.tim.whenever/Editor/Icons/Collider Event Icon.png")]
     [RequireComponent(typeof(Collider))]
     public sealed class ColliderEvent : ColliderEventBase
     {

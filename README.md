@@ -144,14 +144,14 @@ A few details:
 
 Whenever is open: you can add an Action or a Condition without touching the package. Write a class that derives
 from `ActionBase` or `ConditionBase`, in your own scripts (or in your own assembly definition, which then needs a
-reference to `JFCartier.Whenever`). It shows up by itself in the **Add Action** / **Add Condition** lists, named
+reference to `TIM.Whenever`). It shows up by itself in the **Add Action** / **Add Condition** lists, named
 after the class without its `Action` / `Condition` ending, and it works everywhere the built-in ones do: in a
 Collider Event, a Condition Watcher, Exit Actions, Wait, Repeat, Hold Time, Not, And / Or.
 
 An Action only has to say what it does:
 
 ```csharp
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEngine;
 
 public class ShakeCameraAction : ActionBase
@@ -456,7 +456,7 @@ The package comes with Play Mode tests (`Tests/Runtime`) and Edit Mode tests (`T
 in a project, add the package to its `testables` in `Packages/manifest.json`:
 
 ```json
-"testables": [ "com.jfcartier.whenever" ]
+"testables": [ "com.tim.whenever" ]
 ```
 
 then open **Window > General > Test Runner**, or run them without opening the editor:

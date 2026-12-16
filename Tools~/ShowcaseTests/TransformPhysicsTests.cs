@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.ShowcaseTests
+namespace TIM.Whenever.ShowcaseTests
 {
     /// <summary>The Transform Action takes a Rigidbody's momentum away while it moves it, in 2D and in 3D.</summary>
     public class TransformPhysicsTests

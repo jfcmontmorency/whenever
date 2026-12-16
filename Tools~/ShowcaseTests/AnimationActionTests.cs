@@ -1,12 +1,12 @@
 using System.Collections;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace JFCartier.Whenever.ShowcaseTests
+namespace TIM.Whenever.ShowcaseTests
 {
     /// <summary>The Animation Action's Effect: parameters of the Animator Controller, a clip, stop - and old data.</summary>
     public class AnimationActionTests

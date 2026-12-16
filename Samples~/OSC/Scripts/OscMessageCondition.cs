@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Osc
+namespace TIM.Whenever.Osc
 {
     /// <summary>
     /// Met when an OSC message with a given address has arrived and its value passes the comparison - a button

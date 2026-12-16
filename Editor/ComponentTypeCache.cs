@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     /// <summary>
     /// Finds every concrete Condition/Action type in the project via TypeCache (Editor-only, pre-indexed by

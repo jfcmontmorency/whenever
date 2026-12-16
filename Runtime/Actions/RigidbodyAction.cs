@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Changes one or more properties on a Rigidbody. Mass/Linear Damping/Angular Damping each have their

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// The 2D counterpart of ColliderEvent: attach any Collider2D (mark it "Is Trigger") to a GameObject
@@ -10,7 +10,7 @@ namespace JFCartier.Whenever
     /// Hold Time, After Trigger, Hint Material - works exactly like ColliderEvent.
     /// </summary>
     [AddComponentMenu("Whenever/Collider Event 2D")]
-    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Collider Event Icon.png")]
+    [Icon("Packages/com.tim.whenever/Editor/Icons/Collider Event Icon.png")]
     [RequireComponent(typeof(Collider2D))]
     public sealed class ColliderEvent2D : ColliderEventBase
     {

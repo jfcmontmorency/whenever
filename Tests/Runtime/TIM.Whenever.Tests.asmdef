@@ -1,8 +1,8 @@
 {
-    "name": "JFCartier.Whenever.Tests",
+    "name": "TIM.Whenever.Tests",
     "rootNamespace": "",
     "references": [
-        "JFCartier.Whenever",
+        "TIM.Whenever",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

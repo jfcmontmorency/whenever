@@ -9,7 +9,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using JFCartier.Whenever.Osc;
+using TIM.Whenever.Osc;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,7 +21,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 #endif
 
-namespace JFCartier.Whenever.ShowcaseTests
+namespace TIM.Whenever.ShowcaseTests
 {
     public class OscTests
     {

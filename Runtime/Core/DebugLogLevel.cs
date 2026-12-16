@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// How much a Collider Event / Condition Watcher writes to the Console. Only state changes are logged,

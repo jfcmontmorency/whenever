@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Moves, rotates, and/or scales a Transform - toggle any combination of the three on, optionally

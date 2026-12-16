@@ -1,8 +1,8 @@
-using JFCartier.Whenever;
+using TIM.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace JFCartier.Whenever.Editor.Drawers
+namespace TIM.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Shows Mode, and Seconds only when Mode is Seconds - "Until Previous Actions Finish" has no number

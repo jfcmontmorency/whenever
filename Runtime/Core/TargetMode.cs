@@ -1,4 +1,4 @@
-namespace JFCartier.Whenever
+namespace TIM.Whenever
 {
     /// <summary>
     /// Shared by Actions that act on either whatever entered the zone, or one specific object you assign.

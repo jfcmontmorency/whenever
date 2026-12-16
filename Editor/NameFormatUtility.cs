@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace JFCartier.Whenever.Editor
+namespace TIM.Whenever.Editor
 {
     public static class NameFormatUtility
     {

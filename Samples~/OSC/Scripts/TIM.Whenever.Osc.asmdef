@@ -1,14 +1,13 @@
 {
-    "name": "JFCartier.Whenever.Editor",
-    "rootNamespace": "",
+    "name": "TIM.Whenever.Osc",
+    "rootNamespace": "TIM.Whenever.Osc",
     "references": [
-        "JFCartier.Whenever",
-        "Unity.InputSystem"
+        "TIM.Whenever"
     ],
-    "includePlatforms": [
-        "Editor"
+    "includePlatforms": [],
+    "excludePlatforms": [
+        "WebGL"
     ],
-    "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
