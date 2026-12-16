@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.27.0]
+
+### Added
+
+- **Set Text Action**: writes a text on a TextMesh Pro text (UI or 3D), a UI Text or a TextMesh. `{0}`, `{1}`... in the text
+  are replaced by the values of the Variables listed below it, so `Coins: {0}/{1}` shows a Coins and a Goal Variable.
+  With **Keep Updated** (on by default) the text follows the Variables after the first run, each time one of them changes -
+  a score, a coin counter, an ammo count - with no script and no polling. It warns about a missing Target, a Target with no text
+  and a `{number}` with no Variable behind it.
+- **Variable.Changed**: an event raised when a Variable's Runtime Value is set to a different value, or reset.
+
+### Changed
+
+- The package now depends on `com.unity.ugui` (2.0.0, which comes with Unity 6 and contains TextMesh Pro), and its
+  runtime assembly references `Unity.TextMeshPro` and `UnityEngine.UI`.
+
 ## [0.26.1]
 
 ### Changed

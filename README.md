@@ -96,7 +96,7 @@ Not applies to the single condition it's on, not to the ones around it: with **A
 ## Actions
 
 Animation, Audio, Scene, GameObject, Component, Material, Rigidbody, Rigidbody 2D, Transform, Variable,
-Invoke Events, Instantiate Prefab, Wait.
+Invoke Events, Instantiate Prefab, Set Text, Wait.
 
 **Rigidbody** and **Rigidbody 2D** can also give a body a **Velocity**: set it (the body moves at that speed from now
 on, whatever it did before) or add to it (a push), in the world's directions or the body's own (Self, so
@@ -108,6 +108,15 @@ or Rigidbody 2D on its root.
 **GameObject** enables, disables, toggles or destroys a whole object. **Component** enables, disables or
 toggles just one of its components - a Light, a Collider, a Renderer, an Audio Source, one of your own
 scripts: pick the Target, then the component from the list of those that can be turned on and off.
+
+**Set Text** writes a text on a TextMesh Pro text (UI or 3D), a UI Text or a TextMesh: drag the object that has it into
+Target. Put **{0}**, **{1}**... in the text where the value of a Variable goes, and list the Variables in that order -
+`Coins: {0}/{1}` with a Coins and a Goal Variable. With **Keep Updated** on (the default), the text then follows the
+Variables after the Action has run once, each time one of them changes - a score, a number of coins, an ammo count,
+with no script - until the object that has the Action is switched off. Turn it off for a message that is written once.
+A floating-point value shows with at most two decimals. A `{number}` with no Variable behind it stays as it is, and the
+Action warns about it. Because the package uses TextMesh Pro and the UI, it depends on Unity's `com.unity.ugui`
+package, which comes with Unity 6.
 
 A Condition or Action missing something it needs - an empty Target, a Transform Action with nothing ticked,
 a Distance that can never be true - shows a yellow warning under its fields, or a warning icon in its
@@ -208,6 +217,9 @@ or **Ends With**. Tick **Ignore Case** ("Sesame" = "sesame") and **Ignore Outer 
 "sesame") when the text comes from the player - for example a word typed in an Input Field: in the
 field's **On End Edit** event, pick the String Variable and its **RuntimeValue** (Dynamic string), then
 check it with a Condition Watcher.
+
+A Variable raises a **Changed** event (in code: `variable.Changed += ...`) when its Runtime Value is set to a
+different value or reset. Nothing polls it: **Set Text** uses it to refresh a text only when there is something new.
 
 Note: a Variable asset is shared - every GameObject that references the same one reads/writes the same
 value. There's currently no built-in way to give each instance of a prefab (e.g. each enemy) its own

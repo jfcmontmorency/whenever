@@ -21,6 +21,14 @@ namespace TIM.Whenever
         /// </summary>
         public string Id => m_Id;
 
+        /// <summary>
+        /// Raised when the Runtime Value changes - set to a different value, or reset. Nothing polls: an Action
+        /// like Set Text uses it to refresh a text only when there is something new to show.
+        /// </summary>
+        public event Action Changed;
+
+        protected void RaiseChanged() => Changed?.Invoke();
+
         [Tooltip("If true, this variable's value is saved to disk and reloaded automatically, surviving between play sessions and app restarts. If false (default), it always starts fresh from Initial Value.")]
         public bool Persistent;
 

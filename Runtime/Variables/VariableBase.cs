@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace TIM.Whenever
 {
     /// <summary>
@@ -23,18 +25,23 @@ namespace TIM.Whenever
             get => m_RuntimeValue;
             set
             {
+                bool changed = !EqualityComparer<T>.Default.Equals(m_RuntimeValue, value);
                 m_RuntimeValue = value;
 
                 if (Persistent)
                 {
                     SavePersisted();
                 }
+
+                if (changed) RaiseChanged();
             }
         }
 
         public override void ResetRuntimeValue()
         {
+            bool changed = !EqualityComparer<T>.Default.Equals(m_RuntimeValue, m_InitialValue);
             m_RuntimeValue = m_InitialValue;
+            if (changed) RaiseChanged();
         }
     }
 }

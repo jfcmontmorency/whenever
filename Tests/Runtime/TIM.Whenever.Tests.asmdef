@@ -3,6 +3,8 @@
     "rootNamespace": "",
     "references": [
         "TIM.Whenever",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
