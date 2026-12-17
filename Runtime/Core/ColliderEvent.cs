@@ -9,7 +9,7 @@ namespace TIM.Whenever
     /// ConditionWatcher instead.
     /// </summary>
     [AddComponentMenu("Whenever/Collider Event")]
-    [Icon("Packages/com.tim.whenever/Editor/Icons/Collider Event Icon.png")]
+    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Collider Event Icon.png")]
     [RequireComponent(typeof(Collider))]
     public sealed class ColliderEvent : ColliderEventBase
     {

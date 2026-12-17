@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.29.0]
+
+### Changed
+
+- **Breaking**: the package name is now `com.jfcartier.whenever` (was `com.tim.whenever`). In a project that
+  already uses it, rename that key in `Packages/manifest.json`. The C# namespace (`TIM.Whenever`) is unchanged.
+
 ## [0.28.2]
 
 ### Changed

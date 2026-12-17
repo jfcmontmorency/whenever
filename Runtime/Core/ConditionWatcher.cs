@@ -8,7 +8,7 @@ namespace TIM.Whenever
     /// For a physical zone the player walks into, use ColliderEvent instead.
     /// </summary>
     [AddComponentMenu("Whenever/Condition Watcher")]
-    [Icon("Packages/com.tim.whenever/Editor/Icons/Condition Watcher Icon.png")]
+    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Condition Watcher Icon.png")]
     public sealed class ConditionWatcher : ColliderEventBase
     {
         // No physical exit event exists for a watcher, so re-check the condition fold while waiting to

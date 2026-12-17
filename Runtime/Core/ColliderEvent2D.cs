@@ -10,7 +10,7 @@ namespace TIM.Whenever
     /// Hold Time, After Trigger, Hint Material - works exactly like ColliderEvent.
     /// </summary>
     [AddComponentMenu("Whenever/Collider Event 2D")]
-    [Icon("Packages/com.tim.whenever/Editor/Icons/Collider Event Icon.png")]
+    [Icon("Packages/com.jfcartier.whenever/Editor/Icons/Collider Event Icon.png")]
     [RequireComponent(typeof(Collider2D))]
     public sealed class ColliderEvent2D : ColliderEventBase
     {

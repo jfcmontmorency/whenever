@@ -14,7 +14,7 @@ namespace TIM.Whenever.Editor
     internal static class HierarchyIcons
     {
         private const string EnabledKey = "TIM.Whenever.HierarchyIcons";
-        private const string IconFolder = "Packages/com.tim.whenever/Editor/Icons/";
+        private const string IconFolder = "Packages/com.jfcartier.whenever/Editor/Icons/";
         private const float IconSize = 16f;
 
         // Leaves room for the arrow Unity draws at the right of a Prefab instance's row.

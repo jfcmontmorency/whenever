@@ -481,7 +481,7 @@ The package comes with Play Mode tests (`Tests/Runtime`) and Edit Mode tests (`T
 in a project, add the package to its `testables` in `Packages/manifest.json`:
 
 ```json
-"testables": [ "com.tim.whenever" ]
+"testables": [ "com.jfcartier.whenever" ]
 ```
 
 then open **Window > General > Test Runner**, or run them without opening the editor:
