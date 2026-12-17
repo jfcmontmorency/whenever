@@ -35,10 +35,10 @@ namespace TIM.Whenever.Samples
             switch (concept)
             {
                 case Concept.Collider: return new Color32(0xFF, 0x6B, 0x6B, 0xFF);
-                case Concept.Action: return new Color32(0xFF, 0x9F, 0x43, 0xFF);
-                case Concept.Condition: return new Color32(0x4D, 0xA6, 0xFF, 0xFF);
-                case Concept.Option: return new Color32(0xB3, 0x88, 0xFF, 0xFF);
-                case Concept.Variable: return new Color32(0x4A, 0xDE, 0x80, 0xFF);
+                case Concept.Action: return new Color32(0x80, 0xFF, 0x90, 0xFF);
+                case Concept.Condition: return new Color32(0x26, 0x90, 0xDB, 0xFF);
+                case Concept.Option: return new Color32(0x91, 0x63, 0xFD, 0xFF);
+                case Concept.Variable: return new Color32(0xF8, 0x6B, 0x5F, 0xFF);
                 case Concept.Watcher: return new Color32(0xFF, 0xD1, 0x66, 0xFF);
                 default: return Color.white;
             }

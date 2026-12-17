@@ -67,12 +67,13 @@ namespace TIM.Whenever.ShowcaseTests
             var taken = new System.Collections.Generic.HashSet<(int, bool)>();
             foreach (Transform station in root)
             {
-                float column = (station.position.x - FirstX) / Pitch;
-                Assert.AreEqual(Mathf.Round(column), column, 0.01f, $"{station.name}: off the 5 m grid (x = {station.position.x})");
+                // Local positions: the whole street can be placed anywhere, by moving its "Examples" parent.
+                float column = (station.localPosition.x - FirstX) / Pitch;
+                Assert.AreEqual(Mathf.Round(column), column, 0.01f, $"{station.name}: off the 5 m grid (x = {station.localPosition.x})");
 
-                bool sideB = station.position.z < 8f;
-                Assert.AreEqual(sideB ? -4f : 20f, station.position.z, 0.01f, $"{station.name}: not on a side of the street");
-                Assert.AreEqual(sideB ? 180f : 0f, Mathf.Repeat(station.eulerAngles.y + 0.01f, 360f), 0.1f, $"{station.name}: not facing the street");
+                bool sideB = station.localPosition.z < 8f;
+                Assert.AreEqual(sideB ? -4f : 20f, station.localPosition.z, 0.01f, $"{station.name}: not on a side of the street");
+                Assert.AreEqual(sideB ? 180f : 0f, Mathf.Repeat(station.localEulerAngles.y + 0.01f, 360f), 0.1f, $"{station.name}: not facing the street");
                 Assert.IsTrue(taken.Add(((int)Mathf.Round(column), sideB)), $"{station.name}: two stations in the same place");
 
                 // StationLabel lives in the sample's own assembly, so it is read by name
@@ -106,7 +107,7 @@ namespace TIM.Whenever.ShowcaseTests
             Transform root = GameObject.Find("Examples").transform;
             float first = root.Cast<Transform>().Min(t => t.position.x), last = root.Cast<Transform>().Max(t => t.position.x);
 
-            yield return Teleport(new Vector3(first, 0f, 8f));
+            yield return Teleport(new Vector3(first, 0f, root.position.z + 8f)); // the middle of the street
             var controller = m_Player.GetComponent<CharacterController>();
             for (int i = 0; i < 400 && m_Player.transform.position.x < last + 2f; i++)
             {
@@ -277,6 +278,22 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
+        public IEnumerator SetText_TheCounterFollowsTheSecondsOnThePad()
+        {
+            Transform station = Find("Examples/Set Text");
+            var counter = station.Find("Counter").GetComponent<TMPro.TMP_Text>();
+            Assert.AreEqual("Stay on the pad: 0", counter.text);
+
+            yield return Teleport(station.Find("Trigger Zone 3D").position);
+            yield return new WaitForSeconds(2.5f);
+            Assert.AreEqual("Stay on the pad: 3", counter.text, "one more every second, the first one at once");
+
+            yield return Teleport(new Vector3(station.position.x, 0f, station.parent.position.z + 8f));
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual("Stay on the pad: 0", counter.text, "leaving the pad starts the count over");
+        }
+
+        [UnityTest]
         public IEnumerator InvokeEvents_SpawnsAStackOfBoxes()
         {
             Transform station = Find("Examples/Invoke Events");
@@ -379,6 +396,37 @@ namespace TIM.Whenever.ShowcaseTests
             InputSystem.QueueStateEvent(m_Keyboard, new KeyboardState());
             yield return new WaitForSeconds(0.3f);
             Assert.AreEqual(original, renderer.sharedMaterial.name, "released E");
+        }
+
+        [UnityTest]
+        public IEnumerator LookingAt_ActsWhileYouLookAway()
+        {
+            Transform station = Find("Examples/Looking At");
+            Transform box = station.Find("Target");
+            var renderer = box.GetComponent<Renderer>();
+            string original = renderer.sharedMaterial.name;
+            Vector3 start = box.position;
+            Vector3 pad = station.Find("Trigger Zone 3D").position;
+            Vector3 toBox = box.position - pad;
+            toBox.y = 0f;
+
+            m_Player.transform.rotation = Quaternion.LookRotation(toBox);
+            yield return Teleport(pad);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(original, renderer.sharedMaterial.name, "nothing happens while the box is watched");
+            Assert.AreEqual(0f, Vector3.Distance(start, box.position), 0.01f);
+
+            m_Player.transform.rotation = Quaternion.LookRotation(-toBox);
+            yield return new WaitForSeconds(0.3f);
+            m_Player.transform.rotation = Quaternion.LookRotation(toBox);
+            yield return new WaitForSeconds(0.3f);
+            StringAssert.StartsWith("Demo Condition Met", renderer.sharedMaterial.name, "it changed while not looked at, and stays so");
+            Assert.AreEqual(1f, Vector3.Distance(start, box.position), 0.01f, "and it moved");
+
+            yield return Teleport(pad - toBox.normalized * 6f);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(original, renderer.sharedMaterial.name, "leaving the pad puts it back");
+            Assert.AreEqual(0f, Vector3.Distance(start, box.position), 0.01f);
         }
 
         [UnityTest]

@@ -3,6 +3,25 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.28.0]
+
+### Added
+
+- **Demo: Set Text example**, in the Actions row: stay on the pad and a text counts the seconds (Repeat adds 1 to a new
+  `Demo Counter` Variable every second, Set Text shows it with Keep Updated, and leaving the pad resets it). The stations
+  after it moved one column along the street to make room.
+
+### Changed
+
+- **Demo: new colours and placement.** Zones and signs now match: Action green, Condition blue, Option purple, Variable
+  red, Watcher yellow. The sign colours are in `StationLabel.ColorOf` (the sign text is written from that table, so hand
+  edits to the text were lost when entering Play mode). The sample's materials are all directly in `Materials`, including
+  the Showcase ones.
+- **Demo: the Looking At station** now shows what happens while you don't look: its Condition is inverted, so looking
+  away from the box moves it and paints it green; look back to see it. Leaving the pad puts it back.
+- **Demo: the Velocity station** is now an instance of the New Collider Event Example prefab, like the other stations
+  (it had been a plain copy). It behaves the same.
+
 ## [0.27.0]
 
 ### Added

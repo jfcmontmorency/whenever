@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Mirror: 0
-    - _StripeCount: 6
+    - _StripeCount: 3
     - _StripeThickness: 0.5
     - _ZWrite: 1
     m_Colors:
