@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 #if UNITY_EDITOR
@@ -32,8 +33,33 @@ namespace TIM.Whenever
         [Tooltip("If true, this variable's value is saved to disk and reloaded automatically, surviving between play sessions and app restarts. If false (default), it always starts fresh from Initial Value.")]
         public bool Persistent;
 
+        // The Variables now in memory. With "Reload Domain" turned off (Enter Play Mode settings), they stay loaded
+        // from one Play session to the next and OnEnable doesn't run again, so they are reset here instead.
+        private static readonly HashSet<Variable> s_Loaded = new HashSet<Variable>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void StartLoadedVariablesFresh()
+        {
+            foreach (Variable variable in s_Loaded)
+            {
+                if (variable != null) variable.StartFresh();
+            }
+        }
+
+        private void StartFresh()
+        {
+            ResetRuntimeValue();
+
+            if (Persistent)
+            {
+                LoadPersisted();
+            }
+        }
+
         protected virtual void OnEnable()
         {
+            s_Loaded.Add(this);
+
             if (string.IsNullOrEmpty(m_Id))
             {
                 m_Id = Guid.NewGuid().ToString("N");
@@ -42,13 +68,10 @@ namespace TIM.Whenever
 #endif
             }
 
-            ResetRuntimeValue();
-
-            if (Persistent)
-            {
-                LoadPersisted();
-            }
+            StartFresh();
         }
+
+        protected virtual void OnDisable() => s_Loaded.Remove(this);
 
         /// <summary>
         /// Resets the runtime value back to the initial value shown in the Inspector. Never touches

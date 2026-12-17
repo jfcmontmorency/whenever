@@ -24,7 +24,7 @@ namespace TIM.Whenever.Samples
         }
 
         [Tooltip("The concept this station is about. It sets the tag above the title and its colour.")]
-        public Concept tag = Concept.None;
+        public new Concept tag = Concept.None; // "new": it hides Component.tag, which a sign has no use for here
 
         [Tooltip("The station's name, shown under the tag. It wraps on two lines if it needs to.")]
         public string title = "";

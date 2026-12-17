@@ -25,7 +25,11 @@ namespace TIM.Whenever.Editor
 
         static HierarchyIcons()
         {
+#if UNITY_6000_5_OR_NEWER
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnItemGUI;
+#else
             EditorApplication.hierarchyWindowItemOnGUI += OnItemGUI;
+#endif
         }
 
         public static bool Enabled
@@ -80,13 +84,17 @@ namespace TIM.Whenever.Editor
             return summary;
         }
 
-        private static void OnItemGUI(int instanceId, Rect row)
+#if UNITY_6000_5_OR_NEWER
+        private static void OnItemGUI(EntityId id, Rect row)
+#else
+        private static void OnItemGUI(int id, Rect row)
+#endif
         {
             if (!Enabled) return;
 #if UNITY_6000_3_OR_NEWER
-            if (!(EditorUtility.EntityIdToObject(instanceId) is GameObject go)) return;
+            if (!(EditorUtility.EntityIdToObject(id) is GameObject go)) return;
 #else
-            if (!(EditorUtility.InstanceIDToObject(instanceId) is GameObject go)) return;
+            if (!(EditorUtility.InstanceIDToObject(id) is GameObject go)) return;
 #endif
 
             Summary summary = Summarize(go);

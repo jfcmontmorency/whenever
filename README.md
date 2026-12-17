@@ -7,6 +7,16 @@ Whenever is made for Unity 6 and the **Universal Render Pipeline (URP)**. Its ma
 prefabs' material, the Demo sample) use URP's Lit shader, and the Demo sample's Hint Effect shader is
 URP-only; the Built-in Render Pipeline and HDRP aren't supported.
 
+## Installation
+
+1. Add the package from **Window > Package Manager** (for an Asset Store purchase, it is listed under **My Assets**).
+2. The package brings the **Input System** and **Unity UI** (which includes TextMesh Pro) with it. If Unity asks to
+   enable the new Input System, accept - the **Input** Condition reads it (**Project Settings > Player > Active Input
+   Handling**: *Input System Package* or *Both*).
+3. To try the examples, open the package's page in the Package Manager and import **Demo** (or **OSC**) from its
+   **Samples** tab. Their signs use TextMesh Pro: if Unity offers to import the **TMP Essential Resources**, accept
+   (or use **Window > TextMeshPro > Import TMP Essential Resources**).
+
 ## Components
 
 - **Collider Event** - add alongside any native Collider (mark it "Is Trigger"). Waits for something to
@@ -412,8 +422,8 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   Each station has two boards - what to do and which options it uses, and the steps to build it yourself -
   and nothing in it needs code. The scene is dark on purpose, so the lamps of the examples show.
 
-Its materials and shaders are made for URP. The Showcase's text uses TextMesh Pro: the first time you open
-it, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
+Its materials and shaders are made for URP. The signs in **Demo** and **Showcase** use TextMesh Pro: the first time you open
+one, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
 **Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
 
 ### OSC sample

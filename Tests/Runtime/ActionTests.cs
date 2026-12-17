@@ -359,7 +359,7 @@ namespace TIM.Whenever.Tests
         // The clone of a scene object: same name, not the original.
         private static T FindSpawned<T>(GameObject original) where T : Component
         {
-            foreach (T c in Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (T c in Resources.FindObjectsOfTypeAll<T>()) // inactive ones too, and no warning on any Unity version
             {
                 if (c.gameObject != original && c.name == original.name + "(Clone)") return c;
             }

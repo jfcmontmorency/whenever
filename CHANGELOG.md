@@ -3,6 +3,20 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.28.1]
+
+### Fixed
+
+- **Unity 6.6**: the package did not compile (the Hierarchy icons used an API that is now an error).
+- **Enter Play Mode without Domain Reload**: Variables kept their value from one Play session to the next. They now
+  start from their Initial Value (or their saved value, when Persistent) every time.
+- A compiler warning in the Demo sample (`StationLabel.tag`).
+- `Trigger Zone 2D` prefab: it was saved away from the origin, so it did not appear where expected.
+
+### Changed
+
+- README: an **Installation** section (Input System, TextMesh Pro Essentials); the sample descriptions are up to date.
+
 ## [0.28.0]
 
 ### Added
