@@ -1,4 +1,4 @@
-// Plays the Demo scene's examples (built with the New Collider Event Example prefab, see DemoSeries.cs).
+// Plays the Demo scene's examples (built with the Demo Station prefab, see DemoSeries.cs).
 // Same setup as ShowcaseTests: copy this folder into the project's Assets, then run the Play Mode tests.
 
 using System.Collections;

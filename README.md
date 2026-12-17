@@ -424,7 +424,7 @@ Import **Demo** from this package's page in the Package Manager window. It has t
 
 Its materials and shaders are made for URP. The signs in **Demo** and **Showcase** use TextMesh Pro: the first time you open
 one, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
-**Demo Hint Effect** material (see "Highlighting with an outline" above), and a rock model to try them on.
+**Demo Hint Effect** material (see "Highlighting with an outline" above).
 
 ### OSC sample
 

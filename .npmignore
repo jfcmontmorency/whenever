@@ -1,0 +1,4 @@
+# Kept out of the published package.
+Tools~/
+.githooks/
+.gitignore

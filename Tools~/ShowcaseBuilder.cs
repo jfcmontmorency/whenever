@@ -755,7 +755,7 @@ namespace TIM.Whenever.Tools
             bell.repeatInterval = 0.3f;
             Add<InputCondition>(bell, bell.Conditions).key = Key.E;
             UnityEventTools.AddObjectPersistentListener(Add<InvokeEventsAction>(bell, bell.Actions).Events,
-                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Bell.ogg"));
+                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Bell.wav"));
             SetBool(bell, bell.Actions, Done("Soundboard"), true);
 
             var chime = bell.gameObject.AddComponent<ColliderEvent>();
@@ -766,7 +766,7 @@ namespace TIM.Whenever.Tools
             chime.repeatInterval = 0.3f;
             Add<InputCondition>(chime, chime.Conditions).key = Key.Q;
             UnityEventTools.AddObjectPersistentListener(Add<InvokeEventsAction>(chime, chime.Actions).Events,
-                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Chime.ogg"));
+                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Chime.wav"));
         }
 
         // A bool parameter, two calls in one Action: the rope disappears and the block stops being kinematic.
@@ -1838,11 +1838,11 @@ namespace TIM.Whenever.Tools
             return light;
         }
 
-        /// <summary>An Audio Source with one of the Demo's sounds (Audio/{clip}.ogg), played by an Audio Action.</summary>
+        /// <summary>An Audio Source with one of the Demo's sounds (Audio/{clip}.wav), played by an Audio Action.</summary>
         private static AudioSource Speaker(Transform parent, Vector3 localPosition, string clip)
         {
             var source = Make($"{clip} Sound", parent, localPosition).AddComponent<AudioSource>();
-            source.clip = Load<AudioClip>($"Audio/{clip}.ogg");
+            source.clip = Load<AudioClip>($"Audio/{clip}.wav");
             source.playOnAwake = false;
             source.spatialBlend = 0.6f;
             return source;

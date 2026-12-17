@@ -9,7 +9,7 @@ Inter (Inter-Black.ttf)
   License: SIL Open Font License, Version 1.1
   Full license text: Samples~/Demo/Fonts/LICENSE.txt
 
-Sound effects (Audio/*.ogg), by Kenney (https://kenney.nl), renamed from these packs:
+Sound effects (Audio/*.wav), by Kenney (https://kenney.nl), renamed and converted to WAV from these packs:
   Sci-Fi Sounds: Door Open (doorOpen_000), Door Close (doorClose_000), Float (forceField_000),
     Engine (engineCircular_000)
   RPG Audio: Lever (metalLatch), Unlock (metalClick), Chest Creak (creak1), Coin (handleCoins),
@@ -21,8 +21,3 @@ Sound effects (Audio/*.ogg), by Kenney (https://kenney.nl), renamed from these p
   UI Audio: Button (click1), Switch (switch2)
   Music Jingles: Fanfare (jingles_STEEL07)
   License: CC0 1.0 Universal (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/)
-
-Namaqualand Boulder 06 (Models/Rock.fbx, Textures/namaqualand_boulder_06_diff_1k.jpg)
-  Authors: Greg Zaal (photography), Jenelle van Heerden (modeling), via Poly Haven
-  Source: https://polyhaven.com/a/namaqualand_boulder_06
-  License: CC0 1.0 Universal (public domain dedication, https://polyhaven.com/license)

@@ -3,6 +3,19 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.28.2]
+
+### Changed
+
+- **Demo**: sounds are WAV files, and the four that peaked at the ceiling are slightly quieter.
+- **Demo**: `New Material` is now `Demo Skybox`, `New Collider Event Example` is `Demo Station`, and `New AnimationAction`
+  is `Demo Animation Action`. References are unaffected.
+- The package no longer ships its development tools.
+
+### Removed
+
+- **Demo**: assets no scene used (six materials, three prefabs, an Animator Controller and its clip) and the rock model.
+
 ## [0.28.1]
 
 ### Fixed
