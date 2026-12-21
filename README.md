@@ -5,11 +5,11 @@
 **When** something happens, **do** something - built in the Inspector, no code needed (unless that's what you need,
 it's possible too).
 
-> A character **walks up to a door** (the *event*, or *trigger*), **presses E** (the *Condition*), and the door **opens** (the *Action*).
+> A character **walks up to a door** (the *event*, or *trigger*), **presses E** (the *Condition*), and **something happens** (the *Action*).
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-1-trigger.png" alt="A character steps into a zone" width="240"><br><b>Trigger</b></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-1-trigger.png" alt="A character steps into a zone" width="240"><br><b>Trigger zone</b></td>
     <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-2-condition.png" alt="A character standing in the zone, with the E key shown" width="240"><br><b>Condition</b></td>
     <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-3-action.png" alt="The character vanishes with a poof" width="240"><br><b>Action</b></td>
   </tr>

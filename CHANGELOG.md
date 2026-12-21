@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.4]
+
+### Changed
+
+- **Documentation**: the README example ends with "something happens", and the first illustration is labelled
+  Trigger zone.
+
 ## [0.30.3]
 
 ### Changed
