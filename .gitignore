@@ -3,3 +3,4 @@
 # The global gitignore's "*~" backup-file rule accidentally matches these folder names (UPM ignores folders ending in ~).
 !Samples~/
 !Tools~/
+!Documentation~/

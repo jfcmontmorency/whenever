@@ -7,7 +7,7 @@ namespace TIM.Whenever.Tests
     // class in another assembly (this one) that derives from ConditionBase / ActionBase. The package knows nothing
     // about them. CustomElementTests checks that they are found and run like the built-in ones.
     //
-    // The same three classes are the examples of the "Writing your own Actions and Conditions" part of the README.
+    // The same three classes are the examples of Documentation~/writing-your-own.md.
 
     /// <summary>An Action with nothing to configure: remembers every time it ran.</summary>
     public sealed class RecordAction : ActionBase

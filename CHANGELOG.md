@@ -3,6 +3,12 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.29.1]
+
+### Changed
+
+- **Documentation**: the README is now a short overview; the details moved, by topic, to `Documentation~/`.
+
 ## [0.29.0]
 
 ### Changed
