@@ -9,13 +9,13 @@ it's possible too).
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-1-trigger.png" alt="A character steps into a zone" width="240"><br><b>1. Trigger</b><br>Something enters the zone.</td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-2-condition.png" alt="A character standing in the zone, with the E key shown" width="240"><br><b>2. Condition</b><br>Whenever checks what you asked for (the E key).</td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-3-action.png" alt="The character vanishes with a poof" width="240"><br><b>3. Action</b><br>If it is met, the Actions run.</td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-1-trigger.png" alt="A character steps into a zone" width="240"><br><b>Trigger</b></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-2-condition.png" alt="A character standing in the zone, with the E key shown" width="240"><br><b>Condition</b></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-3-action.png" alt="The character vanishes with a poof" width="240"><br><b>Action</b></td>
   </tr>
 </table>
 
-Whenever waits for the event, checks the Conditions, then runs the Actions. You choose each of them.
+Whenever waits for the event, checks the Conditions, then runs the Actions. You configure each of them.
 
 <!-- Inspector screenshot goes here -->
 

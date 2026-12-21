@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.3]
+
+### Changed
+
+- **Documentation**: the README illustrations are redrawn without a border and only labelled Trigger, Condition and
+  Action.
+
 ## [0.30.2]
 
 ### Changed
