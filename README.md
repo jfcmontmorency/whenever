@@ -1,3 +1,5 @@
+![Whenever](https://raw.githubusercontent.com/jfcmontmorency/whenever/media/banner.webp)
+
 # Whenever
 
 Attach ordered **Conditions** and **Actions** to a GameObject to build zone triggers and always-on
