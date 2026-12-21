@@ -3,6 +3,12 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.1]
+
+### Changed
+
+- **Documentation**: the README opens with a plainer pitch and a one-line example (event, Condition, Action).
+
 ## [0.30.0]
 
 ### Removed

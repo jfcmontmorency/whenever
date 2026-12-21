@@ -2,11 +2,12 @@
 
 # Whenever
 
-**When** something happens, **do** something - built in the Inspector, with no code needed (and code when you
-want it: **Invoke Events**, or [Actions and Conditions of your own](Documentation~/writing-your-own.md)).
+**When** something happens, **do** something - built in the Inspector, no code needed (unless that's what you need,
+it's possible too).
 
-Add a **Collider Event** to a zone (or a **Condition Watcher** to any object), stack **Conditions** ("the player
-presses E") and **Actions** ("play a sound", "move the door"), and press Play.
+> A character **walks up to a door** (the *event*, or *trigger*), **presses E** (the *Condition*), and the door **opens** (the *Action*).
+
+Whenever waits for the event, checks the Conditions, then runs the Actions. You choose each of them.
 
 <!-- Inspector screenshot goes here -->
 
