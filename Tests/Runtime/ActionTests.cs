@@ -252,47 +252,6 @@ namespace TIM.Whenever.Tests
             Assert.AreEqual(Vector3.right * 4f, rb.linearVelocity);
         }
 
-        [Test]
-        public void Rigidbody2D_Velocity_SetAdditiveSelfAndStatic()
-        {
-            GameObject go = Make("Ball 2D");
-            go.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-            var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0f;
-
-            var action = go.AddComponent<Rigidbody2DAction>();
-            action.target = rb;
-            action.modifyVelocity = true;
-            action.velocity = new Vector2(5f, 0f);
-            action.velocitySpace = Space.Self;
-            action.Execute();
-            Assert.That(rb.linearVelocity.x, Is.EqualTo(0f).Within(0.001f), "right of a body turned a quarter is up");
-            Assert.That(rb.linearVelocity.y, Is.EqualTo(5f).Within(0.001f));
-
-            action.velocitySpace = Space.World;
-            action.velocityMode = ValueMode.Additive;
-            action.Execute();
-            Assert.That(rb.linearVelocity.x, Is.EqualTo(5f).Within(0.001f));
-            Assert.That(rb.linearVelocity.y, Is.EqualTo(5f).Within(0.001f));
-
-            rb.bodyType = RigidbodyType2D.Static;
-            action.velocityMode = ValueMode.Set;
-            action.Execute();
-            Assert.AreEqual(Vector2.zero, rb.linearVelocity);
-        }
-
-        [Test]
-        public void Rigidbody2DAction_VelocityAloneIsSomethingToDo()
-        {
-            GameObject go = Make("Body");
-            var rb = go.AddComponent<Rigidbody2D>();
-            var action = go.AddComponent<Rigidbody2DAction>();
-            action.target = rb;
-            Assert.IsTrue(action.TryGetValidationWarning(out _), "nothing ticked");
-            action.modifyVelocity = true;
-            Assert.IsFalse(action.TryGetValidationWarning(out _));
-        }
-
         [UnityTest]
         public IEnumerator Instantiate_VelocityAndLifetime_3D()
         {
@@ -320,11 +279,11 @@ namespace TIM.Whenever.Tests
         }
 
         [UnityTest]
-        public IEnumerator Instantiate_VelocityAndLifetime_2D_AndNoLifetimeKeepsIt()
+        public IEnumerator Instantiate_NoLifetime_KeepsTheObject()
         {
-            GameObject prefab = Make("Bullet 2D");
-            var rb = prefab.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0f;
+            GameObject prefab = Make("Bullet");
+            var rb = prefab.AddComponent<Rigidbody>();
+            rb.useGravity = false;
 
             GameObject owner = Make("Gun");
             var spawn = owner.AddComponent<InstantiatePrefabAction>();
@@ -332,12 +291,12 @@ namespace TIM.Whenever.Tests
             spawn.initialVelocity = new Vector3(-3f, 2f, 0f);
 
             spawn.Execute();
-            Rigidbody2D bullet = FindSpawned<Rigidbody2D>(prefab);
+            Rigidbody bullet = FindSpawned<Rigidbody>(prefab);
             Assert.IsNotNull(bullet);
-            Assert.AreEqual(new Vector2(-3f, 2f), bullet.linearVelocity);
+            Assert.AreEqual(new Vector3(-3f, 2f, 0f), bullet.linearVelocity);
 
             yield return new WaitForSeconds(0.3f);
-            Assert.IsNotNull(FindSpawned<Rigidbody2D>(prefab), "lifetime 0 means it stays");
+            Assert.IsNotNull(FindSpawned<Rigidbody>(prefab), "lifetime 0 means it stays");
             Object.Destroy(bullet.gameObject);
         }
 

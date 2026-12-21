@@ -5,7 +5,7 @@ namespace TIM.Whenever
 {
     /// <summary>
     /// Takes physics out of the way while Transform Actions move an object - a Rigidbody made kinematic, a
-    /// Rigidbody2D switched to Kinematic, a CharacterController disabled - and puts it back afterwards.
+    /// CharacterController disabled - and puts it back afterwards.
     ///
     /// Shared by every Transform Action, with a count per component: when two of them move the same object at
     /// once, the first one remembers how it was, the others only add to the count, and it's put back only when
@@ -22,7 +22,6 @@ namespace TIM.Whenever
         }
 
         private static readonly Dictionary<Rigidbody, Entry<bool>> s_Rigidbodies = new Dictionary<Rigidbody, Entry<bool>>();
-        private static readonly Dictionary<Rigidbody2D, Entry<RigidbodyType2D>> s_Rigidbodies2D = new Dictionary<Rigidbody2D, Entry<RigidbodyType2D>>();
         private static readonly Dictionary<CharacterController, int> s_Controllers = new Dictionary<CharacterController, int>();
 
         // With domain reload turned off in Enter Play Mode settings, statics survive from one play session to
@@ -31,7 +30,6 @@ namespace TIM.Whenever
         private static void ResetStatics()
         {
             s_Rigidbodies.Clear();
-            s_Rigidbodies2D.Clear();
             s_Controllers.Clear();
         }
 
@@ -48,26 +46,6 @@ namespace TIM.Whenever
         {
             if (!Release(s_Rigidbodies, rb, out Entry<bool> entry)) return;
             if (rb != null) rb.isKinematic = entry.Original;
-        }
-
-        public static void Suspend(Rigidbody2D rb)
-        {
-            if (s_Rigidbodies2D.TryGetValue(rb, out Entry<RigidbodyType2D> entry)) entry.Count++;
-            else entry = new Entry<RigidbodyType2D> { Count = 1, Original = rb.bodyType };
-
-            s_Rigidbodies2D[rb] = entry;
-            rb.bodyType = RigidbodyType2D.Kinematic;
-
-            // Unlike a 3D Rigidbody, a Kinematic 2D one keeps its velocity and carries on with it by itself. Take
-            // it away, so the move is the only thing moving the body and it falls again from rest afterwards.
-            rb.linearVelocity = Vector2.zero;
-            rb.angularVelocity = 0f;
-        }
-
-        public static void Restore(Rigidbody2D rb)
-        {
-            if (!Release(s_Rigidbodies2D, rb, out Entry<RigidbodyType2D> entry)) return;
-            if (rb != null) rb.bodyType = entry.Original;
         }
 
         /// <summary>

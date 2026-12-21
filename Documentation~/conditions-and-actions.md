@@ -25,12 +25,12 @@ Not applies to the single condition it's on, not to the ones around it: with **A
 
 ## Actions
 
-**Rigidbody** and **Rigidbody 2D** can also give a body a **Velocity**: set it (the body moves at that speed from now
+The **Rigidbody** Action can also give a body a **Velocity**: set it (the body moves at that speed from now
 on, whatever it did before) or add to it (a push), in the world's directions or the body's own (Self, so
 `(0, 0, 5)` is five metres per second forward). Set it to zero to stop it. **Instantiate Prefab** can start the new
 object with an **Initial Velocity** (World, or Self: relative to the spawn point's rotation) and a **Lifetime**,
 after which it removes itself - enough for a bullet, a ball or a pipe, with no script. The prefab needs a Rigidbody
-or Rigidbody 2D on its root.
+on its root.
 
 **GameObject** enables, disables, toggles or destroys a whole object. **Component** enables, disables or
 toggles just one of its components - a Light, a Collider, a Renderer, an Audio Source, one of your own

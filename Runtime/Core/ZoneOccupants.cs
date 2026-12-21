@@ -4,8 +4,8 @@ using UnityEngine;
 namespace TIM.Whenever
 {
     /// <summary>
-    /// Keeps track of every object currently inside a zone, in the order they entered. ColliderEvent and
-    /// ColliderEvent2D use it so a zone stays occupied until the LAST object has left, instead of following
+    /// Keeps track of every object currently inside a zone, in the order they entered. ColliderEvent
+    /// uses it so a zone stays occupied until the LAST object has left, instead of following
     /// only the most recent one - and so the object handed to Entering Objects Actions is always the
     /// latest one still inside.
     ///

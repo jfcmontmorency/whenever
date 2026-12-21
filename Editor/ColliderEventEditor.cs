@@ -8,9 +8,8 @@ using UnityEngine;
 namespace TIM.Whenever.Editor
 {
     /// <summary>
-    /// The Inspector for both zone types: ColliderEvent (3D) and ColliderEvent2D share every field it
-    /// draws. Unity allows only one [CustomEditor] per class, so each zone type gets its own thin subclass
-    /// at the bottom of this file.
+    /// The Inspector for the Collider Event. It lives in a base class, and the component gets its own thin
+    /// subclass at the bottom of this file, because Unity allows only one [CustomEditor] per class.
     /// </summary>
     public abstract class ColliderEventEditorBase : UnityEditor.Editor
     {
@@ -131,7 +130,4 @@ namespace TIM.Whenever.Editor
 
     [CustomEditor(typeof(ColliderEvent))]
     public sealed class ColliderEventEditor : ColliderEventEditorBase { }
-
-    [CustomEditor(typeof(ColliderEvent2D))]
-    public sealed class ColliderEvent2DEditor : ColliderEventEditorBase { }
 }

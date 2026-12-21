@@ -167,21 +167,6 @@ namespace TIM.Whenever.ShowcaseTests
             Assert.IsFalse(condition.Evaluate(body), "1 m/s is slower");
         }
 
-        [Test]
-        public void Speed_ReadsARigidbody2D()
-        {
-            DemoCustomSpeedCondition condition = Speed(4f);
-            GameObject body = Make("Body2D");
-            Rigidbody2D rb = body.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0f;
-
-            rb.linearVelocity = new Vector2(5f, 0f);
-            Assert.IsTrue(condition.Evaluate(body));
-
-            rb.linearVelocity = new Vector2(2f, 0f);
-            Assert.IsFalse(condition.Evaluate(body));
-        }
-
         [UnityTest]
         public IEnumerator Speed_ReadsACharacterController()
         {

@@ -15,7 +15,7 @@ namespace TIM.Whenever
         [Tooltip("The prefab to instantiate.")]
         public GameObject prefab;
 
-        [Tooltip("The speed and direction the new object starts with, in metres per second. Needs a Rigidbody or Rigidbody 2D on the prefab's root. Leave at zero to let it start at rest.")]
+        [Tooltip("The speed and direction the new object starts with, in metres per second. Needs a Rigidbody on the prefab's root. Leave at zero to let it start at rest.")]
         public Vector3 initialVelocity;
 
         [Tooltip("World: the direction is the world's. Self: the direction is relative to the spawn point's rotation, so (0, 0, 5) shoots forward from where it faces.")]
@@ -48,7 +48,6 @@ namespace TIM.Whenever
                 Vector3 velocity = velocitySpace == Space.Self ? spawnPoint.rotation * initialVelocity : initialVelocity;
 
                 if (spawned.TryGetComponent(out Rigidbody body)) body.linearVelocity = velocity;
-                else if (spawned.TryGetComponent(out Rigidbody2D body2D)) body2D.linearVelocity = velocity;
             }
 
             if (lifetime > 0f) Destroy(spawned, lifetime);
@@ -62,9 +61,9 @@ namespace TIM.Whenever
                 return true;
             }
 
-            if (initialVelocity != Vector3.zero && !prefab.TryGetComponent<Rigidbody>(out _) && !prefab.TryGetComponent<Rigidbody2D>(out _))
+            if (initialVelocity != Vector3.zero && !prefab.TryGetComponent<Rigidbody>(out _))
             {
-                message = "Initial Velocity is set, but the prefab's root has no Rigidbody or Rigidbody 2D to move.";
+                message = "Initial Velocity is set, but the prefab's root has no Rigidbody to move.";
                 return true;
             }
 

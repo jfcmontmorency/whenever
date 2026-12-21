@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TIM.Whenever.Editor
 {
     /// <summary>
-    /// Marks the GameObjects that have a Collider Event (or Collider Event 2D) or a Condition Watcher with an
+    /// Marks the GameObjects that have a Collider Event or a Condition Watcher with an
     /// icon at the right of their row in the Hierarchy - with a count when there are several, faded when they're
     /// all turned off, and their Labels in the tooltip. Can be turned off in Preferences > Whenever.
     /// </summary>

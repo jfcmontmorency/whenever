@@ -51,8 +51,7 @@ The Action is a component on the same GameObject as its Collider Event; Whenever
 `Tests/Runtime/CustomElements.cs` has three small ones written the same way, and `CustomElementTests` shows them
 running. The **Demo** sample has two more, in `Scripts/Custom`, that you can drop on a station: **Demo Custom Shake** (an Action that
 shakes a Transform for a while and puts it back, with a Duration and a `CancelExecution`) and **Demo Custom Speed** (a Condition met when
-the object that entered the zone goes faster than a speed, which reads the entering object). For one that talks to the
-outside world, import the [OSC sample](samples.md#osc-sample).
+the object that entered the zone goes faster than a speed, which reads the entering object).
 
 ---
 

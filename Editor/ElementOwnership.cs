@@ -110,7 +110,6 @@ namespace TIM.Whenever.Editor
         }
 
         [MenuItem("CONTEXT/ColliderEvent/Remove Unused Conditions And Actions")]
-        [MenuItem("CONTEXT/ColliderEvent2D/Remove Unused Conditions And Actions")]
         [MenuItem("CONTEXT/ConditionWatcher/Remove Unused Conditions And Actions")]
         private static void RemoveUnused(MenuCommand command)
         {

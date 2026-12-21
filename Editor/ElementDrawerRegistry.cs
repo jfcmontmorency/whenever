@@ -34,7 +34,6 @@ namespace TIM.Whenever.Editor
             Register(typeof(ComponentAction), ComponentActionDrawer.Draw, ComponentActionDrawer.GetHeight);
             Register(typeof(SceneAction), SceneActionDrawer.Draw, SceneActionDrawer.GetHeight);
             Register(typeof(RigidbodyAction), RigidbodyActionDrawer.Draw, RigidbodyActionDrawer.GetHeight);
-            Register(typeof(Rigidbody2DAction), Rigidbody2DActionDrawer.Draw, Rigidbody2DActionDrawer.GetHeight);
             Register(typeof(WaitAction), WaitActionDrawer.Draw, WaitActionDrawer.GetHeight);
             Register(typeof(VariableAction), VariableActionDrawer.Draw, VariableActionDrawer.GetHeight);
             Register(typeof(TransformAction), TransformActionDrawer.Draw, TransformActionDrawer.GetHeight);

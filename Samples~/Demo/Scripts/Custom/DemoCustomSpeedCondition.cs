@@ -26,11 +26,10 @@ namespace TIM.Whenever.Samples
             return enteringObject != null && ComparisonUtility.Compare(SpeedOf(enteringObject), speed, operatorValue);
         }
 
-        // A Rigidbody (3D or 2D) knows its velocity, and so does a Character Controller (the player).
+        // A Rigidbody knows its velocity, and so does a Character Controller (the player).
         private static float SpeedOf(GameObject go)
         {
             if (go.TryGetComponent(out Rigidbody body)) return body.linearVelocity.magnitude;
-            if (go.TryGetComponent(out Rigidbody2D body2D)) return body2D.linearVelocity.magnitude;
             if (go.TryGetComponent(out CharacterController controller)) return controller.velocity.magnitude;
             return 0f;
         }

@@ -64,7 +64,6 @@ namespace TIM.Whenever.Tests.Editor
         }
 
         [TestCase(typeof(ColliderEvent))]
-        [TestCase(typeof(ColliderEvent2D))]
         [TestCase(typeof(ConditionWatcher))]
         public void Component_HasItsIcon(Type type)
         {

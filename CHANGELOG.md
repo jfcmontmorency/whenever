@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.0]
+
+### Removed
+
+- **Breaking**: 2D support. The **Collider Event 2D** component, the **Rigidbody 2D** Action, the `Trigger Zone 2D`
+  prefab and the 2D handling in Transform and Instantiate Prefab are gone: Whenever works with 3D physics. The
+  Demo 2D scene, the three 2D games (the 2.5D ones stay) and `PlayerMovement2D` go with them. A scene that used
+  them keeps missing components.
+- The **OSC** sample.
+
+### Changed
+
+- **Documentation**: the Quick start now disables a GameObject instead of calling Invoke Events, and says that
+  Unity needs a Rigidbody for a trigger. The requirements say 3D only, and that Unity is deprecating the Built-in
+  Render Pipeline and HDRP.
+
 ## [0.29.1]
 
 ### Changed

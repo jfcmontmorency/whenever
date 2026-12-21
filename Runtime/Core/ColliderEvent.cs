@@ -45,7 +45,7 @@ namespace TIM.Whenever
             return other.bounds.Intersects(m_Collider.bounds);
         }
 
-        // Only Collider Event and Collider Event 2D can give each object its own run (Trigger For).
+        // Only a Collider Event can give each object its own run (Trigger For).
         protected override bool SupportsEachObject => true;
 
         protected override void OnDisable()
