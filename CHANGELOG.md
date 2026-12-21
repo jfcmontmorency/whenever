@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.2]
+
+### Changed
+
+- **Documentation**: three small illustrations (trigger, Condition, Action) under the README example, and plainer
+  sentences throughout the README and `Documentation~/`.
+
 ## [0.30.1]
 
 ### Changed

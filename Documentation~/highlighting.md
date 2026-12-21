@@ -5,7 +5,7 @@ the object's own ones, instead of replacing them like Apply does, so the object 
 whatever your material draws over and around it. **Restore Original** (or the Hint Material ending) takes
 it off again.
 
-1. Get a highlight material. The Demo sample comes with one ready to use: **Demo Hint Effect**, made with
+1. Get a highlight material. The Demo sample comes with one ready to use, **Demo Hint Effect**, made with
    the sample's **Whenever/Hint Effect** shader, which mixes effects you can each turn off - **Fill**
    (the object covered with a colour, up to solid), **Rim Glow** (a glow on its edges), **Outline** (a line
    around its silhouette), **Show Behind Objects** (the parts hidden behind something drawn as stripes, with
@@ -16,16 +16,16 @@ it off again.
    until you press it - or add a **Material** Action in mode **Add** (and a **Restore Original** one in the
    Exit Actions, with Execute Exit Actions).
 
-Things to know: the Renderer's extra material slot is drawn over its last sub-mesh, so an object made of
+Things to know. The Renderer's extra material slot is drawn over its last sub-mesh, so an object made of
 several sub-meshes may only be highlighted in part. Hint Effect's outline follows the mesh, so it picks up
-the shape of a detailed mesh. On a hard-edged one (a cube, a cylinder) it would split open at the edges:
+the shape of a detailed mesh. On a hard-edged one (a cube, a cylinder) it would split open at the edges, but
 with **Smooth Outline Corners** on (the default), Whenever closes those gaps when it puts the material on.
 That needs a Mesh Renderer whose mesh is readable (**Read/Write** in the model's import settings - Unity's
 built-in Cube, Cylinder and so on already are); otherwise, on a Skinned Mesh Renderer, or with the material
 put on by hand, the gaps can show. On a
 bumpy mesh the Rim Glow shows every bump - set its alpha to 0 for a perfectly flat Fill. **Contact
 Tolerance** is how far the object can sink into what it rests on (the ground) before that part counts as
-hidden: raise it if stripes or a broken outline show along the base of an object half-buried in the ground.
+hidden. Raise it if stripes or a broken outline show along the base of an object half-buried in the ground.
 
 ---
 

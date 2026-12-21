@@ -5,10 +5,10 @@ The list of each is in the [README](../README.md#conditions). This page has the 
 ## Conditions
 
 **Distance** compares the distance between two points with a value. A zone already tells you that
-something is *inside* it, so Distance is for what a zone can't say on its own: two objects that both move
-(an enemy and the player), a check with no zone at all (on a Condition Watcher: "the companion is more
+something is *inside* it, so Distance is for what a zone can't say on its own, such as two objects that both move
+(an enemy and the player), a check with no zone at all (on a Condition Watcher, e.g. "the companion is more
 than 20 m from the player"), or one precise spot inside a bigger zone. For that last one, set its **Target
-Mode** to **Entering Objects**: the distance is then measured from whatever entered the zone - with
+Mode** to **Entering Objects**. The distance is then measured from whatever entered the zone - with
 **Trigger For: Each Object**, from each object in turn - e.g. a room-sized zone where the Condition is
 "the object that walked in is within 2 m of the lever".
 
@@ -20,23 +20,23 @@ condition's own result - true becomes false and false becomes true - before it i
 by And/Or. Use it for "the opposite of": *Variable "Has Key" is true* with **Not** ticked means "the player
 does **not** have the key"; *Distance less than 5* with **Not** ticked means "farther than 5".
 
-Not applies to the single condition it's on, not to the ones around it: with **A**, then **Or Not B**, then
+Not applies to the single condition it's on, not to the ones around it. With **A**, then **Or Not B**, then
 **And C**, the result reads strictly top to bottom as "(A Or (Not B)) And C".
 
 ## Actions
 
-The **Rigidbody** Action can also give a body a **Velocity**: set it (the body moves at that speed from now
+The **Rigidbody** Action can also give a body a **Velocity**. Set it (the body moves at that speed from now
 on, whatever it did before) or add to it (a push), in the world's directions or the body's own (Self, so
 `(0, 0, 5)` is five metres per second forward). Set it to zero to stop it. **Instantiate Prefab** can start the new
-object with an **Initial Velocity** (World, or Self: relative to the spawn point's rotation) and a **Lifetime**,
+object with an **Initial Velocity** (World, or Self, which is relative to the spawn point's rotation) and a **Lifetime**,
 after which it removes itself - enough for a bullet, a ball or a pipe, with no script. The prefab needs a Rigidbody
 on its root.
 
 **GameObject** enables, disables, toggles or destroys a whole object. **Component** enables, disables or
 toggles just one of its components - a Light, a Collider, a Renderer, an Audio Source, one of your own
-scripts: pick the Target, then the component from the list of those that can be turned on and off.
+scripts. Pick the Target, then the component from the list of those that can be turned on and off.
 
-**Set Text** writes a text on a TextMesh Pro text (UI or 3D), a UI Text or a TextMesh: drag the object that has it into
+**Set Text** writes a text on a TextMesh Pro text (UI or 3D), a UI Text or a TextMesh. Drag the object that has it into
 Target. Put **{0}**, **{1}**... in the text where the value of a Variable goes, and list the Variables in that order -
 `Coins: {0}/{1}` with a Coins and a Goal Variable. With **Keep Updated** on (the default), the text then follows the
 Variables after the Action has run once, each time one of them changes - a score, a number of coins, an ammo count,
@@ -53,7 +53,7 @@ that isn't met also gives that reason in the Console, e.g. `Distance: no (Other 
 ## Running Actions one after another
 
 By default, every Action in the list starts at the same moment, top to bottom. To space them out in time,
-put a **Wait** Action between them: everything above it runs first, the list then pauses, and everything
+put a **Wait** Action between them. Everything above it runs first, the list then pauses, and everything
 below it runs once the wait is over.
 
 Wait has two modes:
@@ -71,7 +71,7 @@ A few details:
 - Wait also works in the Exit Actions list.
 - Once a sequence has started, it runs to the end even if the object leaves the zone (a door that is
   opening doesn't stop because you stepped away). The exception is **After Trigger > Execute Exit
-  Actions**: there, leaving the zone cuts the sequence short and runs the Exit Actions straight away. On a
+  Actions**. There, leaving the zone cuts the sequence short and runs the Exit Actions straight away. On a
   Condition Watcher in that mode, the Conditions going false does the same - so they need to stay true
   for the whole sequence.
 - **Set Inactive**, **Destroy** and **Destroy Parent** wait for the whole sequence to finish first.

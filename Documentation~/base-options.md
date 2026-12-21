@@ -14,7 +14,7 @@
   Condition on its own.
   With **Add On Top** ticked, the Hint Material is put on top of the target's own materials instead of
   replacing them - see [Highlighting with an outline](highlighting.md).
-  With a **Hold Time** above 0, **While Holding** appears: a second material shown on the same target, in
+  With a **Hold Time** above 0, **While Holding** appears, a second material shown on the same target, in
   place of the Hint Material, while the Conditions are met and the Hold Time is running - a sign to keep
   holding (the Showcase lever turns green). It comes off when the Actions run; let go before the end and
   the Hint Material comes back. Either one can be left empty.
@@ -38,9 +38,9 @@ apart. A Condition Watcher can sit next to them too.
 
 Things to know:
 
-- **After Trigger** acts on the whole GameObject: **Set Inactive**, **Destroy** and **Destroy Parent**
+- **After Trigger** acts on the whole GameObject, so **Set Inactive**, **Destroy** and **Destroy Parent**
   also stop the other Collider Events on it.
-- Two Hint Materials on the same Renderer at the same time: the one applied last shows; the original
+- Two Hint Materials on the same Renderer at the same time. The one applied last shows, and the original
   materials still come back once neither needs them.
 - Each Collider Event owns its Conditions and Actions. Removing one removes them too, and **Copy
   Component** then **Paste Component As New** gives the copy its own Conditions and Actions. If an older

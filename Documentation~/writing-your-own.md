@@ -1,9 +1,9 @@
 # Writing your own Actions and Conditions
 
-Whenever is open: you can add an Action or a Condition without touching the package. Write a class that derives
+Whenever is open, so you can add an Action or a Condition without touching the package. Write a class that derives
 from `ActionBase` or `ConditionBase`, in your own scripts (or in your own assembly definition, which then needs a
 reference to `TIM.Whenever`). It shows up by itself in the **Add Action** / **Add Condition** lists, named
-after the class without its `Action` / `Condition` ending, and it works everywhere the built-in ones do: in a
+after the class without its `Action` / `Condition` ending, and it works everywhere the built-in ones do - in a
 Collider Event, a Condition Watcher, Exit Actions, Wait, Repeat, Hold Time, Not, And / Or.
 
 An Action only has to say what it does:

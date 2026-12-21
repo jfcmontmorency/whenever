@@ -7,13 +7,21 @@ it's possible too).
 
 > A character **walks up to a door** (the *event*, or *trigger*), **presses E** (the *Condition*), and the door **opens** (the *Action*).
 
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-1-trigger.png" alt="A character steps into a zone" width="240"><br><b>1. Trigger</b><br>Something enters the zone.</td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-2-condition.png" alt="A character standing in the zone, with the E key shown" width="240"><br><b>2. Condition</b><br>Whenever checks what you asked for (the E key).</td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/step-3-action.png" alt="The character vanishes with a poof" width="240"><br><b>3. Action</b><br>If it is met, the Actions run.</td>
+  </tr>
+</table>
+
 Whenever waits for the event, checks the Conditions, then runs the Actions. You choose each of them.
 
 <!-- Inspector screenshot goes here -->
 
 **Requirements:** Unity 6000.0 or later with the **Universal Render Pipeline (URP)**, and 3D physics (Collider and
-Rigidbody): 2D isn't supported. The Built-in Render Pipeline and HDRP aren't supported either: Unity is [deprecating both](https://unitydevelopers.co.uk/unity-hdrp-built-in-deprecation-upgrade-plan/)
-in favour of URP.
+Rigidbody). 2D isn't supported. The Built-in Render Pipeline and HDRP aren't supported either, since Unity is
+[deprecating both](https://unitydevelopers.co.uk/unity-hdrp-built-in-deprecation-upgrade-plan/) in favour of URP.
 
 ## Installation
 
@@ -22,8 +30,8 @@ in favour of URP.
    enable the new Input System, accept - the **Input** Condition reads it (**Project Settings > Player > Active Input
    Handling**: *Input System Package* or *Both*).
 3. To try the examples, open the package's page in the Package Manager and import **Demo** from its **Samples**
-   tab: walkable scenes with one station per feature, a Showcase of twenty-six game situations and three small games.
-   Their signs use TextMesh Pro: if Unity offers to import the **TMP Essential Resources**, accept (or use **Window >
+   tab. It has walkable scenes with one station per feature, a Showcase of twenty-six game situations and three small
+   games. Their signs use TextMesh Pro, so if Unity offers to import the **TMP Essential Resources**, accept (or use **Window >
    TextMeshPro > Import TMP Essential Resources**).
 
 ## Quick start
@@ -33,17 +41,17 @@ in favour of URP.
 3. On the zone, under Conditions, click "Add Condition" and pick **Input** - it waits for the **E** key by default.
 4. Under Actions, click "Add Action" and pick **GameObject**, then drag the Cube from the Hierarchy into **Target**.
    **Operation** is already on **Disable**.
-5. Enter Play Mode, walk into the zone and press **E**: the Cube disappears. (Unity needs a Rigidbody on what walks in,
-   or on the zone: your player usually has one.)
+5. Enter Play Mode, walk into the zone and press **E** and the Cube disappears. (Unity needs a Rigidbody on what walks in,
+   or on the zone, and your player usually has one.)
 
-Any object with a Collider can be a zone: see [Using your own shape](Documentation~/components.md#using-your-own-shape).
+Any object with a Collider can be a zone, see [Using your own shape](Documentation~/components.md#using-your-own-shape).
 
 ## Where the logic goes
 
 | Component | Use it for |
 | --- | --- |
 | **Collider Event** | Something enters a zone. Goes on any object with a Collider. |
-| **Condition Watcher** | No zone: the Conditions are checked continuously ("the player has 3 keys"). |
+| **Condition Watcher** | No zone. The Conditions are checked continuously (e.g. "the player has 3 keys"). |
 
 ## Conditions
 

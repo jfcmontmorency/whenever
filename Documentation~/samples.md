@@ -7,8 +7,8 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   **Options** (Repeat, Trigger For, After Trigger, Hold Time), **Variables** (Set Variable and Variable, with a HUD
   showing the variable) and **Watchers** (Condition Watchers, with no zone and no collider). Each sign has a
   coloured tag for the concept it shows, a description, and what to do when something is needed.
-- **Games** - Pong, Flappy and Invaders, in 2.5D: 3D physics and a perspective camera. They are complete small games, with a score, a game over and a restart, made of Unity and Whenever
-  components only: there is no game script. The keyboard moves and shoots (a held key sets a Velocity, and
+- **Games** - Pong, Flappy and Invaders, in 2.5D, with 3D physics and a perspective camera. They are complete small games, with a score, a game over and a restart, made of Unity and Whenever
+  components only, with no game script. The keyboard moves and shoots (a held key sets a Velocity, and
   letting go sets it back to zero), Instantiate Prefab launches the bullets, bombs and pipes with a Velocity and a
   Lifetime, Collider Events catch goals and hits, Condition Watchers hold the rules, and Variables keep the state and
   the score. Open the Rules object of a scene to read them one by one.
@@ -27,7 +27,7 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   has two boards - what to do and which options it uses, and the steps to build it yourself. The scene is dark on
   purpose, so the lamps of the examples show.
 
-Its materials and shaders are made for URP. The signs in **Demo** and **Showcase** use TextMesh Pro: the first time you open
+Its materials and shaders are made for URP. The signs in **Demo** and **Showcase** use TextMesh Pro, so the first time you open
 one, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its
 **Demo Hint Effect** material (see [Highlighting with an outline](highlighting.md)).
 
