@@ -23,6 +23,9 @@ namespace TIM.Whenever.Samples
         [Tooltip("How far up/down the camera can pitch, in degrees.")]
         public float maxLookAngle = 90f;
 
+        [Tooltip("How fast the player pushes a loose object (a Rigidbody) it walks into, in metres per second. 0 to not push.")]
+        public float pushSpeed = 2.5f;
+
         private CharacterController m_Controller;
         private float m_VerticalVelocity;
         private float m_Pitch;
@@ -102,6 +105,19 @@ namespace TIM.Whenever.Samples
             move.y = m_VerticalVelocity;
 
             m_Controller.Move(move * Time.deltaTime);
+        }
+
+        // A CharacterController is stopped by a Rigidbody without moving it, so the push is done here.
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            Rigidbody body = hit.rigidbody;
+            if (pushSpeed <= 0f || body == null || body.isKinematic) return;
+            if (hit.moveDirection.y < -0.3f) return; // standing on it
+
+            Vector3 direction = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z).normalized;
+            Vector3 velocity = direction * pushSpeed;
+            velocity.y = body.linearVelocity.y;
+            body.linearVelocity = velocity;
         }
     }
 }

@@ -1,13 +1,13 @@
-// Builds the Demo sample's Showcase scene from code: twenty-four stations, each a small game situation that
-// combines Whenever's options (rather than the Demo scene's one-station-per-element catalogue), in four
-// rows from the basics to combinations and Invoke Events, plus a progress board at the back run by Condition Watchers.
+// Builds the Demo sample's Showcase scene from code: sixteen stations, each a game mechanic (a door, a key,
+// a checkpoint, a teleporter...) built from Whenever's options, rather than the Demo scene's one-station-per-element
+// catalogue. They go from the simplest, at the front, to the most elaborate, at the back.
 //
 // Not part of the package (folders ending in ~ are ignored by Unity). To (re)build the scene:
 //   1. import the Demo sample in a project, and copy this file into that project's Assets/Editor folder;
 //   2. run Tools > Whenever > Build Showcase Scene - or, without opening the editor:
 //      Unity -batchmode -nographics -projectPath <project> -executeMethod TIM.Whenever.Tools.ShowcaseBuilder.BuildFromCommandLine -quit
-//   3. copy Showcase.unity, Materials/Showcase, Variables/Showcase, Animation/Showcase,
-//      every Prefabs/Showcase *.prefab and Fonts/Inter-Black SDF.asset (with their .meta files) from the
+//   3. copy Showcase.unity, the Showcase materials, Variables/Showcase,
+//      every Prefabs/Showcase *.prefab and Fonts/Inter-* SDF.asset (with their .meta files) from the
 //      imported sample back into Samples~/Demo.
 // The project needs TextMesh Pro's Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).
 // Build it with the package's lowest supported Unity version, so the saved scene stays readable by it.
@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TIM.Whenever.Samples;
 using TMPro;
 using UnityEditor;
@@ -40,25 +41,27 @@ namespace TIM.Whenever.Tools
         private static readonly Vector3 Spawn = new Vector3(0f, 0f, -8f);
 
         // Station spacing: each station's floor is about 10 m wide and 12 m deep.
-        private const float ColumnPitch = 11.5f, RowPitch = 14.5f;
+        private const float ColumnPitch = 12.7f, RowPitch = 16.4f;
 
-        // The number of the station being built, and every station's number by name.
+        // A station with two mechanics has a second "how to build it" board, and takes this much more room.
+        private const float BoardPitch = 2.7f;
+
+        private const float ZoneHeight = 0.75f;
+
+        // The number of the station being built.
         private static int s_Number;
-        private static readonly Dictionary<string, string> s_Numbers = new Dictionary<string, string>();
 
         // The key is the second half of the locked door: it takes its number, with a letter.
-        private static readonly Dictionary<string, string> s_Parts = new Dictionary<string, string>
-        {
-            ["Locked Door"] = "a",
-            ["Pick Up The Key"] = "b",
-        };
 
         private static string s_Demo; // the imported Demo sample folder, e.g. Assets/Samples/Whenever/x/Demo
-        private static Font s_Font;
-        private static TMP_FontAsset s_TextFont;
-        private static GameObject s_SignPrefab, s_FloorPrefab, s_LevelSignPrefab, s_FramePrefab, s_DoorPrefab, s_LampPrefab, s_SparksPrefab;
+        private static TMP_FontAsset s_TextFont, s_StepsFont;
+        private static Animator s_HurtFlash;
+        private static readonly Dictionary<string, GameObject> s_Prompts = new Dictionary<string, GameObject>();
+        private static GameObject s_SignPrefab, s_StepsBoardPrefab, s_FloorPrefab, s_WideFloorPrefab, s_FramePrefab, s_DoorPrefab, s_LampPrefab;
         private static Material s_Transparent, s_Dark, s_Grid, s_Ground, s_HintEffect, s_ConditionMet;
-        private static Material s_Wood, s_Gold, s_Stone, s_Lava, s_Metal, s_Holding, s_Red, s_BulbOff, s_Floor, s_Spark;
+        private static Material s_TimerOff, s_TimerOn;
+        private static Material s_Stripes;
+        private static Material s_Wood, s_Gold, s_Stone, s_Lava, s_Metal, s_Holding, s_Red;
         private static GameObject s_Crate, s_Ball;
         private static Transform s_Root;
         private static GameObject s_Player;
@@ -101,43 +104,40 @@ namespace TIM.Whenever.Tools
             s_Crate = CratePrefab();
             s_Ball = BallPrefab();
             s_SignPrefab = SignPrefab();
-            s_FloorPrefab = StationFloorPrefab();
-            s_LevelSignPrefab = LevelSignPrefab();
+            s_StepsBoardPrefab = StepsBoardPrefab();
+            s_FloorPrefab = StationFloorPrefab("Showcase Station Floor", 6f);
+            s_WideFloorPrefab = StationFloorPrefab("Showcase Station Floor Wide", 6f + BoardPitch);
             s_FramePrefab = GateFramePrefab();
             s_DoorPrefab = DoorPrefab();
             s_LampPrefab = LampPrefab();
-            s_SparksPrefab = SparksPrefab();
 
-            // One row per level, from the basics to combinations - each station on its own floor, facing the
-            // spawn point. Stations are numbered in that order.
-            var levels = new (string title, Action<Vector3>[] stations)[]
+            // Rows, from the front to the back, each station on its own floor facing the spawn point. The
+            // stations go from the simplest to the most elaborate, and are numbered in that order.
+            var rows = new Action<Vector3>[][]
             {
-                ("Level 1\nThe basics", new Action<Vector3>[] { SlidingDoor, Drawbridge, Bell, Switch, AntiGravity, Feedback }),
-                ("Level 2\nConditions and Variables", new Action<Vector3>[] { LockedDoor, PickUpTheKey, HoldTheLever, Coins, Statue, Crates }),
-                ("Level 3\nCombinations", new Action<Vector3>[] { Chest, Sequence, Lava, Password, Valve, Generator }),
-                ("Level 4\nInvoke Events", new Action<Vector3>[] { Particles, MessageBoard, Dimmer, Soundboard, DropBlock, Party }),
-                ("Level 5\nVelocity", new Action<Vector3>[] { Cannon, LaunchPad }),
+                new Action<Vector3>[] { AutomaticDoor, Switch, LockedDoor, Coins, HoldTheLever },
+                new Action<Vector3>[] { TimedDoor, Teleporter, PressurePlate, Statue },
+                new Action<Vector3>[] { LavaAndCheckpoint, Password, ValvePuzzle, JumpPad, Cannon },
             };
+            var twoBoards = new HashSet<string> { nameof(Switch), nameof(LockedDoor), nameof(PressurePlate), nameof(LavaAndCheckpoint) };
+
+            BuildHud(); // before the stations: their key prompts live in it
 
             s_Number = 0;
-            s_Numbers.Clear();
-            for (int row = 0; row < levels.Length; row++)
+            for (int row = 0; row < rows.Length; row++)
             {
-                Action<Vector3>[] stations = levels[row].stations;
                 float z = 6f + row * RowPitch;
-                float first = -(stations.Length - 1) * 0.5f * ColumnPitch;
-                LevelSign(levels[row].title, new Vector3(first - 7f, 0f, z));
-
-                for (int i = 0; i < stations.Length; i++)
+                float[] widths = rows[row].Select(s => twoBoards.Contains(s.Method.Name) ? ColumnPitch + BoardPitch : ColumnPitch).ToArray();
+                float x = -(widths.Sum() - ColumnPitch) * 0.5f;
+                for (int i = 0; i < rows[row].Length; i++)
                 {
-                    stations[i](new Vector3(first + i * ColumnPitch, 0f, z));
+                    rows[row][i](new Vector3(x, 0f, z));
+                    x += widths[i];
                 }
             }
 
-            ProgressBoard(z: 6f + levels.Length * RowPitch + 6f);
-
             int problems = Validate();
-            EmptyTextFont();
+            EmptyTextFonts();
 
             string path = $"{s_Demo}/Showcase.unity";
             EditorSceneManager.SaveScene(scene, path);
@@ -151,11 +151,11 @@ namespace TIM.Whenever.Tools
         // ------------------------------------------------------------------------------------------------
 
         // Actions on the way in, Exit Actions on the way out, animated with an Ease.
-        private static void SlidingDoor(Vector3 at)
+        private static void AutomaticDoor(Vector3 at)
         {
-            Transform station = Station("Sliding Door", at,
-                "Walk up to the door: it opens.\nWalk away: it closes.",
-                "Exit Actions  -  Transform (Ease)  -  Audio");
+            Transform station = Station("Automatic Door", at,
+                "A door that notices you and lets you through.",
+                "Walk up to it, then walk away.");
 
             GameObject door = Gate("Door", station, 3f, s_Wood);
 
@@ -163,7 +163,6 @@ namespace TIM.Whenever.Tools
             zone.afterTrigger = AfterTrigger.ExecuteExitActions;
             Move(zone, zone.Actions, door.transform, door.transform.position + Vector3.up * 3f, 0.8f);
             PlaySound(zone, zone.Actions, Speaker(door.transform, Vector3.zero, "Slide Open"));
-            SetBool(zone, zone.Actions, Done("Door"), true);
             Move(zone, zone.ExitActions, door.transform, door.transform.position, 0.8f);
             PlaySound(zone, zone.ExitActions, Speaker(door.transform, Vector3.zero, "Slide Close"));
         }
@@ -173,8 +172,8 @@ namespace TIM.Whenever.Tools
         private static void HoldTheLever(Vector3 at)
         {
             Transform station = Station("Hold The Lever", at,
-                "Hold E for 1.5 seconds.\nThe lever glows, even through the pillar,\nand turns green while you hold.",
-                "Input (Held) + Hold Time  -  Hint Material + While Holding  -  Audio");
+                "Some actions take effort, so you hold the button until they are done.",
+                "Hold E next to the lever.");
 
             GameObject lever = Make("Lever", station, new Vector3(0f, 0f, 3f));
             Box("Base", lever.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1f, 0.5f, 1f), s_Metal);
@@ -185,7 +184,6 @@ namespace TIM.Whenever.Tools
             Light lamp = Lamp(station, new Vector3(0f, 3f, 3f), false);
 
             ColliderEvent zone = Zone("Lever Zone", station, new Vector3(0f, 0f, 0.5f), new Vector3(4f, 3f, 4f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
             zone.holdTime = 1.5f;
             zone.showHintMaterial = true;
             zone.hintTargetMode = TargetMode.SpecificObject;
@@ -197,33 +195,11 @@ namespace TIM.Whenever.Tools
             var key = Add<InputCondition>(zone, zone.Conditions);
             key.key = Key.E;
             key.triggerOn = InputCondition.TriggerOn.Held;
+            Prompt(zone, "Hold E");
 
             Rotate(zone, zone.Actions, pivot.transform, new Vector3(40f, 0f, 0f), 0.3f);
             PlaySound(zone, zone.Actions, Speaker(lever.transform, Vector3.up, "Lever"));
             SetComponent(zone, zone.Actions, lamp, ComponentAction.Operation.Enable);
-            SetBool(zone, zone.Actions, Done("Lever"), true);
-        }
-
-        // After Trigger: Destroy, a Variable set for another station, a sound played elsewhere (the key's own
-        // object is gone a frame later).
-        private static void PickUpTheKey(Vector3 at)
-        {
-            Transform station = Station("Pick Up The Key", at,
-                "Walk onto the key to take it.\nThen go back to the locked door on the left.",
-                "After Trigger: Destroy  -  Variable  -  Audio");
-
-            Variable hasKey = Var<BoolVariable>("Showcase Has Key", false);
-            AudioSource sound = Speaker(station, new Vector3(0f, 1f, 2f), "Key");
-
-            ColliderEvent zone = Zone("Key", station, new Vector3(0f, 0f, 2f), new Vector3(1.5f, 2f, 1.5f), visible: false);
-            Box("Key Mesh", zone.transform, new Vector3(0f, -0.2f, 0f), new Vector3(0.25f, 0.6f, 0.1f), s_Gold, collider: false)
-                .transform.localRotation = Quaternion.Euler(0f, 0f, 30f);
-            zone.afterTrigger = AfterTrigger.Destroy;
-
-            var set = Add<VariableAction>(zone, zone.Actions);
-            set.targetVariable = hasKey;
-            set.boolValue = true;
-            PlaySound(zone, zone.Actions, sound);
         }
 
         // And: the key Variable from the next station and pressing E. A wall with a wide gate across the whole
@@ -232,31 +208,42 @@ namespace TIM.Whenever.Tools
         private static void LockedDoor(Vector3 at)
         {
             Transform station = Station("Locked Door", at,
-                "Press E at the gate: it's locked.\nFind the key at the next station on the right,\nthen come back.",
-                "Variable And Input  -  a second event for 'no key' (Not)  -  Audio");
+                "A way stays closed until you own the right item.",
+                "Try the door, then find the key and come back.");
 
-            Box("Wall Left", station, new Vector3(-3.4f, 2f, 3f), new Vector3(1.8f, 4f, 0.4f), s_Stone);
-            Box("Wall Right", station, new Vector3(4.25f, 2f, 3f), new Vector3(3.5f, 4f, 0.4f), s_Stone);
-            GameObject door = Box("Door", station, new Vector3(0f, 1.6f, 3f), new Vector3(5f, 3.2f, 0.3f), s_Metal);
-            Box("Handle", door.transform, new Vector3(0.38f, 0f, -0.7f), new Vector3(0.05f, 0.1f, 0.5f), s_Gold, collider: false);
-
-            ColliderEvent zone = Zone("Lock Zone", station, new Vector3(0f, 0f, 1f), new Vector3(9f, 3f, 4.5f));
-            zone.label = "Open";
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
             Variable key = Var<BoolVariable>("Showcase Has Key", false);
 
+            // The key: walking onto it takes it.
+            Vector3 keySpot = new Vector3(-2.8f, 0f, 1.2f);
+            ColliderEvent pick = Zone("Key", station, keySpot, new Vector3(1.5f, 2f, 1.5f));
+            // Placed in the station, then moved under the zone, so the zone's size doesn't stretch it.
+            GameObject keyMesh = Box("Key Mesh", station, keySpot + Vector3.up * (ZoneHeight * 0.5f), new Vector3(0.25f, 0.6f, 0.1f), s_Gold, collider: false);
+            keyMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            keyMesh.transform.SetParent(pick.transform, true);
+            pick.afterTrigger = AfterTrigger.Destroy;
+            var set = Add<VariableAction>(pick, pick.Actions);
+            set.targetVariable = key;
+            set.boolValue = true;
+            PlaySound(pick, pick.Actions, Speaker(station, keySpot + Vector3.up, "Key"));
+
+            // The wall spans the whole station, so you can't go around it.
+            Box("Wall Left", station, new Vector3(-3.4f, 2f, 6f), new Vector3(1.8f, 4f, 0.4f), s_Stone);
+            Box("Wall Right", station, new Vector3(5.6f, 2f, 6f), new Vector3(6.2f, 4f, 0.4f), s_Stone);
+            GameObject door = Box("Door", station, new Vector3(0f, 1.6f, 6f), new Vector3(5f, 3.2f, 0.3f), s_Metal);
+            Box("Handle", door.transform, new Vector3(0.38f, 0f, -0.7f), new Vector3(0.05f, 0.1f, 0.5f), s_Gold, collider: false);
+
+            ColliderEvent zone = Zone("Lock Zone", station, new Vector3(0f, 0f, 4.5f), new Vector3(5f, 3f, 3f));
+            zone.label = "Open";
             var hasKey = Add<VariableCondition>(zone, zone.Conditions);
             hasKey.targetVariable = key;
             hasKey.boolThreshold = true;
-
             var press = Add<InputCondition>(zone, zone.Conditions);
             press.Operator = LogicOperator.And;
             press.key = Key.E;
             press.triggerOn = InputCondition.TriggerOn.Press;
-
             PlaySound(zone, zone.Actions, Speaker(door.transform, Vector3.zero, "Unlock"));
             Move(zone, zone.Actions, door.transform, door.transform.position + Vector3.up * 3.2f, 1.2f);
-            SetBool(zone, zone.Actions, Done("Locked Door"), true);
+            Prompt(zone, "Press E");
 
             // No key yet: an error sound at every press.
             var locked = zone.gameObject.AddComponent<ColliderEvent>();
@@ -281,8 +268,8 @@ namespace TIM.Whenever.Tools
         private static void Statue(Vector3 at)
         {
             Transform station = Station("Don't Look Away", at,
-                "Stand in the zone and turn around.\nThe statue moves while you don't look.",
-                "Not (Looking At) And Distance  -  Repeat");
+                "An enemy that only moves when you are not watching.",
+                "Stand in the zone and turn your back.");
 
             GameObject statue = Make("Statue", station, new Vector3(0f, 0f, 9f));
             Cylinder("Body", statue.transform, new Vector3(0f, 1f, 0f), new Vector3(0.8f, 1f, 0.8f), s_Stone);
@@ -314,40 +301,13 @@ namespace TIM.Whenever.Tools
             step.ease = Ease.EaseInOut;
         }
 
-        // Or: either key rings it. A zone fires once per visit - Repeat re-arms it, so it rings at every press.
-        private static void Bell(Vector3 at)
-        {
-            Transform station = Station("Bell", at,
-                "Press E or F to ring the bell.",
-                "Input Or Input  -  Repeat  -  Audio");
-
-            GameObject bell = Make("Bell", station, new Vector3(0f, 0f, 3f));
-            Box("Post", bell.transform, new Vector3(0f, 1.25f, 0f), new Vector3(0.2f, 2.5f, 0.2f), s_Wood);
-            Cylinder("Cup", bell.transform, new Vector3(0f, 2.2f, 0.35f), new Vector3(0.6f, 0.3f, 0.6f), s_Gold);
-            AudioSource sound = Speaker(bell.transform, new Vector3(0f, 2.2f, 0.35f), "Bell");
-
-            ColliderEvent zone = Zone("Bell Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            zone.afterTrigger = AfterTrigger.DoNothing;
-            zone.repeat = true;
-            zone.repeatInterval = 0.1f;
-
-            var e = Add<InputCondition>(zone, zone.Conditions);
-            e.key = Key.E;
-            var f = Add<InputCondition>(zone, zone.Conditions);
-            f.Operator = LogicOperator.Or;
-            f.key = Key.F;
-
-            PlaySound(zone, zone.Actions, sound);
-            SetBool(zone, zone.Actions, Done("Bell"), true);
-        }
-
         // A typed word: an Input Field writes into a String Variable, a Condition Watcher compares it (Ignore
         // Case, Ignore Outer Spaces) and opens the gate.
         private static void Password(Vector3 at)
         {
             Transform station = Station("Password", at,
-                "Step on the terminal and type the password\n(it's \"sesame\"), then press Enter.",
-                "Input Field -> String Variable  -  Condition Watcher  -  Audio");
+                "A secret word opens the way.",
+                "Step on the terminal, type sesame and press Enter.");
 
             var password = Var<StringVariable>("Showcase Password", "");
             GameObject gate = Gate("Gate", station, 4f);
@@ -391,126 +351,73 @@ namespace TIM.Whenever.Tools
             PlaySound(watcher, watcher.Actions, Speaker(station, new Vector3(1.8f, 1.2f, 1.5f), "Terminal Accept"));
             Move(watcher, watcher.Actions, gate.transform, gate.transform.position + Vector3.up * 3f, 1f);
             PlaySound(watcher, watcher.Actions, Speaker(gate.transform, Vector3.zero, "Door Open"));
-            SetBool(watcher, watcher.Actions, Done("Password"), true);
         }
 
         // Repeat while inside: an Int Variable goes down every 0.75 s. A Condition Watcher sends the player back
-        // to the start when it reaches 0 (Transform on a CharacterController) and refills it. Three more
-        // Watchers show the hearts: each one is on while Health is at least its number (Exit Actions turn it
-        // off when that stops being true).
-        private static void Lava(Vector3 at)
+        // when it reaches 0 (Transform on a CharacterController) and refills it - to the start, or to the flag
+        // once the player has touched it (a Bool Variable, checked by two Watchers). Three more Watchers show
+        // the hearts: each one is on while Health is at least its number (Exit Actions turn it off when that
+        // stops being true).
+        private static void LavaAndCheckpoint(Vector3 at)
         {
-            Transform station = Station("Lava", at,
-                "Stand on the lava: you lose 1 health\nevery 0.75 s. At 0, back to the start.",
-                "Repeat  -  Int Variable  -  Condition Watchers (hearts, respawn)  -  Audio");
+            Transform station = Station("Lava And Checkpoint", at,
+                "Danger takes your health, and a checkpoint decides where you start again.",
+                "Touch the flag, then walk into the lava.");
 
             var health = Var<IntVariable>("Showcase Health", 3);
             AudioSource sound = Speaker(station, new Vector3(0f, 0.5f, 2f), "Hurt");
             Box("Lava", station, new Vector3(0f, 0.02f, 2f), new Vector3(4f, 0.04f, 4f), s_Lava, collider: false);
 
-            ColliderEvent zone = Zone("Lava Zone", station, new Vector3(0f, 0f, 2f), new Vector3(4f, 2f, 4f), visible: false);
+            ColliderEvent zone = Zone("Lava Zone", station, new Vector3(0f, 0f, 2f), new Vector3(4f, 2f, 4f));
             zone.afterTrigger = AfterTrigger.DoNothing;
             zone.repeat = true;
-            zone.repeatInterval = 0.75f;
+            zone.repeatInterval = 1.5f;
 
             var hurt = Add<VariableAction>(zone, zone.Actions);
             hurt.targetVariable = health;
             hurt.valueMode = ValueMode.Additive;
             hurt.intValue = -1;
             PlaySound(zone, zone.Actions, sound);
+            var flash = Add<AnimationAction>(zone, zone.Actions);
+            flash.target = s_HurtFlash;
+            flash.effect = AnimationAction.AnimationEffect.PlayClip;
+            flash.clipToPlay = HurtClip();
 
-            ConditionWatcher respawn = Watcher("Respawn", station);
-            respawn.afterTrigger = AfterTrigger.ExecuteExitActions;
-            var dead = Add<VariableCondition>(respawn, respawn.Conditions);
-            dead.targetVariable = health;
-            dead.operatorValue = ComparisonOperator.LessThanOrEqual;
-            dead.intThreshold = 0;
-            Move(respawn, respawn.Actions, s_Player.transform, Spawn, 0f);
+            // The flag: touching it is the checkpoint.
+            var checkpoint = Var<BoolVariable>("Showcase Checkpoint", false);
+            Vector3 flagSpot = new Vector3(-3.2f, 0f, 7f);
+            Box("Flag Pole", station, flagSpot + new Vector3(0f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 0.1f), s_Stone);
+            GameObject flag = Box("Flag", station, flagSpot + new Vector3(0.4f, 2.1f, 0f), new Vector3(0.7f, 0.45f, 0.05f), s_Red, collider: false);
+            ColliderEvent post = Zone("Checkpoint Zone", station, flagSpot, new Vector3(1.6f, 2f, 1.6f));
+            SetBool(post, post.Actions, checkpoint, true);
+            var raise = Add<MaterialAction>(post, post.Actions);
+            raise.targetRenderer = flag.GetComponent<Renderer>();
+            raise.newMaterial = s_ConditionMet;
+            PlaySound(post, post.Actions, Speaker(station, flagSpot + Vector3.up, "Coin"));
+
             AudioSource whoosh = Speaker(station, Vector3.zero, "Respawn");
-            whoosh.spatialBlend = 0f; // heard at the start, where the player lands
-            PlaySound(respawn, respawn.Actions, whoosh);
-            var refill = Add<VariableAction>(respawn, respawn.Actions);
-            refill.targetVariable = health;
-            refill.intValue = 3;
+            whoosh.spatialBlend = 0f; // heard where the player lands
+            Respawn("Respawn At Start", false, Spawn);
+            Respawn("Respawn At Flag", true, station.position + flagSpot + new Vector3(2.2f, 0f, -1f));
 
-            for (int i = 1; i <= 3; i++)
+            void Respawn(string name, bool afterCheckpoint, Vector3 destination)
             {
-                GameObject heart = Primitive(PrimitiveType.Sphere, $"Heart {i}", station, new Vector3(-1.2f + i * 0.6f, 3f, 2f), Vector3.one * 0.4f, s_Red, false);
-
-                ConditionWatcher shown = Watcher($"Heart {i} Watcher", station);
-                shown.afterTrigger = AfterTrigger.ExecuteExitActions;
-                var alive = Add<VariableCondition>(shown, shown.Conditions);
-                alive.targetVariable = health;
-                alive.operatorValue = ComparisonOperator.GreaterThanOrEqual;
-                alive.intThreshold = i;
-                SetActive(shown, shown.Actions, heart, true);
-                SetActive(shown, shown.ExitActions, heart, false);
+                ConditionWatcher respawn = Watcher(name, station);
+                respawn.afterTrigger = AfterTrigger.ExecuteExitActions;
+                var dead = Add<VariableCondition>(respawn, respawn.Conditions);
+                dead.targetVariable = health;
+                dead.operatorValue = ComparisonOperator.LessThanOrEqual;
+                dead.intThreshold = 0;
+                var flagState = Add<VariableCondition>(respawn, respawn.Conditions);
+                flagState.Operator = LogicOperator.And;
+                flagState.targetVariable = checkpoint;
+                flagState.boolThreshold = afterCheckpoint;
+                Move(respawn, respawn.Actions, s_Player.transform, destination, 0f);
+                PlaySound(respawn, respawn.Actions, whoosh);
+                var refill = Add<VariableAction>(respawn, respawn.Actions);
+                refill.targetVariable = health;
+                refill.intValue = 3;
             }
-        }
-
-        // A sequence: Actions run top to bottom, Wait pauses it (for seconds, or until what's before is done).
-        private static void Sequence(Vector3 at)
-        {
-            Transform station = Station("Sequence", at,
-                "Step in: lamp off, the platform turns half way,\na chime, it turns back, lamp on.",
-                "Wait (Seconds / Until Previous Actions Finish)  -  Audio");
-
-            GameObject platform = Box("Platform", station, new Vector3(0f, 0.25f, 3.5f), new Vector3(2f, 0.5f, 2f), s_Metal);
-            Box("Arrow", platform.transform, new Vector3(0f, 0.52f, 0.1f), new Vector3(0.25f, 0.06f, 0.7f), s_Gold, collider: false);
-            Box("Arrow Head", platform.transform, new Vector3(0f, 0.52f, 0.5f), new Vector3(0.7f, 0.06f, 0.25f), s_Gold, collider: false);
-            Light lamp = Lamp(station, new Vector3(0f, 3.5f, 1.5f), true);
-            AudioSource sound = Speaker(platform.transform, Vector3.up, "Chime");
-
-            ColliderEvent zone = Zone("Sequence Zone", station, new Vector3(0f, 0f, 0.5f), new Vector3(3f, 3f, 3f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions; // once per visit
-
-            SetComponent(zone, zone.Actions, lamp, ComponentAction.Operation.Disable);
-            Wait(zone, WaitAction.WaitMode.Seconds, 0.5f);
-            Rotate(zone, zone.Actions, platform.transform, new Vector3(0f, 180f, 0f), 1f);
-            Wait(zone, WaitAction.WaitMode.UntilPreviousActionsFinish, 0f);
-            PlaySound(zone, zone.Actions, sound);
-            Wait(zone, WaitAction.WaitMode.Seconds, 0.5f);
-            Rotate(zone, zone.Actions, platform.transform, Vector3.zero, 1f);
-            Wait(zone, WaitAction.WaitMode.UntilPreviousActionsFinish, 0f);
-            SetComponent(zone, zone.Actions, lamp, ComponentAction.Operation.Enable);
-            SetBool(zone, zone.Actions, Done("Sequence"), true);
-        }
-
-        // Trigger For: Each Object - every crate that lands on the plate is handled on its own (Material on the
-        // Entering Object). A second zone drops crates (Instantiate Prefab).
-        private static void Crates(Vector3 at)
-        {
-            Transform station = Station("Crates", at,
-                "Press E on the button to drop a crate.\nEach crate on the plate turns green.",
-                "Trigger For: Each Object  -  Entering Objects  -  Instantiate  -  Audio");
-
-            GameObject crate = s_Crate;
-            Box("Plate", station, new Vector3(1.5f, 0.05f, 3f), new Vector3(3f, 0.1f, 3f), s_Metal);
-            GameObject dropPoint = Make("Drop Point", station, new Vector3(1.5f, 5f, 3f));
-            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
-
-            ColliderEvent button = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
-            button.afterTrigger = AfterTrigger.DoNothing;
-            button.repeat = true; // one crate per press, not per visit
-            button.repeatInterval = 0.1f;
-            var press = Add<InputCondition>(button, button.Conditions);
-            press.key = Key.E;
-            var spawn = Add<InstantiatePrefabAction>(button, button.Actions);
-            spawn.prefab = crate;
-            spawn.destination = dropPoint.transform;
-            PlaySound(button, button.Actions, Speaker(station, new Vector3(-2.5f, 1f, 1f), "Button"));
-
-            ColliderEvent plate = Zone("Plate Zone", station, new Vector3(1.5f, 0f, 3f), new Vector3(3f, 3f, 3f));
-            plate.requiredTags = Array.Empty<string>(); // crates aren't tagged
-            plate.triggerFor = TriggerFor.EachObject;
-            plate.afterTrigger = AfterTrigger.ExecuteExitActions;
-            var paint = Add<MaterialAction>(plate, plate.Actions);
-            paint.targetMode = TargetMode.EnteringObjects;
-            paint.newMaterial = s_ConditionMet;
-            SetBool(plate, plate.Actions, Done("Crates"), true);
-            var restore = Add<MaterialAction>(plate, plate.ExitActions);
-            restore.targetMode = TargetMode.EnteringObjects;
-            restore.mode = MaterialAction.Mode.RestoreOriginal;
         }
 
         // Instantiate Prefab with an Initial Velocity and a Lifetime: the cannon's ball leaves at 10 m/s along the
@@ -518,13 +425,13 @@ namespace TIM.Whenever.Tools
         private static void Cannon(Vector3 at)
         {
             Transform station = Station("Cannon", at,
-                "Press E on the button to fire the cannon.\nHit the target.",
-                "Instantiate Prefab (Initial Velocity, Lifetime)  -  Entering Objects  -  Material  -  Audio");
+                "You fire a projectile at a target.",
+                "Press E on the button and watch the target.");
 
-            Box("Base", station, new Vector3(1.5f, 0.35f, 0.5f), new Vector3(1.2f, 0.7f, 1.2f), s_Stone);
-            GameObject barrel = Primitive(PrimitiveType.Cylinder, "Barrel", station, new Vector3(1.5f, 1f, 1f), new Vector3(0.5f, 0.7f, 0.5f), s_Metal, false);
+            Box("Base", station, new Vector3(1.5f, 0.175f, 0.5f), new Vector3(1.2f, 0.35f, 1.2f), s_Stone);
+            GameObject barrel = Primitive(PrimitiveType.Cylinder, "Barrel", station, new Vector3(1.5f, 0.55f, 1f), new Vector3(0.5f, 0.7f, 0.5f), s_Metal, false);
             barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            GameObject muzzle = Make("Muzzle", station, new Vector3(1.5f, 1f, 1.8f));
+            GameObject muzzle = Make("Muzzle", station, new Vector3(1.5f, 0.55f, 1.8f)); // low: the ball crosses the target's zone
             Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
 
             ColliderEvent fire = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
@@ -533,6 +440,7 @@ namespace TIM.Whenever.Tools
             fire.repeatInterval = 0.3f;
             var press = Add<InputCondition>(fire, fire.Conditions);
             press.key = Key.E;
+            Prompt(fire, "Press E");
             var shoot = Add<InstantiatePrefabAction>(fire, fire.Actions);
             shoot.prefab = s_Ball;
             shoot.destination = muzzle.transform;
@@ -543,20 +451,18 @@ namespace TIM.Whenever.Tools
 
             GameObject target = Box("Target", station, new Vector3(1.5f, 1f, 7f), new Vector3(2.4f, 2f, 0.3f), s_Wood, collider: false);
             ColliderEvent hit = Zone("Target Zone", station, new Vector3(1.5f, 0f, 7f), new Vector3(2.4f, 1.5f, 1f));
-            hit.requiredTags = Array.Empty<string>(); // the ball isn't tagged
             var paint = Add<MaterialAction>(hit, hit.Actions);
             paint.targetRenderer = target.GetComponent<Renderer>();
             paint.newMaterial = s_ConditionMet;
-            SetBool(hit, hit.Actions, Done("Cannon"), true);
         }
 
         // Rigidbody Action, Velocity: a crate that lands on the pad is thrown back up at 9 m/s, so it keeps
         // bouncing. Instantiate Prefab's Lifetime removes the crates after a while.
-        private static void LaunchPad(Vector3 at)
+        private static void JumpPad(Vector3 at)
         {
-            Transform station = Station("Launch Pad", at,
-                "Press E on the button to drop a crate.\nThe pad throws it back up.",
-                "Rigidbody (Velocity)  -  Entering Objects  -  Trigger For: Each Object  -  Instantiate Prefab (Lifetime)");
+            Transform station = Station("Jump Pad", at,
+                "A surface that launches whatever lands on it.",
+                "Press E to drop a crate on the pad.");
 
             Box("Pad", station, new Vector3(1.5f, 0.05f, 3f), new Vector3(2f, 0.1f, 2f), s_Gold);
             GameObject dropPoint = Make("Drop Point", station, new Vector3(1.5f, 4f, 3f));
@@ -568,6 +474,7 @@ namespace TIM.Whenever.Tools
             button.repeatInterval = 0.5f;
             var press = Add<InputCondition>(button, button.Conditions);
             press.key = Key.E;
+            Prompt(button, "Press E");
             var spawn = Add<InstantiatePrefabAction>(button, button.Actions);
             spawn.prefab = s_Crate;
             spawn.destination = dropPoint.transform;
@@ -575,53 +482,12 @@ namespace TIM.Whenever.Tools
             PlaySound(button, button.Actions, Speaker(station, new Vector3(-2.5f, 1f, 1f), "Button"));
 
             ColliderEvent pad = Zone("Pad Zone", station, new Vector3(1.5f, 0f, 3f), new Vector3(2f, 0.6f, 2f));
-            pad.requiredTags = Array.Empty<string>(); // crates aren't tagged
             pad.triggerFor = TriggerFor.EachObject;
-            pad.afterTrigger = AfterTrigger.ExecuteExitActions;
             var launch = Add<RigidbodyAction>(pad, pad.Actions);
             launch.targetMode = TargetMode.EnteringObjects;
             launch.modifyVelocity = true;
             launch.velocity = new Vector3(0f, 9f, 0f);
             launch.useGravity = true;
-            PlaySound(pad, pad.Actions, Speaker(station, new Vector3(1.5f, 1f, 3f), "Float"));
-            SetBool(pad, pad.Actions, Done("Launch Pad"), true);
-        }
-
-        // Two Collider Events on the same zone, each with its own Label, Conditions and Actions.
-        private static void Chest(Vector3 at)
-        {
-            Transform station = Station("Chest", at,
-                "Come close: the chest glows.\nHold E for 1 second: it opens.",
-                "Two Collider Events on one zone (Labels)  -  Audio");
-
-            GameObject chest = Make("Chest", station, new Vector3(0f, 0f, 3f));
-            GameObject body = Box("Body", chest.transform, new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 1f), s_Wood);
-            GameObject hinge = Make("Hinge", chest.transform, new Vector3(0f, 0.8f, 0.5f)); // at the back: the lid opens toward you
-            Box("Lid", hinge.transform, new Vector3(0f, 0.1f, -0.5f), new Vector3(1.6f, 0.2f, 1f), s_Wood);
-
-            ColliderEvent glow = Zone("Chest Zone", station, new Vector3(0f, 0f, 1.5f), new Vector3(4f, 3f, 4f));
-            glow.label = "Glow";
-            glow.afterTrigger = AfterTrigger.ExecuteExitActions;
-            var add = Add<MaterialAction>(glow, glow.Actions);
-            add.targetRenderer = body.GetComponent<Renderer>();
-            add.mode = MaterialAction.Mode.Add;
-            add.newMaterial = s_HintEffect;
-            var remove = Add<MaterialAction>(glow, glow.ExitActions);
-            remove.targetRenderer = body.GetComponent<Renderer>();
-            remove.mode = MaterialAction.Mode.RestoreOriginal;
-
-            var open = glow.gameObject.AddComponent<ColliderEvent>();
-            Setup(open);
-            open.label = "Open";
-            open.afterTrigger = AfterTrigger.ExecuteExitActions;
-            open.holdTime = 1f;
-            var hold = Add<InputCondition>(open, open.Conditions);
-            hold.key = Key.E;
-            hold.triggerOn = InputCondition.TriggerOn.Held;
-            Rotate(open, open.Actions, hinge.transform, new Vector3(110f, 0f, 0f), 0.6f);
-            PlaySound(open, open.Actions, Speaker(chest.transform, Vector3.up, "Chest Creak"));
-            SetBool(open, open.Actions, Done("Chest"), true);
-            Rotate(open, open.ExitActions, hinge.transform, Vector3.zero, 0.6f);
         }
 
         // ------------------------------------------------------------------------------------------------
@@ -629,251 +495,40 @@ namespace TIM.Whenever.Tools
         // do (turn a component on, show an object, play a sound) and a lot they don't.
         // ------------------------------------------------------------------------------------------------
 
-        /// <summary>A Particle System that waits for Play: a fountain of sparks, pointing up.</summary>
-        private static ParticleSystem Fountain(string name, Transform parent, Vector3 localPosition)
-        {
-            GameObject go = Make(name, parent, localPosition);
-            go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f); // a cone emits along +Z
-            var system = go.AddComponent<ParticleSystem>();
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-            ParticleSystem.MainModule main = system.main;
-            main.loop = true;
-            main.playOnAwake = false;
-            main.startLifetime = 1.4f;
-            main.startSpeed = 5f;
-            main.startSize = 0.12f;
-            main.gravityModifier = 1.2f;
-
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTime = 40f;
-
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 12f;
-            shape.radius = 0.1f;
-
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = s_Spark;
-            return system;
-        }
-
         private static UnityAction<T> Setter<T>(object target, string property) =>
             (UnityAction<T>)Delegate.CreateDelegate(typeof(UnityAction<T>), target,
                 target.GetType().GetProperty(property).GetSetMethod());
 
-        // No parameter: Invoke Events calls ParticleSystem.Play() (and Stop() when you leave).
-        private static void Particles(Vector3 at)
+        // Toggle: one press turns the light and the bridge on, the next turns them off (Repeat: every press counts).
+        private static void Switch(Vector3 at)
         {
-            Transform station = Station("Particles", at,
-                "Press E: a fountain of sparks.\nWalk away: it stops.",
-                "Invoke Events  -  a method with no parameter (Play, Stop)");
+            Transform station = Station("Switch", at,
+                "An object shows that it can be used, and one button turns things on and off.",
+                "Walk up to the switch and press E.");
 
-            Cylinder("Basin", station, new Vector3(0f, 0.2f, 3f), new Vector3(1.4f, 0.4f, 1.4f), s_Stone);
-            ParticleSystem sparks = Fountain("Sparks", station, new Vector3(0f, 0.45f, 3f));
+            Light lamp = Lamp(station, new Vector3(0f, 3f, 3f), false);
+            lamp.intensity = 25f; // you stand right under it: at the lamp's usual strength the floor dazzles
+            PrefabUtility.RecordPrefabInstancePropertyModifications(lamp);
+            GameObject bridge = Box("Bridge", station, new Vector3(1.5f, 0.3f, 4f), new Vector3(2f, 0.2f, 4f), s_Wood);
+            bridge.SetActive(false);
 
-            ColliderEvent zone = Zone("Fountain Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            var press = Add<InputCondition>(zone, zone.Conditions);
-            press.key = Key.E;
-            UnityEventTools.AddVoidPersistentListener(Add<InvokeEventsAction>(zone, zone.Actions).Events, sparks.Play);
-            UnityEventTools.AddVoidPersistentListener(Add<InvokeEventsAction>(zone, zone.ExitActions).Events,
-                (UnityAction)Delegate.CreateDelegate(typeof(UnityAction), sparks, typeof(ParticleSystem).GetMethod("Stop", Type.EmptyTypes)));
-            SetBool(zone, zone.Actions, Done("Particles"), true);
-        }
-
-        // A string parameter: the text of a board.
-        private static void MessageBoard(Vector3 at)
-        {
-            Transform station = Station("Message Board", at,
-                "Step up to the board: it greets you.\nWalk away: it says goodbye.",
-                "Invoke Events  -  a string parameter (TMP_Text.text)");
-
-            Box("Post L", station, new Vector3(-1.4f, 0.8f, 3.1f), new Vector3(0.15f, 1.6f, 0.15f), s_Wood);
-            Box("Post R", station, new Vector3(1.4f, 0.8f, 3.1f), new Vector3(0.15f, 1.6f, 0.15f), s_Wood);
-            Box("Board", station, new Vector3(0f, 1.9f, 3f), new Vector3(3.2f, 1.2f, 0.12f), s_Dark);
-            TextMeshPro message = Text3D("Message", station, new Vector3(0f, 1.9f, 2.92f), new Vector2(2.9f, 1f),
-                "...", 3f, Color.white, TextAlignmentOptions.Center);
-
-            ColliderEvent zone = Zone("Board Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            UnityEventTools.AddStringPersistentListener(Add<InvokeEventsAction>(zone, zone.Actions).Events,
-                Setter<string>(message, nameof(TMP_Text.text)), "Welcome!");
-            UnityEventTools.AddStringPersistentListener(Add<InvokeEventsAction>(zone, zone.ExitActions).Events,
-                Setter<string>(message, nameof(TMP_Text.text)), "See you soon!");
-            SetBool(zone, zone.Actions, Done("Message Board"), true);
-        }
-
-        // A float parameter: two Collider Events on one zone, each sets the light's intensity.
-        private static void Dimmer(Vector3 at)
-        {
-            Transform station = Station("Dimmer", at,
-                "Press E: the lamp gets brighter.\nPress Q: it gets dimmer.",
-                "Invoke Events  -  a float parameter (Light.intensity)  -  two events (Labels)");
-
-            Box("Post", station, new Vector3(0f, 1.1f, 3f), new Vector3(0.15f, 2.2f, 0.15f), s_Stone);
-            Light lamp = Lamp(station, new Vector3(0f, 2.4f, 3f), true);
-
-            ColliderEvent up = Zone("Dimmer Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            up.label = "Up";
-            up.afterTrigger = AfterTrigger.DoNothing;
-            up.repeat = true;
-            up.repeatInterval = 0.2f;
-            Add<InputCondition>(up, up.Conditions).key = Key.E;
-            UnityEventTools.AddFloatPersistentListener(Add<InvokeEventsAction>(up, up.Actions).Events,
-                Setter<float>(lamp, nameof(Light.intensity)), 150f);
-            SetBool(up, up.Actions, Done("Dimmer"), true);
-
-            var down = up.gameObject.AddComponent<ColliderEvent>();
-            Setup(down);
-            down.label = "Down";
-            down.afterTrigger = AfterTrigger.DoNothing;
-            down.repeat = true;
-            down.repeatInterval = 0.2f;
-            Add<InputCondition>(down, down.Conditions).key = Key.Q;
-            UnityEventTools.AddFloatPersistentListener(Add<InvokeEventsAction>(down, down.Actions).Events,
-                Setter<float>(lamp, nameof(Light.intensity)), 10f);
-        }
-
-        // An Object parameter: one Audio Source, a different clip per event.
-        private static void Soundboard(Vector3 at)
-        {
-            Transform station = Station("Soundboard", at,
-                "Press E for a bell, Q for a chime:\nthe same speaker plays a different clip.",
-                "Invoke Events  -  an Object parameter (AudioSource.PlayOneShot)  -  two events (Labels)");
-
-            GameObject speaker = Box("Speaker", station, new Vector3(0f, 0.8f, 3f), new Vector3(1.2f, 1.6f, 0.6f), s_Dark);
-            GameObject cone = Cylinder("Cone", speaker.transform, new Vector3(0f, -0.1f, -0.52f), new Vector3(0.7f, 0.03f, 0.7f), s_Gold);
-            cone.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var source = speaker.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0.6f;
-
-            ColliderEvent bell = Zone("Soundboard Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            bell.label = "Bell";
-            bell.afterTrigger = AfterTrigger.DoNothing;
-            bell.repeat = true;
-            bell.repeatInterval = 0.3f;
-            Add<InputCondition>(bell, bell.Conditions).key = Key.E;
-            UnityEventTools.AddObjectPersistentListener(Add<InvokeEventsAction>(bell, bell.Actions).Events,
-                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Bell.wav"));
-            SetBool(bell, bell.Actions, Done("Soundboard"), true);
-
-            var chime = bell.gameObject.AddComponent<ColliderEvent>();
-            Setup(chime);
-            chime.label = "Chime";
-            chime.afterTrigger = AfterTrigger.DoNothing;
-            chime.repeat = true;
-            chime.repeatInterval = 0.3f;
-            Add<InputCondition>(chime, chime.Conditions).key = Key.Q;
-            UnityEventTools.AddObjectPersistentListener(Add<InvokeEventsAction>(chime, chime.Actions).Events,
-                (UnityAction<AudioClip>)source.PlayOneShot, Load<AudioClip>("Audio/Chime.wav"));
-        }
-
-        // A bool parameter, two calls in one Action: the rope disappears and the block stops being kinematic.
-        private static void DropBlock(Vector3 at)
-        {
-            Transform station = Station("Drop", at,
-                "Press E: the rope lets go and the block falls.\nWalk away: it goes back up.",
-                "Invoke Events  -  a bool parameter (Rigidbody.isKinematic, SetActive)  -  two calls in one Action");
-
-            GateFrame(station, 3f);
-            GameObject rope = Box("Rope", station, new Vector3(0f, 3.65f, 3f), new Vector3(0.06f, 0.7f, 0.06f), s_Wood, collider: false);
-            Vector3 start = new Vector3(0f, 2.8f, 3f);
-            GameObject block = Box("Block", station, start, Vector3.one * 0.9f, s_Metal);
-            var body = block.AddComponent<Rigidbody>();
-            body.isKinematic = true;
-
-            ColliderEvent zone = Zone("Drop Zone", station, new Vector3(0f, 0f, 0.5f), new Vector3(4f, 3f, 3f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            Add<InputCondition>(zone, zone.Conditions).key = Key.E;
-            InvokeEventsAction drop = Add<InvokeEventsAction>(zone, zone.Actions);
-            UnityEventTools.AddBoolPersistentListener(drop.Events, rope.SetActive, false);
-            UnityEventTools.AddBoolPersistentListener(drop.Events, Setter<bool>(body, nameof(Rigidbody.isKinematic)), false);
-            SetBool(zone, zone.Actions, Done("Drop"), true);
-
-            // Back up: put the block back (instantly), then freeze it again.
-            var reset = Add<TransformAction>(zone, zone.ExitActions);
-            reset.target = block.transform;
-            reset.modifyPosition = true;
-            reset.position = block.transform.localPosition; // Space.Self: relative to the station, not the world
-            reset.modifyRotation = true;
-            reset.rotation = Vector3.zero;
-            reset.space = Space.Self;
-            InvokeEventsAction back = Add<InvokeEventsAction>(zone, zone.ExitActions);
-            UnityEventTools.AddBoolPersistentListener(back.Events, Setter<bool>(body, nameof(Rigidbody.isKinematic)), true);
-            UnityEventTools.AddBoolPersistentListener(back.Events, rope.SetActive, true);
-        }
-
-        // Many calls in one Action, doing what the Component, GameObject and Audio Actions do - and a Particle System.
-        private static void Party(Vector3 at)
-        {
-            Transform station = Station("Party", at,
-                "Press E: lights, a disco ball, music and confetti.\nWalk away: everything stops.",
-                "Invoke Events  -  four calls in one Action  -  what other Actions do (Component, GameObject, Audio)");
-
-            Box("Stage", station, new Vector3(0f, 0.1f, 3f), new Vector3(3.2f, 0.2f, 2.4f), s_Wood);
-            Light light = PointLight("Party Light", station, new Vector3(0f, 3f, 2.4f), 80f, 8f);
-            light.color = new Color(1f, 0.25f, 0.8f);
-            light.enabled = false;
-            GameObject ball = Primitive(PrimitiveType.Sphere, "Disco Ball", station, new Vector3(0f, 2.8f, 3f), Vector3.one * 0.7f, s_Metal, false);
-            ball.SetActive(false);
-            AudioSource music = Speaker(station, new Vector3(0f, 1f, 3f), "Fanfare");
-            ParticleSystem confetti = Fountain("Confetti", station, new Vector3(0f, 0.25f, 3f));
-
-            ColliderEvent zone = Zone("Party Zone", station, new Vector3(0f, 0f, 0.8f), new Vector3(4f, 3f, 3.5f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            Add<InputCondition>(zone, zone.Conditions).key = Key.E;
-
-            InvokeEventsAction on = Add<InvokeEventsAction>(zone, zone.Actions);
-            UnityEventTools.AddBoolPersistentListener(on.Events, BehaviourEnabled(light), true);
-            UnityEventTools.AddBoolPersistentListener(on.Events, ball.SetActive, true);
-            UnityEventTools.AddVoidPersistentListener(on.Events, music.Play);
-            UnityEventTools.AddVoidPersistentListener(on.Events, confetti.Play);
-            SetBool(zone, zone.Actions, Done("Party"), true);
-
-            InvokeEventsAction off = Add<InvokeEventsAction>(zone, zone.ExitActions);
-            UnityEventTools.AddBoolPersistentListener(off.Events, BehaviourEnabled(light), false);
-            UnityEventTools.AddBoolPersistentListener(off.Events, ball.SetActive, false);
-            UnityEventTools.AddVoidPersistentListener(off.Events,
-                (UnityAction)Delegate.CreateDelegate(typeof(UnityAction), music, typeof(AudioSource).GetMethod("Stop", Type.EmptyTypes)));
-            UnityEventTools.AddVoidPersistentListener(off.Events,
-                (UnityAction)Delegate.CreateDelegate(typeof(UnityAction), confetti, typeof(ParticleSystem).GetMethod("Stop", Type.EmptyTypes)));
-        }
-
-        // Feedback: what tells the player an object can be used (a prompt, an outline, a glow) and what answers
-        // the press (a sound, sparks, a lamp). Two Collider Events on one zone, like the Chest.
-        private static void Feedback(Vector3 at)
-        {
-            Transform station = Station("Feedback", at,
-                "Step up: a prompt, an outline and a glow say you can use it.\nPress E: a sound, sparks, and the lamp turns green.",
-                "Hint Material  -  Prompt (GameObject)  -  Component (Light)  -  Instantiate Prefab (sparks)  -  Audio");
-
-            Box("Pedestal", station, new Vector3(0f, 0.45f, 3f), new Vector3(0.9f, 0.9f, 0.9f), s_Stone);
-            GameObject crystal = Box("Crystal", station, new Vector3(0f, 1.35f, 3f), Vector3.one * 0.55f, s_Metal);
-            crystal.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
-            Box("Lamp Post", station, new Vector3(1.6f, 0.5f, 3f), new Vector3(0.1f, 1f, 0.1f), s_Stone);
-            GameObject lamp = Primitive(PrimitiveType.Sphere, "Status Lamp", station, new Vector3(1.6f, 1.15f, 3f), Vector3.one * 0.4f, s_BulbOff, false);
-            Transform sparksPoint = Make("Sparks Point", station, new Vector3(0f, 1.8f, 3f)).transform;
-
-            TextMeshPro prompt = Text3D("Prompt", station, new Vector3(0f, 2.5f, 3f), new Vector2(1.8f, 0.5f),
-                "Press E", 3f, Color.white, TextAlignmentOptions.Center);
-            prompt.gameObject.SetActive(false);
-            Light glow = PointLight("Glow", station, new Vector3(0f, 2.4f, 2.4f), 8f, 4f);
+            Box("Pedestal", station, new Vector3(-1.5f, 0.45f, 2f), new Vector3(0.8f, 0.9f, 0.8f), s_Stone);
+            GameObject knob = Box("Knob", station, new Vector3(-1.5f, 1.05f, 2f), new Vector3(0.45f, 0.3f, 0.45f), s_Gold, collider: false);
+            Light glow = PointLight("Glow", station, new Vector3(-1.5f, 2.4f, 1.4f), 2.5f, 4f);
             glow.color = new Color(0.4f, 0.85f, 1f);
             glow.enabled = false;
 
-            ColliderEvent ready = Zone("Feedback Zone", station, new Vector3(0f, 0f, 1.5f), new Vector3(4f, 3f, 4f));
-            ready.label = "Ready";
+            ColliderEvent ready = Zone("Switch Zone", station, new Vector3(-1.5f, 0f, 1f), new Vector3(3f, 3f, 3f));
+            ready.label = "Prompt";
             ready.afterTrigger = AfterTrigger.ExecuteExitActions;
-            SetActive(ready, ready.Actions, prompt.gameObject, true);
+            ShowPrompt(ready, "Press E");
             var hint = Add<MaterialAction>(ready, ready.Actions);
-            hint.targetRenderer = crystal.GetComponent<Renderer>();
+            hint.targetRenderer = knob.GetComponent<Renderer>();
             hint.mode = MaterialAction.Mode.Add;
             hint.newMaterial = s_HintEffect;
             SetComponent(ready, ready.Actions, glow, ComponentAction.Operation.Enable);
-            SetActive(ready, ready.ExitActions, prompt.gameObject, false);
             var unhint = Add<MaterialAction>(ready, ready.ExitActions);
-            unhint.targetRenderer = crystal.GetComponent<Renderer>();
+            unhint.targetRenderer = knob.GetComponent<Renderer>();
             unhint.mode = MaterialAction.Mode.RestoreOriginal;
             SetComponent(ready, ready.ExitActions, glow, ComponentAction.Operation.Disable);
 
@@ -882,52 +537,24 @@ namespace TIM.Whenever.Tools
             use.label = "Use";
             use.afterTrigger = AfterTrigger.DoNothing;
             use.repeat = true;
-            use.repeatInterval = 0.5f;
+            use.repeatInterval = 0.1f;
             var press = Add<InputCondition>(use, use.Conditions);
             press.key = Key.E;
-            PlaySound(use, use.Actions, Speaker(crystal.transform, Vector3.zero, "Chime"));
-            var spark = Add<InstantiatePrefabAction>(use, use.Actions);
-            spark.destination = sparksPoint;
-            spark.prefab = s_SparksPrefab;
-            var green = Add<MaterialAction>(use, use.Actions);
-            green.targetRenderer = lamp.GetComponent<Renderer>();
-            green.newMaterial = s_ConditionMet;
-            SetBool(use, use.Actions, Done("Feedback"), true);
-        }
-
-        // Toggle: one press turns the light and the bridge on, the next turns them off (Repeat: every press counts).
-        private static void Switch(Vector3 at)
-        {
-            Transform station = Station("Switch", at,
-                "Press E to switch the light and the bridge\non and off.",
-                "Component Toggle  -  GameObject Toggle  -  Audio");
-
-            Light lamp = Lamp(station, new Vector3(0f, 3f, 3f), false);
-            GameObject bridge = Box("Bridge", station, new Vector3(1.5f, 0.3f, 4f), new Vector3(2f, 0.2f, 4f), s_Wood);
-            bridge.SetActive(false);
-
-            ColliderEvent zone = Zone("Switch Zone", station, new Vector3(-1.5f, 0f, 0.5f), new Vector3(2.5f, 3f, 2.5f));
-            zone.afterTrigger = AfterTrigger.DoNothing;
-            zone.repeat = true;
-            zone.repeatInterval = 0.1f;
-            var press = Add<InputCondition>(zone, zone.Conditions);
-            press.key = Key.E;
-            SetComponent(zone, zone.Actions, lamp, ComponentAction.Operation.Toggle);
-            var toggle = Add<GameObjectAction>(zone, zone.Actions);
+            SetComponent(use, use.Actions, lamp, ComponentAction.Operation.Toggle);
+            var toggle = Add<GameObjectAction>(use, use.Actions);
             toggle.target = bridge;
             toggle.operation = GameObjectAction.Operation.Toggle;
-            PlaySound(zone, zone.Actions, Speaker(station, new Vector3(-1.5f, 1f, 1.5f), "Switch"));
-            SetBool(zone, zone.Actions, Done("Switch"), true);
+            PlaySound(use, use.Actions, Speaker(station, new Vector3(-1.5f, 1f, 2f), "Switch"));
         }
 
         // Rotation Condition: Q and E turn the wheel a notch each way (two Collider Events on one zone). A
         // Condition Watcher keeps the gate open while the pointer is at the mark - and shuts it again
         // (Exit Actions) as soon as it doesn't.
-        private static void Valve(Vector3 at)
+        private static void ValvePuzzle(Vector3 at)
         {
-            Transform station = Station("Valve", at,
-                "Q and E turn the wheel.\nPoint it at the mark on the left:\nthe gate opens. Turn it away: it shuts.",
-                "Rotation Condition  -  Transform (Additive)  -  Condition Watcher (Exit Actions)  -  Audio");
+            Transform station = Station("Valve Puzzle", at,
+                "A mechanism stays open only while it is set the right way.",
+                "Turn the wheel with Q and E until it points at the mark.");
 
             Box("Post", station, new Vector3(0f, 0.8f, 3f), new Vector3(0.4f, 1.6f, 0.4f), s_Stone);
             GameObject wheel = Make("Wheel", station, new Vector3(0f, 1.6f, 2.7f));
@@ -948,6 +575,7 @@ namespace TIM.Whenever.Tools
             var right = left.gameObject.AddComponent<ColliderEvent>();
             Setup(right);
             TurnWheel(right, "E", Key.E, wheel.transform, -30f, click);
+            Prompt(left, "Q / E");
 
             ConditionWatcher open = Watcher("Valve Check", station);
             open.afterTrigger = AfterTrigger.ExecuteExitActions;
@@ -967,7 +595,6 @@ namespace TIM.Whenever.Tools
 
             Move(open, open.Actions, gate.transform, gate.transform.position + Vector3.up * 3f, 1f);
             PlaySound(open, open.Actions, Speaker(gate.transform, Vector3.zero, "Door Open"));
-            SetBool(open, open.Actions, Done("Valve"), true);
             Move(open, open.ExitActions, gate.transform, gate.transform.position, 1f);
             PlaySound(open, open.ExitActions, Speaker(gate.transform, Vector3.zero, "Door Close"));
         }
@@ -993,68 +620,13 @@ namespace TIM.Whenever.Tools
             PlaySound(zone, zone.Actions, click);
         }
 
-        // Rigidbody Action: on the pad, the crates lose their gravity and are lifted (Transform); off it, gravity
-        // comes back (Exit Actions) and they drop.
-        private static void AntiGravity(Vector3 at)
-        {
-            Transform station = Station("Anti-Gravity", at,
-                "Step on the pad: the crates float and turn.\nStep off: they fall.",
-                "Rigidbody (Use Gravity, Damping)  -  Transform  -  Exit Actions  -  Audio");
-
-            Box("Plate", station, new Vector3(0f, 0.05f, 4f), new Vector3(3.5f, 0.1f, 2.5f), s_Metal);
-            Box("Pad", station, new Vector3(0f, 0.03f, 1f), new Vector3(2f, 0.06f, 2f), s_Gold, collider: false);
-
-            ColliderEvent zone = Zone("Pad Zone", station, new Vector3(0f, 0f, 1f), new Vector3(2f, 3f, 2f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            PlaySound(zone, zone.Actions, Speaker(station, new Vector3(0f, 1.5f, 4f), "Float"));
-            SetBool(zone, zone.Actions, Done("Float"), true);
-
-            float[] xs = { -1.1f, 0f, 1.1f };
-            Vector3[] tilts = { new Vector3(35f, 40f, 20f), new Vector3(-30f, 75f, 25f), new Vector3(25f, -60f, -35f) };
-            for (int i = 0; i < xs.Length; i++)
-            {
-                var crate = (GameObject)PrefabUtility.InstantiatePrefab(s_Crate, station);
-                crate.name = $"Crate {i + 1}";
-                crate.transform.localPosition = new Vector3(xs[i], 0.45f, 4f);
-                var body = crate.GetComponent<Rigidbody>();
-
-                var floatUp = Add<RigidbodyAction>(zone, zone.Actions);
-                floatUp.target = body;
-                floatUp.useGravity = false;
-                floatUp.modifyLinearDamping = true;
-                floatUp.linearDamping = 2f;
-                floatUp.modifyAngularDamping = true;
-                floatUp.angularDamping = 2f;
-                Move(zone, zone.Actions, crate.transform, crate.transform.position + Vector3.up * (1.4f + i * 0.3f), 1.2f);
-
-                // Tilted on the way up, so they tumble when gravity comes back.
-                var tilt = Add<TransformAction>(zone, zone.Actions);
-                tilt.target = crate.transform;
-                tilt.modifyRotation = true;
-                tilt.valueMode = ValueMode.Additive;
-                tilt.rotation = tilts[i];
-                tilt.space = Space.Self;
-                tilt.animate = true;
-                tilt.duration = 1.2f;
-                tilt.ease = Ease.EaseInOut;
-
-                var fall = Add<RigidbodyAction>(zone, zone.ExitActions);
-                fall.target = body;
-                fall.useGravity = true;
-                fall.modifyLinearDamping = true;
-                fall.linearDamping = 0f;
-                fall.modifyAngularDamping = true;
-                fall.angularDamping = 0.05f;
-            }
-        }
-
         // After Trigger: Set Inactive - each coin is a zone that switches itself off once taken. They all add to
         // the same Int Variable; a Condition Watcher opens the gate at 5.
         private static void Coins(Vector3 at)
         {
             Transform station = Station("Coins", at,
-                "Pick up the 3 coins:\nthe gate opens.",
-                "After Trigger: Set Inactive  -  Int Variable (Add)  -  Condition Watcher  -  Audio");
+                "Collecting items counts toward a goal.",
+                "Pick up the 3 coins to open the gate.");
 
             var coins = Var<IntVariable>("Showcase Coins", 0);
             AudioSource sound = Speaker(station, new Vector3(0f, 1f, 4f), "Coin");
@@ -1063,11 +635,12 @@ namespace TIM.Whenever.Tools
 
             for (int i = 0; i < spots.Length; i++)
             {
-                ColliderEvent coin = Zone($"Coin {i + 1}", station, spots[i], new Vector3(1.2f, 2f, 1.2f), visible: false);
+                ColliderEvent coin = Zone($"Coin {i + 1}", station, spots[i], new Vector3(1.2f, 2f, 1.2f));
                 coin.afterTrigger = AfterTrigger.SetInactive;
                 // Only for show: the zone is the trigger.
-                Primitive(PrimitiveType.Cylinder, "Coin Mesh", coin.transform, Vector3.zero, new Vector3(0.6f, 0.04f, 0.6f), s_Gold, false)
-                    .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                GameObject mesh = Primitive(PrimitiveType.Cylinder, "Coin Mesh", station, spots[i] + Vector3.up * (ZoneHeight * 0.5f), new Vector3(0.6f, 0.04f, 0.6f), s_Gold, false);
+                mesh.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                mesh.transform.SetParent(coin.transform, true);
 
                 var add = Add<VariableAction>(coin, coin.Actions);
                 add.targetVariable = coins;
@@ -1085,201 +658,104 @@ namespace TIM.Whenever.Tools
             enough.intThreshold = 3;
             Move(all, all.Actions, gate.transform, gate.transform.position + Vector3.up * 3f, 1f);
             PlaySound(all, all.Actions, Speaker(gate.transform, Vector3.zero, "Door Open"));
-            SetBool(all, all.Actions, Done("Coins"), true);
         }
 
-        // Input on Release + Max Repeats: three presses per visit, each cranking the handle and filling the
-        // gauge. Exit Actions When Repeats Finish: once the third is done the charge is spent at once - or lost
-        // if you leave before. A Condition Watcher catches the full charge and starts the generator.
-        private static void Generator(Vector3 at)
+        // Wait: the whole sequence runs from one press - the door opens, stays open for five seconds, closes.
+        private static void TimedDoor(Vector3 at)
         {
-            Transform station = Station("Generator", at,
-                "Press and release E three times\nwithout leaving: the generator starts.\nLeave early: the charge is lost.",
-                "Input (Release)  -  Max Repeats + Exit Actions When Repeats Finish  -  Condition Watcher  -  Audio");
+            Transform station = Station("Timed Door", at,
+                "A way opens only for a moment, so you have to be quick.",
+                "Press E on the button and run through.");
 
-            var charge = Var<IntVariable>("Showcase Charge", 0);
-            AudioSource sound = Speaker(station, new Vector3(-1.2f, 1.1f, 2.8f), "Crank");
+            GameObject door = Gate("Door", station, 6.5f, s_Wood);
+            Renderer[] bulbs = TimerBulbs(station, 6.5f, 5);
+            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
 
-            Box("Body", station, new Vector3(1.2f, 0.6f, 3f), new Vector3(1.6f, 1.2f, 1.2f), s_Metal);
-            GameObject core = Cylinder("Core", station, new Vector3(1.2f, 1.5f, 3f), new Vector3(0.7f, 0.3f, 0.7f), s_Stone);
-            Light lamp = Lamp(station, new Vector3(1.2f, 2.3f, 3f), false);
+            ColliderEvent zone = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
+            zone.repeat = true; // counted from the end of the sequence, so two presses never overlap
+            Add<InputCondition>(zone, zone.Conditions);
+            Prompt(zone, "Press E");
 
-            Box("Crank Post", station, new Vector3(-1.2f, 0.55f, 3f), new Vector3(0.3f, 1.1f, 0.3f), s_Stone);
-            GameObject crank = Make("Crank", station, new Vector3(-1.2f, 1.1f, 2.8f));
-            Box("Handle", crank.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.1f, 0.6f, 0.1f), s_Gold);
-
-            // The gauge grows from its base: its pivot is scaled, the bar sits above the pivot.
-            Box("Gauge Frame", station, new Vector3(0f, 1.1f, 3.05f), new Vector3(0.45f, 1.3f, 0.05f), s_Dark, collider: false);
-            GameObject gauge = Make("Gauge", station, new Vector3(0f, 0.5f, 2.98f));
-            Box("Bar", gauge.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 1f, 0.05f), s_Lava, collider: false);
-            gauge.transform.localScale = new Vector3(1f, 0.01f, 1f);
-
-            ColliderEvent zone = Zone("Crank Zone", station, new Vector3(-0.6f, 0f, 1f), new Vector3(3f, 3f, 2.5f));
-            zone.afterTrigger = AfterTrigger.ExecuteExitActions;
-            zone.repeat = true;
-            zone.repeatInterval = 0.1f;
-            zone.maxRepeats = 2;
-            zone.exitActionsWhenRepeatsFinish = true;
-
-            var release = Add<InputCondition>(zone, zone.Conditions);
-            release.key = Key.E;
-            release.triggerOn = InputCondition.TriggerOn.Release;
-
-            var add = Add<VariableAction>(zone, zone.Actions);
-            add.targetVariable = charge;
-            add.valueMode = ValueMode.Additive;
-            add.intValue = 1;
-            var turn = Add<TransformAction>(zone, zone.Actions);
-            turn.target = crank.transform;
-            turn.modifyRotation = true;
-            turn.valueMode = ValueMode.Additive;
-            turn.rotation = new Vector3(0f, 0f, -120f);
-            turn.space = Space.Self;
-            turn.animate = true;
-            turn.duration = 0.3f;
-            turn.ease = Ease.EaseOut;
-            var fill = Add<TransformAction>(zone, zone.Actions);
-            fill.target = gauge.transform;
-            fill.modifyScale = true;
-            fill.valueMode = ValueMode.Additive;
-            fill.scale = new Vector3(0f, 1f / 3f, 0f);
-            fill.animate = true;
-            fill.duration = 0.3f;
-            fill.ease = Ease.EaseOut;
-            PlaySound(zone, zone.Actions, sound);
-
-            var spend = Add<VariableAction>(zone, zone.ExitActions);
-            spend.targetVariable = charge;
-            spend.intValue = 0;
-            var drain = Add<TransformAction>(zone, zone.ExitActions);
-            drain.target = gauge.transform;
-            drain.modifyScale = true;
-            drain.scale = new Vector3(1f, 0.01f, 1f);
-            drain.animate = true;
-            drain.duration = 0.6f;
-            drain.ease = Ease.EaseInOut;
-
-            ConditionWatcher start = Watcher("Generator Check", station);
-            var full = Add<VariableCondition>(start, start.Conditions);
-            full.targetVariable = charge;
-            full.operatorValue = ComparisonOperator.GreaterThanOrEqual;
-            full.intThreshold = 3;
-            var glow = Add<MaterialAction>(start, start.Actions);
-            glow.targetRenderer = core.GetComponent<Renderer>();
-            glow.newMaterial = s_Lava;
-            SetComponent(start, start.Actions, lamp, ComponentAction.Operation.Enable);
-            PlaySound(start, start.Actions, Speaker(station, new Vector3(1.2f, 1f, 3f), "Engine"));
-            SetBool(start, start.Actions, Done("Generator"), true);
+            Move(zone, zone.Actions, door.transform, door.transform.position + Vector3.up * 3f, 0.6f);
+            PlaySound(zone, zone.Actions, Speaker(door.transform, Vector3.zero, "Slide Open"));
+            Countdown(zone, bulbs);
+            Move(zone, zone.Actions, door.transform, door.transform.position, 0.6f);
+            PlaySound(zone, zone.Actions, Speaker(door.transform, Vector3.zero, "Slide Close"));
         }
 
-        // Animation Action: E sets the Animator's "Lower" Trigger - the Animator Controller (built here) has the
-        // transition from Up to Lowering.
-        private static void Drawbridge(Vector3 at)
+        // One pad and a destination: the pad at the back sends you to the X near the entrance. The pad's disc has no collider (a flat cylinder's
+        // collider is a dome, which would stop you just short of the zone).
+        private static void Teleporter(Vector3 at)
         {
-            Transform station = Station("Drawbridge", at,
-                "Press E in the zone:\nthe bridge comes down.",
-                "Animation (Animator Trigger)  -  Audio");
+            Transform station = Station("Teleporter", at,
+                "Step on a pad and you are moved somewhere else.",
+                "Walk to the gold pad at the back and you appear on the X.");
 
-            Box("Moat", station, new Vector3(0f, 0.01f, 5.2f), new Vector3(4f, 0.02f, 3.2f), s_Dark, collider: false);
-            Box("Bank", station, new Vector3(0f, 0.15f, 7.4f), new Vector3(4f, 0.3f, 1.2f), s_Stone);
-            GateFrame(station, 7.4f);
-
-            GameObject pivot = Make("Bridge", station, new Vector3(0f, 0.15f, 3.6f));
-            Box("Deck", pivot.transform, new Vector3(0f, 0f, 1.6f), new Vector3(2.4f, 0.15f, 3.2f), s_Wood);
-            pivot.transform.localRotation = Quaternion.Euler(-80f, 0f, 0f);
-            var animator = pivot.AddComponent<Animator>();
-            animator.runtimeAnimatorController = BridgeController();
-
-            ColliderEvent zone = Zone("Bridge Zone", station, new Vector3(0f, 0f, 1f), new Vector3(4f, 3f, 4f));
-            zone.afterTrigger = AfterTrigger.DoNothing;
-            var press = Add<InputCondition>(zone, zone.Conditions);
-            press.key = Key.E;
-
-            var lower = Add<AnimationAction>(zone, zone.Actions);
-            lower.target = animator;
-            lower.effect = AnimationAction.AnimationEffect.SetTrigger;
-            lower.parameterName = "Lower";
-            PlaySound(zone, zone.Actions, Speaker(pivot.transform, Vector3.zero, "Drawbridge"));
-            SetBool(zone, zone.Actions, Done("Bridge"), true);
-        }
-
-        // Condition Watchers have no zone: they react to the game's state from anywhere. One per lamp, each
-        // waiting for another station's "Done" Variable; a last one waits for all of them (And) and raises the
-        // trophy. A big board at the back of the scene, like a ball park's, seen from most of it. Built last, so
-        // it knows the other stations' numbers.
-        private static void ProgressBoard(float z)
-        {
-            (string title, (string station, Variable done)[] goals)[] levels =
+            Vector3 pad = new Vector3(-1.5f, 0f, 8f), mark = new Vector3(-1.5f, 0f, 1.5f);
+            Primitive(PrimitiveType.Cylinder, "Pad", station, pad + new Vector3(0f, 0.03f, 0f), new Vector3(2f, 0.03f, 2f), s_Gold, false);
+            for (int i = 0; i < 2; i++)
             {
-                ("Level 1", new[] { ("Sliding Door", (Variable)Done("Door")), ("Drawbridge", Done("Bridge")), ("Bell", Done("Bell")),
-                    ("Switch", Done("Switch")), ("Anti-Gravity", Done("Float")), ("Feedback", Done("Feedback")) }),
-                ("Level 2", new[] { ("Locked Door", (Variable)Done("Locked Door")), ("Pick Up The Key", Var<BoolVariable>("Showcase Has Key", false)),
-                    ("Hold The Lever", Done("Lever")), ("Coins", Done("Coins")), ("Crates", Done("Crates")) }),
-                ("Level 3", new[] { ("Chest", (Variable)Done("Chest")), ("Sequence", Done("Sequence")), ("Password", Done("Password")),
-                    ("Valve", Done("Valve")), ("Generator", Done("Generator")) }),
-                ("Level 4", new[] { ("Particles", (Variable)Done("Particles")), ("Message Board", Done("Message Board")), ("Dimmer", Done("Dimmer")),
-                    ("Soundboard", Done("Soundboard")), ("Drop", Done("Drop")), ("Party", Done("Party")) }),
-                ("Level 5", new[] { ("Cannon", (Variable)Done("Cannon")), ("Launch Pad", Done("Launch Pad")) }),
-            };
-
-            const float cell = 2.9f, rowHeight = 1.8f, centerY = 7.6f, firstX = -4.6f;
-            Transform board = Make("Progress Board", s_Root, new Vector3(0f, 0f, z)).transform;
-            Box("Post L", board, new Vector3(-9f, 1.5f, 0.1f), new Vector3(0.5f, 3f, 0.5f), s_Wood);
-            Box("Post R", board, new Vector3(9f, 1.5f, 0.1f), new Vector3(0.5f, 3f, 0.5f), s_Wood);
-            Box("Board", board, new Vector3(0f, centerY, 0f), new Vector3(23f, 11f, 0.4f), s_Dark);
-            Text3D("Title", board, new Vector3(0f, centerY + 4.8f, -0.25f), new Vector2(21f, 1f),
-                "PROGRESS  -  light every lamp to raise the trophy", 6f, new Color(1f, 0.78f, 0.2f), TextAlignmentOptions.Center);
-            PointLight("Board Light", board, new Vector3(0f, 9f, -9f), 180f, 30f);
-
-            ConditionWatcher all = Watcher("All Done", board);
-            all.afterTrigger = AfterTrigger.DoNothing;
-
-            for (int row = 0; row < levels.Length; row++)
-            {
-                float y = centerY + 3.2f - row * rowHeight;
-                Text3D($"{levels[row].title} Label", board, new Vector3(-8.3f, y, -0.25f), new Vector2(2.8f, 1f),
-                    levels[row].title, 4f, Color.white, TextAlignmentOptions.Center);
-
-                for (int i = 0; i < levels[row].goals.Length; i++)
-                {
-                    (string station, Variable done) goal = levels[row].goals[i];
-                    string number = s_Numbers[goal.station];
-                    float x = firstX + i * cell;
-                    GameObject bulb = Primitive(PrimitiveType.Sphere, $"Lamp {number}", board, new Vector3(x, y + 0.3f, -0.4f), Vector3.one * 0.75f, s_BulbOff, false);
-                    Text3D($"Label {number}", board, new Vector3(x, y - 0.5f, -0.25f), new Vector2(2.8f, 0.7f),
-                        $"{number}  {goal.station}", 3f, Color.white, TextAlignmentOptions.Top);
-
-                    ConditionWatcher lamp = Watcher($"Lamp {number} Watcher", board);
-                    var done = Add<VariableCondition>(lamp, lamp.Conditions);
-                    done.targetVariable = goal.done;
-                    done.boolThreshold = true;
-                    var lit = Add<MaterialAction>(lamp, lamp.Actions);
-                    lit.targetRenderer = bulb.GetComponent<Renderer>();
-                    lit.newMaterial = s_ConditionMet;
-
-                    var also = Add<VariableCondition>(all, all.Conditions);
-                    also.Operator = LogicOperator.And;
-                    also.targetVariable = goal.done;
-                    also.boolThreshold = true;
-                }
+                GameObject bar = Box(i == 0 ? "X Left" : "X Right", station, mark + new Vector3(0f, 0.03f, 0f), new Vector3(1.8f, 0.03f, 0.3f), s_Red, collider: false);
+                bar.transform.localRotation = Quaternion.Euler(0f, i == 0 ? 45f : -45f, 0f);
             }
 
-            Transform pedestal = Box("Pedestal", board, new Vector3(0f, 0.6f, -3f), new Vector3(1.6f, 1.2f, 1.6f), s_Stone).transform;
-            GameObject trophy = Make("Trophy", board, new Vector3(0f, 1.2f, -3f));
-            Cylinder("Cup", trophy.transform, new Vector3(0f, 0.7f, 0f), new Vector3(0.9f, 0.6f, 0.9f), s_Gold);
-            Cylinder("Stem", trophy.transform, new Vector3(0f, 0.1f, 0f), new Vector3(0.25f, 0.2f, 0.25f), s_Gold);
-            Move(all, all.Actions, trophy.transform, trophy.transform.position + Vector3.up * 1.6f, 1.5f);
-            PlaySound(all, all.Actions, Speaker(pedestal, Vector3.up, "Fanfare"));
-            PointLight("Trophy Light", board, new Vector3(0f, 4.5f, -4.5f), 40f, 9f);
 
-            // Its sign, like a station's, in front of the board.
-            var sign = (GameObject)PrefabUtility.InstantiatePrefab(s_SignPrefab, board);
-            sign.name = "Sign";
-            sign.transform.localPosition = new Vector3(-15f, 0f, -2f);
-            SetSignText(sign, "Title", "Progress Board");
-            SetSignText(sign, "Goal", "Solve the stations: each lamp lights up when its station is done. Light them all and the trophy rises.");
-            SetSignText(sign, "Setup", "Concepts used:\n" + Wrap("Condition Watchers (no zone)  -  one per lamp, one for all (And)  -  Audio"));
-            SetSignText(sign, "Steps", Steps("Progress Board"));
+            ColliderEvent zone = Zone("Pad Zone", station, pad, new Vector3(1.8f, 1.5f, 1.8f));
+            Move(zone, zone.Actions, s_Player.transform, station.position + mark, 0f);
+            AudioSource whoosh = Speaker(station, mark, "Respawn");
+            whoosh.spatialBlend = 0f; // heard where the player lands
+            PlaySound(zone, zone.Actions, whoosh);
+        }
+
+        // Two ways to hold the door: push the stone block onto the plate (PlayerMovement pushes loose
+        // Rigidbodies), or drop a temporary crate with the button. Anything presses the plate (no Required Tags).
+        // A Condition Watcher puts the block back once the player has left.
+        private static void PressurePlate(Vector3 at)
+        {
+            Transform station = Station("Pressure Plate", at,
+                "Something heavy has to stay on the plate to hold the door open.",
+                "Push the block onto it, or press E to drop a crate for 10 seconds.");
+
+            GameObject door = Gate("Door", station, 8f, s_Wood);
+            Vector3 plateSpot = new Vector3(0.6f, 0f, 4.6f), blockSpot = new Vector3(0.6f, 0.42f, 1.4f);
+            // flat and without a collider, so that the block slides onto it
+            Box("Plate", station, plateSpot + new Vector3(0f, 0.025f, 0f), new Vector3(2.4f, 0.03f, 2.4f), s_Metal, collider: false);
+            GameObject dropPoint = Make("Drop Point", station, plateSpot + Vector3.up * 4f);
+            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+
+            // a little light of its own: its near face is turned away from the station's light
+            Material glow = Lit("Showcase Block", new Color(0.55f, 0.62f, 0.75f), emission: new Color(0.1f, 0.13f, 0.2f));
+            GameObject block = Box("Push Block", station, blockSpot, Vector3.one * 0.8f, glow);
+            var body = block.AddComponent<Rigidbody>();
+            body.mass = 5f;
+            body.linearDamping = 3f; // stops soon after you stop pushing
+            body.constraints = RigidbodyConstraints.FreezeRotation;
+
+            ColliderEvent button = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
+            button.repeat = true;
+            button.repeatInterval = 0.5f;
+            Add<InputCondition>(button, button.Conditions);
+            Prompt(button, "Press E");
+            var spawn = Add<InstantiatePrefabAction>(button, button.Actions);
+            spawn.prefab = s_Crate;
+            spawn.destination = dropPoint.transform;
+            spawn.lifetime = 10f;
+            PlaySound(button, button.Actions, Speaker(station, new Vector3(-2.5f, 1f, 1f), "Button"));
+
+            ColliderEvent plate = Zone("Plate Zone", station, plateSpot, new Vector3(2.4f, 3f, 2.4f));
+            plate.afterTrigger = AfterTrigger.ExecuteExitActions;
+            Move(plate, plate.Actions, door.transform, door.transform.position + Vector3.up * 3f, 0.8f);
+            PlaySound(plate, plate.Actions, Speaker(door.transform, Vector3.zero, "Slide Open"));
+            Move(plate, plate.ExitActions, door.transform, door.transform.position, 0.8f);
+            PlaySound(plate, plate.ExitActions, Speaker(door.transform, Vector3.zero, "Slide Close"));
+
+            ConditionWatcher reset = Watcher("Put The Block Back", station);
+            var away = Add<DistanceCondition>(reset, reset.Conditions);
+            away.target = s_Player.transform;
+            away.other = Make("Plate Centre", station, plateSpot).transform;
+            away.operatorValue = ComparisonOperator.GreaterThan;
+            away.value = 9f;
+            Move(reset, reset.Actions, block.transform, block.transform.position, 0f);
         }
 
         // ------------------------------------------------------------------------------------------------
@@ -1304,11 +780,6 @@ namespace TIM.Whenever.Tools
             ground.GetComponent<Renderer>().sharedMaterial = s_Ground;
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-
-            Box("Welcome Board", null, Spawn + new Vector3(0f, 1.5f, 3.06f), new Vector3(4.8f, 2.2f, 0.1f), s_Dark);
-            Text3D("Welcome", null, Spawn + new Vector3(0f, 1.5f, 3f), new Vector2(4.4f, 1.9f),
-                "Whenever - Showcase\nWASD to move, mouse to look, Shift to run.\nEach station shows a situation built without code.\nRows go from the basics (front) to combinations, then Invoke Events (back).",
-                1.7f, Color.white, TextAlignmentOptions.Center);
         }
 
         private static GameObject BuildPlayer()
@@ -1332,190 +803,221 @@ namespace TIM.Whenever.Tools
             return player;
         }
 
-        /// <summary>A station's root, with a board at the back giving its title, what to do and the concepts it uses.</summary>
-        private static Transform Station(string name, Vector3 at, string howTo, string shows)
+        /// <summary>A station's root, with a board giving its title, the game idea, what to try and how to build it.</summary>
+        private static Transform Station(string name, Vector3 at, string concept, string tryIt)
         {
-            s_Parts.TryGetValue(name, out string part);
-            if (part != "b") s_Number++;
-            string label = s_Number + part;
-            string title = $"{label}. {name}";
-            s_Numbers[name] = label;
+            s_Number++;
+            string title = $"{s_Number}. {name}";
             Transform station = Make(title, s_Root, Vector3.zero).transform;
             station.position = at;
-            StationFloor(station);
+            bool twoBoards = s_SecondSteps.TryGetValue(name, out var second);
+            StationFloor(station, twoBoards ? s_WideFloorPrefab : s_FloorPrefab);
 
             var sign = (GameObject)PrefabUtility.InstantiatePrefab(s_SignPrefab, station);
             sign.name = "Sign";
             sign.transform.localPosition = new Vector3(3.35f, 0f, -1.5f);
             SetSignText(sign, "Title", title);
-            SetSignText(sign, "Goal", howTo.Replace("\n", " "));
-            SetSignText(sign, "Setup", "Concepts used:\n" + Wrap("Trigger Zone  -  " + shows));
+            SetSignText(sign, "Goal", concept);
+            SetSignText(sign, "Try It", $"<color={Gold}>Try it</color>\n{tryIt}");
             SetSignText(sign, "Steps", Steps(name));
+
+            if (twoBoards)
+            {
+                SetSignText(sign, "Steps Title", second.First);
+                var board = (GameObject)PrefabUtility.InstantiatePrefab(s_StepsBoardPrefab, station);
+                board.name = "Second Steps";
+                board.transform.localPosition = sign.transform.localPosition + Vector3.right * (1.35f + BoardPitch);
+                SetSignText(board, "Steps Title", second.Second);
+                SetSignText(board, "Steps", Highlight(second.Steps));
+            }
+
             return station;
         }
 
-        private static string Wrap(string text) => text.Replace("  -  ", "\n");
+        private const string Gold = "#FFC733";
+
+        // Whenever's own words, shown in gold in the steps. Case matters: "And" and "Not" are the Inspector's.
+        private static readonly Regex s_Keywords = new Regex(
+            @"\b(Trigger Zones?( 3D)?|Condition Watchers?|Collider Events?|Input Condition|Input Field|Conditions?|" +
+            @"Execute Exit Actions|Exit Actions|Animation Action|Rigidbody Action|Transform Action|Audio Action|" +
+            @"Set Text Action|Actions?|After Trigger|Destroy|Set Inactive|Repeat Interval|Repeat|Hold Time|" +
+            @"Trigger On|Held|Hint Material|Holding Material|Add On Top|Material|Transform|Animate|Audio|Component|" +
+            @"GameObject|Bool Variable|Int Variable|String Variable|Variable|Looking At|Not|And|Additive|" +
+            @"Instantiate Prefab|Lifetime|Initial Velocity|Rigidbody|Entering Objects|Trigger For|Each Object|" +
+            @"Velocity|Restore Original|Invoke Events|On End Edit|Ignore Case|Wait|Play Clip|Distance)\b");
+
+        private static string Highlight(string steps) => s_Keywords.Replace(steps, $"<color={Gold}>$0</color>");
 
         /// <summary>The numbered "how to build it" steps shown on a station's second board.</summary>
         private static string Steps(string station)
         {
             if (!s_Steps.TryGetValue(station, out string steps)) throw new InvalidOperationException($"No steps written for '{station}'.");
-            return steps;
+            return Highlight(steps);
         }
 
-        // In the order you would do them in the Inspector, kept short: the boards are small. A Trigger Zone is the
-        // package's prefab (Trigger Zone 3D), only spelled out in the first station.
+        // In the order you would do them in the Inspector, kept short: the boards are small. Only what differs from
+        // Whenever's defaults is written, and a Trigger Zone is the package's prefab (Trigger Zone 3D), spelled out
+        // in the first station only.
         private static readonly Dictionary<string, string> s_Steps = new Dictionary<string, string>
         {
-            ["Sliding Door"] =
-                "1. Drag in the Trigger Zone 3D prefab (the package's Prefabs folder).\n" +
-                "2. Required Tags: Player. After Trigger: Execute Exit Actions.\n" +
-                "3. Actions: Transform (open, Animate) + Audio.\n" +
-                "4. Exit Actions: Transform (closed) + Audio.",
-            ["Drawbridge"] =
-                "1. A Trigger Zone. After Trigger: Do Nothing.\n" +
-                "2. Condition: Input, key E.\n" +
-                "3. Action: Animation, Set Trigger Lower (the bridge's Animator).\n4. Action: Audio.",
-            ["Bell"] =
-                "1. A Trigger Zone. After Trigger: Do Nothing, Repeat on.\n" +
-                "2. Conditions: Input E, Or Input F.\n" +
-                "3. Action: Audio, on the bell.",
             ["Switch"] =
-                "1. A Trigger Zone. After Trigger: Do Nothing, Repeat on.\n" +
-                "2. Condition: Input, key E.\n" +
-                "3. Actions: Component (Light, Toggle), GameObject (bridge, Toggle), Audio.",
-            ["Anti-Gravity"] =
-                "1. A Trigger Zone on the pad. The crates need a Rigidbody.\n" +
-                "2. Actions: Rigidbody (Use Gravity off), Transform (up, Rotation Additive), Audio.\n" +
-                "3. Exit Actions: Rigidbody (Use Gravity on).",
-            ["Feedback"] =
-                "1. A Trigger Zone, event Ready: GameObject (show Press E), Material (Hint Effect), Component (Light on).\n" +
-                "2. Its Exit Actions undo all three.\n" +
-                "3. A second event, Use: Input E, Repeat on.\n" +
-                "4. Actions: Audio, Instantiate Prefab (sparks), Material (lamp green).",
+                "1. Add a Trigger Zone around the switch. Set After Trigger to Execute Exit Actions.\n" +
+                "2. Its Actions show Press E, outline the switch (Material, Add) and light it.\n" +
+                "3. Its Exit Actions undo all three.",
             ["Locked Door"] =
-                "1. A Trigger Zone. Event Open: Variable Has Key And Input E.\n" +
-                "2. Actions: Audio + Transform (door up).\n" +
-                "3. A second event, Locked: Has Key with Not ticked, And Input E.\n" +
-                "4. Action: Audio (error). After Trigger: Do Nothing, Repeat on.",
-            ["Pick Up The Key"] =
                 "1. Create a Bool Variable, Has Key.\n" +
-                "2. A Trigger Zone on the key. After Trigger: Destroy.\n" +
-                "3. Actions: Variable Has Key set to true + Audio.",
-            ["Hold The Lever"] =
-                "1. A Trigger Zone. Hold Time 1.5.\n" +
-                "2. Condition: Input, key E, Held.\n" +
-                "3. Hint Material and Holding Material on the handle.\n" +
-                "4. Actions: Transform (the lever), Component (the lamp), Audio.",
+                "2. Add a Trigger Zone on the key. Set After Trigger to Destroy.\n" +
+                "3. Its Actions set Has Key to true and play a sound.",
+            ["Automatic Door"] =
+                "1. Add a Trigger Zone 3D prefab (in the package's Prefabs folder) around the door.\n" +
+                "2. Set After Trigger to Execute Exit Actions.\n" +
+                "3. In Actions, move the door 3 m up with a Transform (Animate), then add Audio.\n" +
+                "4. In Exit Actions, move it back down.",
             ["Coins"] =
                 "1. Create an Int Variable, Coins.\n" +
-                "2. One Trigger Zone per coin. After Trigger: Set Inactive.\n" +
-                "3. Actions: Variable Coins, Additive 1 + Audio.\n" +
-                "4. A Condition Watcher: Coins at least 3. Actions: Transform (gate up) + Audio.",
+                "2. Add a Trigger Zone on each coin. Set After Trigger to Set Inactive.\n" +
+                "3. Its Actions add 1 to Coins and play a sound.\n" +
+                "4. A Condition Watcher opens the gate when Coins is at least 3.\n" +
+                "5. A Set Text Action on the HUD shows the count.",
+            ["Hold The Lever"] =
+                "1. Add a Trigger Zone with Hold Time 1.5.\n" +
+                "2. Add an Input Condition with Trigger On set to Held.\n" +
+                "3. Give the handle a Hint Material and a Holding Material (Add On Top).\n" +
+                "4. The Actions turn the lever, light the lamp and play a sound.",
+            ["Timed Door"] =
+                "1. Add a Trigger Zone on the button, tick Repeat and add an Input Condition.\n" +
+                "2. The Actions open the door, play a sound and light five bulbs (Material).\n" +
+                "3. Add a Wait of 1 second, then a Material (Restore Original) that puts one bulb out.\n" +
+                "4. Do the same for each bulb.\n" +
+                "5. Then close the door and play a sound.",
+            ["Teleporter"] =
+                "1. Add a Trigger Zone on the pad.\n" +
+                "2. Add a Transform Action that moves the Player onto the X.\n" +
+                "3. Add an Audio Action.",
+            ["Pressure Plate"] =
+                "1. Add a Trigger Zone on the plate.\n" +
+                "2. Set After Trigger to Execute Exit Actions.\n" +
+                "3. Its Actions move the door 3 m up.\n" +
+                "4. Its Exit Actions move it back down.\n" +
+                "5. Add an Audio Action to both, for the door.",
             ["Don't Look Away"] =
-                "1. A Trigger Zone. After Trigger: Do Nothing, Repeat 0.1 s.\n" +
-                "2. Condition: Looking At the statue, Not ticked.\n" +
-                "3. And Distance: statue to Player, Greater Than 2.5.\n" +
-                "4. Action: Transform, Additive, a step toward you.",
-            ["Crates"] =
-                "1. Button zone: Input E. Actions: Instantiate Prefab (crate) + Audio.\n" +
-                "2. Plate zone: no Required Tags, Trigger For: Each Object.\n" +
-                "3. Actions: Material, Entering Objects, green.\n" +
-                "4. Exit Actions: Restore Original.",
-            ["Cannon"] =
-                "1. A Trigger Zone: Input E, Repeat on. The ball is a prefab with a Rigidbody (Use Gravity off).\n" +
-                "2. Action: Instantiate Prefab at the muzzle.\n" +
-                "3. Initial Velocity (0, 0, 10), Space: Self. Lifetime: 3.\n" +
-                "4. The target is a zone with no Required Tags: Material + Variable.",
-            ["Launch Pad"] =
-                "1. Button zone: Input E. Action: Instantiate Prefab (crate), Lifetime 20.\n" +
-                "2. Pad zone: no Required Tags, Trigger For: Each Object.\n" +
-                "3. Action: Rigidbody, Entering Objects, Velocity (0, 9, 0), Set.",
-            ["Chest"] =
-                "1. A Trigger Zone. Event Glow: Material (Hint Effect). Exit Actions: Restore Original.\n" +
-                "2. A second event, Open: Input E, Held. Hold Time 1.\n" +
-                "3. Actions: Transform (turn the lid's hinge) + Audio.",
-            ["Sequence"] =
-                "1. A Trigger Zone. Actions run top to bottom.\n" +
-                "2. Component (Light off), Wait 0.5 s, Transform (Rotation 180).\n" +
-                "3. Wait Until Previous Actions Finish, Audio.\n" +
-                "4. Wait 0.5 s, Transform back, Component (Light on).",
-            ["Lava"] =
-                "1. Create an Int Variable, Health: 3.\n" +
-                "2. A Trigger Zone, Repeat 0.75 s. Actions: Variable Health, Additive -1 + Audio.\n" +
-                "3. A Watcher: Health at most 0. Actions: Transform the Player, Health back to 3, Audio.\n" +
-                "4. One Watcher per heart: Health at least its number.",
+                "1. Add a Trigger Zone with Repeat and Repeat Interval 0.1.\n" +
+                "2. Add two Conditions, Looking At the statue (Not ticked), And the statue farther than 2.5 m from the Player.\n" +
+                "3. The Action moves the statue one step toward you (Position, Additive, Animate).",
+            ["Lava And Checkpoint"] =
+                "1. Create an Int Variable, Health, set to 3.\n" +
+                "2. Add a Trigger Zone on the lava, with Repeat and Repeat Interval 1.5.\n" +
+                "3. Its Actions remove 1 Health and play a sound.\n" +
+                "4. A Set Text Action on the HUD writes HP {0} and follows the Variable.\n" +
+                "5. An Animation Action (Play Clip) flashes the screen red.",
             ["Password"] =
-                "1. A Canvas with an Input Field, hidden at first.\n" +
-                "2. A Trigger Zone: GameObject (show it), Component (movement off), Invoke Events (Activate Input Field).\n" +
-                "3. The field's On End Edit sets a String Variable.\n" +
-                "4. A Watcher: it equals sesame. Actions: Transform (gate up) + Audio.",
-            ["Valve"] =
-                "1. A Trigger Zone with two events, Labels Q and E. Repeat 0.2 s.\n" +
-                "2. Each: Input (Q or E), Transform Rotation, Additive, 30 or -30, Audio.\n" +
-                "3. A Watcher: wheel Rotation Z between 80 and 100. Actions: gate up + Audio. Exit Actions: down + Audio.",
-            ["Generator"] =
-                "1. A Trigger Zone. Repeat on, Max Repeats 2, Exit Actions When Repeats Finish.\n" +
-                "2. Condition: Input, key E, Release.\n" +
-                "3. Actions: Variable Charge +1, Transform (crank, gauge), Audio.\n" +
-                "4. A Watcher: Charge at least 3. Actions: Component (lamp on) + Audio.",
-            ["Particles"] =
-                "1. A Trigger Zone, After Trigger: Execute Exit Actions. Condition: Input E.\n" +
-                "2. Action: Invoke Events. Click +, drag in the Particle System, pick ParticleSystem > Play().\n" +
-                "3. Exit Actions: Invoke Events, ParticleSystem > Stop().",
-            ["Message Board"] =
-                "1. A Trigger Zone, After Trigger: Execute Exit Actions.\n" +
-                "2. Actions: Invoke Events, drag in the text, pick TMP_Text > text, and type Welcome!\n" +
-                "3. Exit Actions: the same, with another text.",
-            ["Dimmer"] =
-                "1. A Trigger Zone with two events, Labels Up and Down. Repeat on.\n" +
-                "2. Conditions: Input E (Up), Input Q (Down).\n" +
-                "3. Actions: Invoke Events, the Light > intensity, 150 (Up) or 10 (Down).",
-            ["Soundboard"] =
-                "1. A Trigger Zone with two events, Labels Bell (Input E) and Chime (Input Q). Repeat on.\n" +
-                "2. Actions: Invoke Events, the Audio Source > PlayOneShot(AudioClip).\n" +
-                "3. Drag a different clip into each event.",
-            ["Drop"] =
-                "1. A Trigger Zone, After Trigger: Execute Exit Actions. Condition: Input E.\n" +
-                "2. The block has a Rigidbody, Is Kinematic on.\n" +
-                "3. Actions: Invoke Events, two calls: Rigidbody > isKinematic off, the rope > SetActive off.\n" +
-                "4. Exit Actions: Transform (back up), then Invoke Events: isKinematic on.",
-            ["Party"] =
-                "1. A Trigger Zone, After Trigger: Execute Exit Actions. Condition: Input E.\n" +
-                "2. One Invoke Events action, four calls (click + for each).\n" +
-                "3. Light > enabled, Disco Ball > SetActive, Audio Source > Play, Particle System > Play.\n" +
-                "4. Exit Actions: the opposite of each.",
-            ["Progress Board"] =
-                "1. Each station sets a Bool Variable.\n" +
-                "2. One Condition Watcher per lamp. Action: Material (lit).\n" +
-                "3. A last Watcher with all of them joined by And. Actions: Transform (trophy up) + Audio.",
+                "1. Make a Canvas with an Input Field, hidden at first.\n" +
+                "2. A Trigger Zone shows it, stops the player's movement and activates the field (Invoke Events).\n" +
+                "3. Its Exit Actions do the opposite.\n" +
+                "4. On End Edit sets a String Variable.\n" +
+                "5. A Condition Watcher opens the gate when it equals sesame (Ignore Case).",
+            ["Valve Puzzle"] =
+                "1. Add a Trigger Zone with two Collider Events, for Q and E, with Repeat Interval 0.2.\n" +
+                "2. Each has an Input Condition and turns the wheel 30 degrees (Rotation Z, Additive).\n" +
+                "3. A Condition Watcher checks that Rotation Z is between 80 and 100.\n" +
+                "4. With Execute Exit Actions, it opens the gate and closes it again.",
+            ["Jump Pad"] =
+                "1. Add a Trigger Zone on the button, with Repeat Interval 0.5 and an Input Condition.\n" +
+                "2. It drops a crate (Instantiate Prefab, Lifetime 20).\n" +
+                "3. Add a second Trigger Zone on the pad, with Trigger For set to Each Object.\n" +
+                "4. Its Rigidbody Action, on Entering Objects, sets Velocity (0, 9, 0).",
+            ["Cannon"] =
+                "1. Add a Trigger Zone on the button, with Repeat Interval 0.3 and an Input Condition.\n" +
+                "2. The ball is a prefab with a Rigidbody and no gravity.\n" +
+                "3. Instantiate Prefab fires it with Initial Velocity (0, 0, 10), Space Self and Lifetime 3.\n" +
+                "4. A Trigger Zone on the target changes its material.",
+        };
+
+        // The stations with two mechanics: the first board's title, then the second board.
+        private static readonly Dictionary<string, (string First, string Second, string Steps)> s_SecondSteps =
+            new Dictionary<string, (string, string, string)>
+        {
+            ["Switch"] = ("Build the prompt", "Build the switch",
+                "1. Add a second Collider Event on the same zone, with Repeat.\n" +
+                "2. Add an Input Condition (E by default).\n" +
+                "3. Component toggles the lamp, GameObject toggles the bridge, then Audio."),
+            ["Locked Door"] = ("Build the key", "Build the door",
+                "1. Add a Trigger Zone with two Conditions, Has Key is true, And Input.\n" +
+                "2. Its Actions play a sound and move the door 3.2 m up.\n" +
+                "3. Add a second Collider Event with Repeat, for Has Key (Not ticked), And Input.\n" +
+                "4. Its Action plays the error sound."),
+            ["Pressure Plate"] = ("Build the plate", "Build the two weights",
+                "1. Push a Rigidbody block onto the plate, since anything can press it.\n" +
+                "2. For the button, add a Trigger Zone with Repeat Interval 0.5 and an Input Condition.\n" +
+                "3. Its Instantiate Prefab drops a crate with Lifetime 10.\n" +
+                "4. A Condition Watcher puts the block back when the Player is over 9 m away (Distance)."),
+            ["Lava And Checkpoint"] = ("Build the damage", "Build the checkpoint",
+                "1. Create a Bool Variable, Checkpoint.\n" +
+                "2. A Trigger Zone on the flag sets it to true and turns the flag green.\n" +
+                "3. Two Condition Watchers check Health at most 0, And Checkpoint false or true.\n" +
+                "4. Each moves the Player (to the start or the flag) and sets Health back to 3."),
         };
 
         // The station's own floor (prefab): tiles, a low curb around it (open at the front-left, where you come
         // in; lower than the player's step, so it's only a marker) and a light over it.
-        private static void StationFloor(Transform station)
+        private static void StationFloor(Transform station, GameObject prefab)
         {
-            var floor = (GameObject)PrefabUtility.InstantiatePrefab(s_FloorPrefab, station);
+            var floor = (GameObject)PrefabUtility.InstantiatePrefab(prefab, station);
             floor.name = "Floor";
             floor.transform.localPosition = Vector3.zero;
         }
 
-        private static GameObject StationFloorPrefab()
+        private static GameObject StationFloorPrefab(string name, float right)
         {
-            const float left = -4.3f, right = 6f, front = -2.4f, back = 10.2f, curb = 0.15f;
+            // The curbs have the size of the Demo stations' frame.
+            const float left = -4.3f, front = -2.4f, back = 10.2f, curbWidth = 0.1f, curbHeight = 0.025f;
             const float openingFrom = -3.4f, openingTo = 0.6f; // the gap in the front curb
             float width = right - left, depth = back - front, midX = (left + right) * 0.5f, midZ = (front + back) * 0.5f;
 
-            var floor = new GameObject("Showcase Station Floor").transform;
-            Box("Tiles", floor, new Vector3(midX, 0.006f, midZ), new Vector3(width, 0.012f, depth), s_Floor, collider: false);
-            Box("Curb Back", floor, new Vector3(midX, curb * 0.5f, back), new Vector3(width + 0.2f, curb, 0.2f), s_Stone);
-            Box("Curb Left", floor, new Vector3(left, curb * 0.5f, midZ), new Vector3(0.2f, curb, depth), s_Stone);
-            Box("Curb Right", floor, new Vector3(right, curb * 0.5f, midZ), new Vector3(0.2f, curb, depth), s_Stone);
+            var floor = new GameObject(name).transform;
+            var stripes = new GameObject("Stripes", typeof(MeshFilter), typeof(MeshRenderer));
+            stripes.transform.SetParent(floor, false);
+            stripes.GetComponent<MeshFilter>().sharedMesh = StripesMesh(name, left, right, front, back);
+            stripes.GetComponent<MeshRenderer>().sharedMaterial = s_Stripes;
+
+            void Curb(string curbName, float x, float z, float alongX, float alongZ) =>
+                Box(curbName, floor, new Vector3(x, curbHeight * 0.6f, z), new Vector3(alongX, curbHeight, alongZ), s_Dark);
+
+            Curb("Curb Back", midX, back, width + curbWidth, curbWidth);
+            Curb("Curb Left", left, midZ, curbWidth, depth);
+            Curb("Curb Right", right, midZ, curbWidth, depth);
             float leftSide = openingFrom - left, rightSide = right - openingTo;
-            Box("Curb Front L", floor, new Vector3(left + leftSide * 0.5f, curb * 0.5f, front), new Vector3(leftSide + 0.2f, curb, 0.2f), s_Stone);
-            Box("Curb Front R", floor, new Vector3(right - rightSide * 0.5f, curb * 0.5f, front), new Vector3(rightSide + 0.2f, curb, 0.2f), s_Stone);
+            Curb("Curb Front L", left + leftSide * 0.5f, front, leftSide + curbWidth, curbWidth);
+            Curb("Curb Front R", right - rightSide * 0.5f, front, rightSide + curbWidth, curbWidth);
             PointLight("Station Light", floor, new Vector3(midX - 0.5f, 6f, 3.5f), 32f, 14f);
             return SavePrefab(floor.gameObject);
+        }
+
+        /// <summary>
+        /// A flat rectangle whose UVs go up by 1 every 3 m, like each 3 m tile of the Demo stations, so the
+        /// Demo Stripes material draws the same stripes here whatever the floor's size.
+        /// </summary>
+        private static Mesh StripesMesh(string floorName, float left, float right, float front, float back)
+        {
+            string path = $"{s_Demo}/Prefabs/{floorName} Mesh.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                mesh = new Mesh();
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+
+            const float tile = 3f, height = 0.01f;
+            var corners = new[] { new Vector2(left, front), new Vector2(left, back), new Vector2(right, back), new Vector2(right, front) };
+            mesh.Clear();
+            mesh.name = $"{floorName} Mesh";
+            mesh.vertices = corners.Select(c => new Vector3(c.x, height, c.y)).ToArray();
+            mesh.uv = corners.Select(c => new Vector2(c.x - left, c.y - front) / tile).ToArray();
+            mesh.normals = Enumerable.Repeat(Vector3.up, 4).ToArray();
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         private static GameObject GateFramePrefab()
@@ -1545,59 +1047,12 @@ namespace TIM.Whenever.Tools
             return SavePrefab(bulb);
         }
 
-        /// <summary>A burst of sparks that destroys itself when done: Instantiate Prefab puts one at each press.</summary>
-        private static GameObject SparksPrefab()
-        {
-            var sparks = new GameObject("Showcase Sparks");
-            var system = sparks.AddComponent<ParticleSystem>();
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-            ParticleSystem.MainModule main = system.main;
-            main.loop = false;
-            main.duration = 1f;
-            main.startLifetime = 0.9f;
-            main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 4f);
-            main.startSize = 0.12f;
-            main.gravityModifier = 1f;
-            main.stopAction = ParticleSystemStopAction.Destroy;
-
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTime = 0f;
-            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 40) });
-
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.15f;
-
-            sparks.GetComponent<ParticleSystemRenderer>().sharedMaterial = s_Spark;
-            return SavePrefab(sparks);
-        }
-
-        private static GameObject LevelSignPrefab()
-        {
-            var sign = new GameObject("Showcase Level Sign").transform;
-            Box("Post", sign, new Vector3(0f, 0.9f, 0.1f), new Vector3(0.2f, 1.8f, 0.2f), s_Wood);
-            Box("Board", sign, new Vector3(0f, 2.1f, 0f), new Vector3(3.2f, 1.2f, 0.1f), s_Dark);
-            Text3D("Title", sign, new Vector3(0f, 2.1f, -0.06f), new Vector2(2.9f, 1f), "Level", 2.6f,
-                new Color(1f, 0.78f, 0.2f), TextAlignmentOptions.Center);
-            return SavePrefab(sign.gameObject);
-        }
-
         /// <summary>Saves a temporary object as Prefabs/{its name}.prefab (replacing it, same GUID) and removes the object.</summary>
         private static GameObject SavePrefab(GameObject temp)
         {
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, $"{s_Demo}/Prefabs/{temp.name}.prefab");
             Object.DestroyImmediate(temp);
             return prefab;
-        }
-
-        // At the start of each row: which level it is.
-        private static void LevelSign(string title, Vector3 at)
-        {
-            var sign = (GameObject)PrefabUtility.InstantiatePrefab(s_LevelSignPrefab, s_Root);
-            sign.name = title.Replace("\n", " - ");
-            sign.transform.position = at;
-            SetSignText(sign, "Title", title);
         }
 
         private static void SetSignText(GameObject sign, string part, string text)
@@ -1638,8 +1093,8 @@ namespace TIM.Whenever.Tools
         /// </summary>
         private static ColliderEvent Zone(string name, Transform parent, Vector3 localPosition, Vector3 size, bool visible = true)
         {
-            // Below the camera (1.6 m), so you can see the zone's top from inside it.
-            size.y = Mathf.Min(size.y, 1.5f);
+            // Every zone has the same low height, well below the camera (1.6 m).
+            size.y = ZoneHeight;
             GameObject go = visible ? GameObject.CreatePrimitive(PrimitiveType.Cube) : new GameObject();
             go.name = name;
             go.transform.SetParent(parent, false);
@@ -1666,8 +1121,8 @@ namespace TIM.Whenever.Tools
 
         private static void Setup(ColliderEvent zone)
         {
-            zone.requiredTags = new[] { PlayerTag };
-            s_Events.Add(zone);
+            zone.debugColor = new Color(1f, 1f, 1f, 0f); // the zone's material already shows it
+            s_Events.Add(zone); // Required Tags stay empty, Whenever's default: anything that enters can trigger it
         }
 
         private static ConditionWatcher Watcher(string name, Transform parent)
@@ -1731,6 +1186,41 @@ namespace TIM.Whenever.Tools
             play.target = source;
         }
 
+        /// <summary>
+        /// A row of small bulbs on the front of the door frame's beam, like above a lift, dark until a Countdown
+        /// lights them. z is the frame's depth.
+        /// </summary>
+        private static Renderer[] TimerBulbs(Transform station, float z, int count)
+        {
+            const float spacing = 0.3f, size = 0.18f;
+            // the beam is 0.6 m deep and centred 4.3 m up: half of each bulb comes out of its front face
+            Transform row = Make("Timer", station, new Vector3(0f, 4.3f, z - 0.3f)).transform;
+            return Enumerable.Range(0, count)
+                .Select(i => Primitive(PrimitiveType.Sphere, $"Bulb {i + 1}", row,
+                    new Vector3((i - (count - 1) * 0.5f) * spacing, 0f, 0f), Vector3.one * size, s_TimerOff, false)
+                    .GetComponent<Renderer>())
+                .ToArray();
+        }
+
+        /// <summary>Lights every bulb, then puts one out after each second, the last one first.</summary>
+        private static void Countdown(ColliderEventBase owner, Renderer[] bulbs)
+        {
+            foreach (Renderer bulb in bulbs) SetBulb(owner, bulb, MaterialAction.Mode.Apply);
+            foreach (Renderer bulb in bulbs.Reverse())
+            {
+                Wait(owner, WaitAction.WaitMode.Seconds, 1f);
+                SetBulb(owner, bulb, MaterialAction.Mode.RestoreOriginal);
+            }
+        }
+
+        private static void SetBulb(ColliderEventBase owner, Renderer bulb, MaterialAction.Mode mode)
+        {
+            var action = Add<MaterialAction>(owner, owner.Actions);
+            action.targetRenderer = bulb;
+            action.mode = mode;
+            if (mode == MaterialAction.Mode.Apply) action.newMaterial = s_TimerOn;
+        }
+
         private static void Wait(ColliderEventBase owner, WaitAction.WaitMode mode, float seconds)
         {
             var wait = Add<WaitAction>(owner, owner.Actions);
@@ -1752,8 +1242,7 @@ namespace TIM.Whenever.Tools
             action.operation = active ? GameObjectAction.Operation.Enable : GameObjectAction.Operation.Disable;
         }
 
-        /// <summary>The "station solved" Variable the progress board watches.</summary>
-        private static BoolVariable Done(string station) => Var<BoolVariable>($"Showcase Done {station}", false);
+
 
         private static UnityAction<bool> BehaviourEnabled(Behaviour behaviour) =>
             (UnityAction<bool>)Delegate.CreateDelegate(typeof(UnityAction<bool>), behaviour,
@@ -1848,6 +1337,122 @@ namespace TIM.Whenever.Tools
             return source;
         }
 
+        /// <summary>
+        /// What the player carries, always on screen: health and coins in one Set Text Action that follows the two
+        /// Variables, and a Condition Watcher for each yes/no.
+        /// </summary>
+        private static void BuildHud()
+        {
+            GameObject canvas = HudCanvas("HUD", null, 5);
+
+            // A red sheet over the whole screen, invisible until an Animation Action plays its fade.
+            GameObject sheet = UiObject("Hurt Flash", canvas.transform, Vector2.zero, Vector2.zero);
+            var full = (RectTransform)sheet.transform;
+            full.anchorMin = Vector2.zero;
+            full.anchorMax = Vector2.one;
+            var red = sheet.AddComponent<Image>();
+            red.color = new Color(0.85f, 0.05f, 0.05f, 1f);
+            red.raycastTarget = false;
+            sheet.AddComponent<CanvasGroup>().alpha = 0f;
+            s_HurtFlash = sheet.AddComponent<Animator>();
+
+            s_Prompts.Clear();
+            foreach (string keys in new[] { "Press E", "Hold E", "Q / E" })
+            {
+                GameObject box = UiObject($"Prompt {keys.Replace(" / ", " ")}", canvas.transform, new Vector2(300f, 80f), new Vector2(0f, 150f));
+                var bottom = (RectTransform)box.transform;
+                bottom.anchorMin = bottom.anchorMax = new Vector2(0.5f, 0f);
+                var dark = box.AddComponent<Image>();
+                dark.color = new Color(0.08f, 0.08f, 0.1f, 0.85f);
+                dark.raycastTarget = false;
+                UiText("Text", box.transform, new Vector2(280f, 70f), Vector2.zero, 44).text = keys;
+                box.SetActive(false);
+                s_Prompts.Add(keys, box);
+            }
+            GameObject panel = UiObject("Panel", canvas.transform, Vector2.zero, new Vector2(32f, -32f));
+            var corner = (RectTransform)panel.transform;
+            corner.anchorMin = corner.anchorMax = corner.pivot = new Vector2(0f, 1f);
+            panel.AddComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 0.8f);
+            // The panel takes the size of its text, so the margin stays the same whatever the lines say. Less above
+            // and below than on the sides, as a line of text already has some room there.
+            var column = panel.AddComponent<VerticalLayoutGroup>();
+            column.padding = new RectOffset(28, 28, 20, 20);
+            column.spacing = 4f;
+            column.childControlWidth = column.childControlHeight = true;
+            column.childForceExpandWidth = column.childForceExpandHeight = false;
+            var fit = panel.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TextMeshProUGUI Line(string name, string value)
+            {
+                TextMeshProUGUI line = UiText(name, panel.transform, Vector2.zero, Vector2.zero, 38);
+                line.alignment = TextAlignmentOptions.TopLeft;
+                line.text = value;
+                return line;
+            }
+
+            TextMeshProUGUI stats = Line("Stats", "HP 3\nCoins 0/3");
+            ConditionWatcher start = Watcher("HUD Numbers", canvas.transform); // no Condition: it runs at once
+            var write = Add<SetTextAction>(start, start.Actions);
+            write.target = stats.gameObject;
+            write.text = "HP {0}\nCoins {1}/3";
+            write.variables.Add(Var<IntVariable>("Showcase Health", 3));
+            write.variables.Add(Var<IntVariable>("Showcase Coins", 0));
+
+            YesNo("Key", "Showcase Has Key");
+            YesNo("Checkpoint", "Showcase Checkpoint");
+
+            void YesNo(string label, string variable)
+            {
+                TextMeshProUGUI line = Line(label, $"{label}  no");
+                ConditionWatcher watcher = Watcher($"HUD {label}", canvas.transform);
+                watcher.afterTrigger = AfterTrigger.ExecuteExitActions;
+                var has = Add<VariableCondition>(watcher, watcher.Conditions);
+                has.targetVariable = Var<BoolVariable>(variable, false);
+                has.boolThreshold = true;
+                foreach (var (list, answer) in new[] { (watcher.Actions, "yes"), (watcher.ExitActions, "no") })
+                {
+                    var say = Add<SetTextAction>(watcher, list);
+                    say.target = line.gameObject;
+                    say.text = $"{label}  {answer}";
+                }
+            }
+        }
+
+        /// <summary>Shows the key to use on screen while this zone's actions run, and hides it in its Exit Actions.</summary>
+        private static void ShowPrompt(ColliderEvent zone, string keys)
+        {
+            SetActive(zone, zone.Actions, s_Prompts[keys], true);
+            SetActive(zone, zone.ExitActions, s_Prompts[keys], false);
+        }
+
+        /// <summary>A second Collider Event on a zone that waits for a key, only there to say which one.</summary>
+        private static void Prompt(ColliderEvent zone, string keys)
+        {
+            var prompt = zone.gameObject.AddComponent<ColliderEvent>();
+            Setup(prompt);
+            prompt.label = "Prompt";
+            prompt.afterTrigger = AfterTrigger.ExecuteExitActions;
+            ShowPrompt(prompt, keys);
+        }
+
+        private static AnimationClip HurtClip()
+        {
+            string path = $"{EnsureFolder("Animation", "Showcase")}/Showcase Hurt Flash.anim";
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (clip == null)
+            {
+                clip = new AnimationClip();
+                AssetDatabase.CreateAsset(clip, path);
+            }
+
+            clip.ClearCurves();
+            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(CanvasGroup), "m_Alpha"),
+                new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.08f, 0.35f), new Keyframe(0.7f, 0f)));
+            EditorUtility.SetDirty(clip);
+            return clip;
+        }
+
         private static TMP_InputField PasswordField(out GameObject panel)
         {
             GameObject canvasGo = HudCanvas("Password UI", null, 10);
@@ -1930,28 +1535,28 @@ namespace TIM.Whenever.Tools
 
             s_Grid = Load<Material>("Materials/Demo Grid.mat");
             s_Transparent = Load<Material>("Materials/Demo Transparent.mat");
+            s_Stripes = Load<Material>("Materials/Demo Stripes.mat");
             s_Dark = Load<Material>("Materials/Demo Dark.mat");
             s_HintEffect = Load<Material>("Materials/Demo Hint Effect.mat");
             s_ConditionMet = Load<Material>("Materials/Demo Condition Met.mat");
-            s_Font = Load<Font>("Fonts/Inter-Black.ttf");
             if (AssetDatabase.FindAssets("t:TMP_Settings").Length == 0)
             {
                 throw new InvalidOperationException(
                     "Import TextMesh Pro's Essential Resources first (Window > TextMeshPro > Import TMP Essential Resources).");
             }
-            s_TextFont = TextFont();
+            s_TextFont = TextFont("Inter-Black");
+            s_StepsFont = TextFont("Inter-Regular");
 
             s_Ground = GroundMaterial();
-            s_Spark = SparkMaterial();
             s_Wood = Lit("Showcase Wood", new Color(0.55f, 0.36f, 0.2f));
             s_Gold = Lit("Showcase Gold", new Color(1f, 0.75f, 0.2f), metallic: 0.8f);
             s_Stone = Lit("Showcase Stone", new Color(0.5f, 0.5f, 0.52f), smoothness: 0.1f);
             s_Metal = Lit("Showcase Metal", new Color(0.35f, 0.4f, 0.45f), metallic: 0.6f);
             s_Lava = Lit("Showcase Lava", new Color(0.9f, 0.25f, 0.05f), emission: new Color(1.5f, 0.35f, 0.05f));
             s_Holding = HoldingEffect();
-            s_BulbOff = Lit("Showcase Bulb Off", new Color(0.18f, 0.18f, 0.2f));
-            s_Floor = Lit("Showcase Floor", new Color(0.55f, 0.5f, 0.42f), smoothness: 0.05f);
             s_Red = Lit("Showcase Red", new Color(0.85f, 0.1f, 0.12f), emission: new Color(0.6f, 0.02f, 0.03f));
+            s_TimerOff = Lit("Showcase Timer Off", new Color(0.16f, 0.16f, 0.18f));
+            s_TimerOn = Lit("Showcase Timer On", new Color(1f, 0.75f, 0.2f), emission: new Color(1f, 0.6f, 0.05f));
         }
 
         /// <summary>
@@ -1960,7 +1565,7 @@ namespace TIM.Whenever.Tools
         /// </summary>
         private static Material HoldingEffect()
         {
-            string folder = EnsureFolder("Materials", "Showcase");
+            string folder = $"{s_Demo}/Materials";
             string path = $"{folder}/Showcase Holding.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
@@ -1989,26 +1594,10 @@ namespace TIM.Whenever.Tools
             return asset;
         }
 
-        /// <summary>The sparks' material (URP Particles Unlit, gold) in Materials/Showcase - created once, then reused.</summary>
-        private static Material SparkMaterial()
-        {
-            string path = $"{EnsureFolder("Materials", "Showcase")}/Showcase Spark.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.SetColor("_BaseColor", new Color(1f, 0.8f, 0.25f));
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
         /// <summary>The Demo's grid, matte: its own material in Materials/Showcase (the Demo's keeps its shine).</summary>
         private static Material GroundMaterial()
         {
-            string path = $"{EnsureFolder("Materials", "Showcase")}/Showcase Ground.mat";
+            string path = $"{s_Demo}/Materials/Showcase Ground.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
@@ -2035,7 +1624,7 @@ namespace TIM.Whenever.Tools
         /// <summary>A URP Lit material in Materials/Showcase - created once, then reused (same GUID).</summary>
         private static Material Lit(string name, Color color, float metallic = 0f, Color? emission = null, float smoothness = 0.35f)
         {
-            string folder = EnsureFolder("Materials", "Showcase");
+            string folder = $"{s_Demo}/Materials";
             string path = $"{folder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
@@ -2086,84 +1675,24 @@ namespace TIM.Whenever.Tools
         }
 
         /// <summary>
-        /// The drawbridge's Animator Controller, in Animation/Showcase: an Up state, and a Lowering one reached
-        /// by the "Lower" Trigger. Created once, then rebuilt in place (same GUIDs).
-        /// </summary>
-        private static RuntimeAnimatorController BridgeController()
-        {
-            string folder = EnsureFolder("Animation", "Showcase");
-            AnimationClip up = BridgeClip(folder, "Showcase Bridge Up", -80f, -80f, 0.1f);
-            AnimationClip lowering = BridgeClip(folder, "Showcase Bridge Lowering", -80f, 0f, 1.5f);
-
-            string path = $"{folder}/Showcase Bridge.controller";
-            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
-            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
-
-            foreach (AnimatorControllerParameter parameter in controller.parameters) controller.RemoveParameter(parameter);
-            AnimatorStateMachine machine = controller.layers[0].stateMachine;
-            foreach (ChildAnimatorState child in machine.states) machine.RemoveState(child.state);
-
-            controller.AddParameter("Lower", AnimatorControllerParameterType.Trigger);
-            AnimatorState upState = machine.AddState("Up");
-            upState.motion = up;
-            AnimatorState downState = machine.AddState("Lowering");
-            downState.motion = lowering;
-            machine.defaultState = upState;
-
-            AnimatorStateTransition transition = upState.AddTransition(downState);
-            transition.hasExitTime = false;
-            transition.duration = 0f;
-            transition.AddCondition(AnimatorConditionMode.If, 0f, "Lower");
-
-            EditorUtility.SetDirty(controller);
-            return controller;
-        }
-
-        // Turns the Animator's own object around X, from one angle to another, and stays there.
-        private static AnimationClip BridgeClip(string folder, string name, float from, float to, float seconds)
-        {
-            string path = $"{folder}/{name}.anim";
-            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-            if (clip == null)
-            {
-                clip = new AnimationClip();
-                AssetDatabase.CreateAsset(clip, path);
-            }
-
-            clip.ClearCurves();
-            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), "localEulerAnglesRaw.x"),
-                AnimationCurve.EaseInOut(0f, from, seconds, to));
-            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), "localEulerAnglesRaw.y"),
-                AnimationCurve.Constant(0f, seconds, 0f));
-            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), "localEulerAnglesRaw.z"),
-                AnimationCurve.Constant(0f, seconds, 0f));
-
-            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = false;
-            AnimationUtility.SetAnimationClipSettings(clip, settings);
-            EditorUtility.SetDirty(clip);
-            return clip;
-        }
-
-        /// <summary>
-        /// Inter as a TextMesh Pro font (Fonts/Inter-Black SDF.asset). Dynamic: each character is drawn into the
+        /// Inter as a TextMesh Pro font (Fonts/{name} SDF.asset). Dynamic: each character is drawn into the
         /// atlas the first time it's shown, so the asset ships empty (see EmptyTextFont). Created once, then
         /// reused (same GUID).
         /// </summary>
-        private static TMP_FontAsset TextFont()
+        private static TMP_FontAsset TextFont(string name)
         {
-            string path = $"{s_Demo}/Fonts/Inter-Black SDF.asset";
+            string path = $"{s_Demo}/Fonts/{name} SDF.asset";
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if (font != null) return font;
 
-            font = TMP_FontAsset.CreateFontAsset(s_Font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
+            font = TMP_FontAsset.CreateFontAsset(Load<Font>($"Fonts/{name}.ttf"), 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
                 AtlasPopulationMode.Dynamic, false);
-            font.name = "Inter-Black SDF";
+            font.name = $"{name} SDF";
             AssetDatabase.CreateAsset(font, path);
 
-            font.atlasTextures[0].name = "Inter-Black SDF Atlas";
+            font.atlasTextures[0].name = $"{name} SDF Atlas";
             AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
-            font.material.name = "Inter-Black SDF Material";
+            font.material.name = $"{name} SDF Material";
             AssetDatabase.AddObjectToAsset(font.material, font);
 
             AssetDatabase.SaveAssets();
@@ -2171,42 +1700,55 @@ namespace TIM.Whenever.Tools
         }
 
         /// <summary>
-        /// The board every station explains itself on: a title, what to do, and what it's built with. Each
-        /// station has an instance with its own texts, so changing the look here (or in the prefab) changes
-        /// all of them.
+        /// Building the scene drew characters into the fonts' atlases, with Inter's kerning for them (megabytes):
+        /// saved empty instead, they fill themselves again wherever they're used.
         /// </summary>
-        /// <summary>
-        /// Building the scene drew characters into the font's atlas, with Inter's kerning for them (megabytes):
-        /// saved empty instead, it fills itself again wherever it's used.
-        /// </summary>
-        private static void EmptyTextFont()
+        private static void EmptyTextFonts()
         {
-            s_TextFont.ClearFontAssetData(true);
-            EditorUtility.SetDirty(s_TextFont);
+            foreach (TMP_FontAsset font in new[] { s_TextFont, s_StepsFont })
+            {
+                font.ClearFontAssetData(true);
+                EditorUtility.SetDirty(font);
+            }
         }
 
         // Two boards side by side: what the station is (left) and how to build it (right), with a light on them.
         private static GameObject SignPrefab()
         {
             var root = new GameObject("Showcase Sign");
-            var gold = new Color(1f, 0.78f, 0.2f);
             const float left = -1.35f, right = 1.35f;
 
             Box("Board", root.transform, new Vector3(left, 1.6f, 0f), new Vector3(2.5f, 3.2f, 0.1f), s_Dark);
             Text3D("Title", root.transform, new Vector3(left, 2.86f, -0.06f), new Vector2(2.2f, 0.5f),
-                "Title", 2.6f, Color.white, TextAlignmentOptions.Center);
+                "Title", 2.6f, Color.white, TextAlignmentOptions.Left);
+            // Inter Black is for the titles; what you read is in Regular.
             Text3D("Goal", root.transform, new Vector3(left, 2.05f, -0.06f), new Vector2(2.2f, 1f),
-                "What to do", 1.25f, Color.white, TextAlignmentOptions.Top);
-            Text3D("Setup", root.transform, new Vector3(left, 0.9f, -0.06f), new Vector2(2.2f, 1.1f),
-                "What it uses", 1.15f, gold, TextAlignmentOptions.Top);
+                "What to do", 1.35f, Color.white, TextAlignmentOptions.TopLeft).font = s_StepsFont;
+            Text3D("Try It", root.transform, new Vector3(left, 1.12f, -0.06f), new Vector2(2.2f, 1.1f),
+                "What to try", 1.35f, Color.white, TextAlignmentOptions.TopLeft).font = s_StepsFont;
 
-            Box("Steps Board", root.transform, new Vector3(right, 1.6f, 0f), new Vector3(2.5f, 3.2f, 0.1f), s_Dark);
-            Text3D("Steps Title", root.transform, new Vector3(right, 2.88f, -0.06f), new Vector2(2.2f, 0.4f),
-                "How to build it", 1.9f, gold, TextAlignmentOptions.Left);
-            Text3D("Steps", root.transform, new Vector3(right, 1.25f, -0.06f), new Vector2(2.2f, 2.2f),
-                "Steps", 1.15f, Color.white, TextAlignmentOptions.TopLeft);
-
+            StepsBoard(root.transform, right);
             return SavePrefab(root);
+        }
+
+        // The second "how to build it" board, for the stations that show two mechanics.
+        private static GameObject StepsBoardPrefab()
+        {
+            var root = new GameObject("Showcase Steps Board");
+            StepsBoard(root.transform, 0f);
+            return SavePrefab(root);
+        }
+
+        // The steps are in Inter Regular: lighter than the titles, so a paragraph stays readable.
+        private static void StepsBoard(Transform root, float x)
+        {
+            Box("Steps Board", root, new Vector3(x, 1.6f, 0f), new Vector3(2.5f, 3.2f, 0.1f), s_Dark);
+            Text3D("Steps Title", root, new Vector3(x, 2.88f, -0.06f), new Vector2(2.2f, 0.4f),
+                "How to build it", 1.9f, new Color(1f, 0.78f, 0.2f), TextAlignmentOptions.Left);
+            TextMeshPro steps = Text3D("Steps", root, new Vector3(x, 1.35f, -0.06f), new Vector2(2.2f, 2.45f),
+                "Steps", 1.35f, Color.white, TextAlignmentOptions.TopLeft);
+            steps.font = s_StepsFont;
+            steps.paragraphSpacing = 30f;
         }
 
         private static GameObject BallPrefab()

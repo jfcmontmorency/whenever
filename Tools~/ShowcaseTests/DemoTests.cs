@@ -160,6 +160,30 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
+        public IEnumerator RequiredTags_OnlyThePlayerCounts()
+        {
+            Transform station = Find("Examples/Required Tags");
+            var renderer = station.Find("Target").GetComponent<Renderer>();
+            Material original = renderer.sharedMaterial;
+            var pad = station.Find("Trigger Zone 3D").GetComponent<Collider>();
+            var crate = station.Find("Crate").GetComponent<Collider>();
+
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(pad.bounds.Intersects(crate.bounds), "the crate isn't on the pad, it shows nothing");
+            Assert.AreEqual("Untagged", crate.tag);
+            StringAssert.DoesNotStartWith("Demo Condition Met", renderer.sharedMaterial.name, "the crate triggered the zone");
+
+            yield return Teleport(pad.transform.position);
+            yield return new WaitForSeconds(0.3f);
+            StringAssert.StartsWith("Demo Condition Met", renderer.sharedMaterial.name);
+
+            // the crate is still on the pad: leaving must count as the zone being empty
+            yield return Teleport(pad.transform.position + Vector3.back * 6f);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(original, renderer.sharedMaterial, "the box didn't go back after the Player left");
+        }
+
+        [UnityTest]
         public IEnumerator GameObject_TurnsTheBoxOff()
         {
             Transform station = Find("Examples/GameObject");

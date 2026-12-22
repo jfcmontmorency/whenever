@@ -67,12 +67,12 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
-        public IEnumerator SlidingDoor_OpensAndCloses()
+        public IEnumerator AutomaticDoor_OpensAndCloses()
         {
-            Transform door = Find("1. Sliding Door/Door");
+            Transform door = Find("Automatic Door/Door");
             float closed = door.position.y;
 
-            yield return EnterZone("1. Sliding Door/Door Zone");
+            yield return EnterZone("Automatic Door/Door Zone");
             yield return new WaitForSeconds(1.2f);
             Assert.Greater(door.position.y, closed + 2.5f, "didn't open");
 
@@ -91,9 +91,9 @@ namespace TIM.Whenever.ShowcaseTests
         [UnityTest]
         public IEnumerator Lever_NeedsEHeld()
         {
-            var lamp = Find("8. Hold The Lever/Lamp").GetComponent<Light>();
-            var handle = Find("8. Hold The Lever/Lever/Pivot/Handle").GetComponent<Renderer>();
-            yield return EnterZone("8. Hold The Lever/Lever Zone");
+            var lamp = Find("Hold The Lever/Lamp").GetComponent<Light>();
+            var handle = Find("Hold The Lever/Lever/Pivot/Handle").GetComponent<Renderer>();
+            yield return EnterZone("Hold The Lever/Lever Zone");
 
             yield return new WaitForSeconds(2f);
             Assert.IsFalse(lamp.enabled, "on without holding E");
@@ -112,22 +112,22 @@ namespace TIM.Whenever.ShowcaseTests
         [UnityTest]
         public IEnumerator KeyOpensTheLockedDoor()
         {
-            Transform door = Find("7a. Locked Door/Door");
+            Transform door = Find("Locked Door/Door");
             float closed = door.position.y;
             var hasKey = Load<BoolVariable>("Variables/Showcase/Showcase Has Key.asset");
             hasKey.ResetRuntimeValue();
 
-            yield return EnterZone("7a. Locked Door/Lock Zone");
+            yield return EnterZone("Locked Door/Lock Zone");
             yield return Press(Key.E);
             yield return new WaitForSeconds(1.5f);
             Assert.AreEqual(closed, door.position.y, 0.05f, "opened without the key");
 
-            yield return EnterZone("7b. Pick Up The Key/Key");
+            yield return EnterZone("Locked Door/Key");
             yield return new WaitForSeconds(0.3f);
             Assert.IsTrue(hasKey.RuntimeValue, "key not taken");
-            Assert.IsNull(GameObject.Find("Showcase/7b. Pick Up The Key/Key"), "key still there");
+            Assert.IsNull(Station("Locked Door").Find("Key"), "key still there");
 
-            yield return EnterZone("7a. Locked Door/Lock Zone");
+            yield return EnterZone("Locked Door/Lock Zone");
             yield return Press(Key.E);
             yield return new WaitForSeconds(1.5f);
             Assert.Greater(door.position.y, closed + 2.5f, "didn't open with the key");
@@ -136,10 +136,10 @@ namespace TIM.Whenever.ShowcaseTests
         [UnityTest]
         public IEnumerator Statue_MovesOnlyWhenNotWatched()
         {
-            Transform statue = Find("10. Don't Look Away/Statue");
+            Transform statue = Find("Don't Look Away/Statue");
             float start = statue.position.z;
 
-            yield return EnterZone("10. Don't Look Away/Watch Zone");
+            yield return EnterZone("Don't Look Away/Watch Zone");
             m_Player.transform.rotation = Quaternion.identity; // facing the statue
             yield return new WaitForSeconds(1f);
             Assert.AreEqual(start, statue.position.z, 0.01f, "moved while watched");
@@ -151,7 +151,7 @@ namespace TIM.Whenever.ShowcaseTests
             // Closer now: looking up at its head, its feet are off the bottom of the screen - it's still
             // being watched.
             m_Player.transform.rotation = Quaternion.identity;
-            Camera.main.transform.LookAt(Find("10. Don't Look Away/Statue/Head"));
+            Camera.main.transform.LookAt(Find("Don't Look Away/Statue/Head"));
             yield return new WaitForSeconds(0.5f);
             float watched = statue.position.z;
             yield return new WaitForSeconds(1f);
@@ -159,29 +159,15 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
-        public IEnumerator Bell_RingsWithEOrF()
-        {
-            // Audio may be off in batch mode: the zone's own "fired" log line shows it rang.
-            yield return EnterZone("3. Bell/Bell Zone");
-            LogAssert.Expect(LogType.Log, new Regex(@"Bell Zone \(Whenever\) fired"));
-            yield return Press(Key.F);
-
-            // Repeat re-arms the zone 0.1 s after each ring - batch mode runs far more frames than that.
-            yield return new WaitForSeconds(0.2f);
-            LogAssert.Expect(LogType.Log, new Regex(@"Bell Zone \(Whenever\) fired"));
-            yield return Press(Key.E);
-        }
-
-        [UnityTest]
         public IEnumerator Password_OpensTheGate()
         {
-            Transform gate = Find("15. Password/Gate");
+            Transform gate = Find("Password/Gate");
             float closed = gate.position.y;
             GameObject panel = GameObject.Find("Password UI").transform.Find("Panel").gameObject;
             var movement = (Behaviour)m_Player.GetComponent("PlayerMovement");
             var password = Load<StringVariable>("Variables/Showcase/Showcase Password.asset");
 
-            yield return EnterZone("15. Password/Terminal Zone");
+            yield return EnterZone("Password/Terminal Zone");
             yield return null;
             Assert.IsTrue(panel.activeSelf, "field not shown");
             Assert.IsFalse(movement.enabled, "can still walk while typing");
@@ -202,22 +188,21 @@ namespace TIM.Whenever.ShowcaseTests
             var health = Load<IntVariable>("Variables/Showcase/Showcase Health.asset");
             health.ResetRuntimeValue();
 
-            GameObject heart3 = Find("14. Lava/Heart 3").gameObject;
-            Assert.IsTrue(heart3.activeSelf, "a heart is missing at full health");
+            var hud = HudLine("Stats");
+            StringAssert.StartsWith("HP 3", hud.text);
 
-            yield return EnterZone("14. Lava/Lava Zone");
+            yield return EnterZone("Lava And Checkpoint/Lava Zone");
             yield return new WaitForSeconds(0.5f);
             Assert.AreEqual(2, health.RuntimeValue, "no damage on entering");
-            Assert.IsFalse(heart3.activeSelf, "the third heart is still shown at 2 health");
-            Assert.IsTrue(Find("14. Lava/Heart 2").gameObject.activeSelf, "the second heart went out at 2 health");
+            StringAssert.StartsWith("HP 2", hud.text);
 
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(3f);
             Vector3 at = m_Player.transform.position;
             Assert.AreEqual(0f, at.x, 0.01f, "not sent back to the start");
             Assert.AreEqual(-8f, at.z, 0.01f, "not sent back to the start");
             Assert.AreEqual(3, health.RuntimeValue, "health not refilled");
             yield return null;
-            Assert.IsTrue(heart3.activeSelf, "the hearts didn't come back with the health");
+            StringAssert.StartsWith("HP 3", hud.text, "the HUD didn't follow the health");
 
             // Teleported out, the lava zone must see the player gone and stop hurting.
             yield return new WaitForSeconds(2f);
@@ -225,79 +210,222 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
-        public IEnumerator Sequence_RunsInOrder()
+        public IEnumerator Lava_FlashesTheScreenRedThenClears()
         {
-            Transform platform = Find("13. Sequence/Platform");
-            var lamp = Find("13. Sequence/Lamp").GetComponent<Light>();
+            Load<IntVariable>("Variables/Showcase/Showcase Health.asset").ResetRuntimeValue();
+            var sheet = GameObject.Find("HUD").transform.Find("Hurt Flash").GetComponent<CanvasGroup>();
+            Assert.AreEqual(0f, sheet.alpha, 0.01f, "red before any damage");
 
-            yield return EnterZone("13. Sequence/Sequence Zone");
-            yield return new WaitForSeconds(0.2f);
-            Assert.IsFalse(lamp.enabled, "lamp not turned off first");
-            Assert.Less(Quaternion.Angle(platform.localRotation, Quaternion.identity), 1f, "turned before the 0.5 s Wait");
+            yield return EnterZone("Lava And Checkpoint/Lava Zone");
+            float peak = 0f;
+            float end = Time.time + 0.4f;
+            while (Time.time < end)
+            {
+                peak = Mathf.Max(peak, sheet.alpha);
+                yield return null;
+            }
+            Assert.Greater(peak, 0.25f, "no red flash");
 
-            yield return new WaitForSeconds(1.5f);
-            Assert.AreEqual(180f, Quaternion.Angle(platform.localRotation, Quaternion.identity), 1f, "didn't turn half way");
-            Assert.AreEqual(platform.position.y, 0.25f, 0.01f, "it should turn, not move");
-            Assert.IsFalse(lamp.enabled);
-
-            yield return new WaitForSeconds(2f);
-            Assert.Less(Quaternion.Angle(platform.localRotation, Quaternion.identity), 1f, "didn't turn back");
-            Assert.IsTrue(lamp.enabled, "lamp not back on at the end");
+            yield return Teleport(new Vector3(0f, 0f, -8f));
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(0f, sheet.alpha, 0.01f, "the screen stayed red");
         }
 
         [UnityTest]
-        public IEnumerator Crates_TurnGreenOnThePlate()
+        public IEnumerator EveryKeyZone_SaysWhichKeyWhileYouAreInIt()
         {
-            var met = Load<Material>("Materials/Demo Condition Met.mat");
-
-            yield return EnterZone("11. Crates/Button Zone");
-            yield return Press(Key.E);
-            yield return new WaitForSeconds(0.3f);
-            yield return Press(Key.E);
-            yield return new WaitForSeconds(2f);
-
-            Renderer[] crates = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
-                .Where(r => r.name.StartsWith("Showcase Crate")).ToArray();
-            Assert.AreEqual(2, crates.Length, "two presses, two crates");
-            foreach (Renderer crate in crates)
+            var zones = new (string Zone, string Prompt)[]
             {
-                StringAssert.StartsWith(met.name, crate.sharedMaterial.name, "a crate on the plate isn't green");
+                ("Switch/Switch Zone", "Prompt Press E"), ("Locked Door/Lock Zone", "Prompt Press E"),
+                ("Hold The Lever/Lever Zone", "Prompt Hold E"), ("Timed Door/Button Zone", "Prompt Press E"),
+                ("Pressure Plate/Button Zone", "Prompt Press E"), ("Valve Puzzle/Valve Zone", "Prompt Q E"),
+                ("Jump Pad/Button Zone", "Prompt Press E"), ("Cannon/Button Zone", "Prompt Press E"),
+            };
+            Transform hud = GameObject.Find("HUD").transform;
+            foreach (var (zone, prompt) in zones)
+            {
+                GameObject shown = hud.Find(prompt).gameObject;
+                Assert.IsFalse(shown.activeSelf, $"{prompt} on screen away from {zone}");
+                yield return EnterZone(zone);
+                yield return new WaitForSeconds(0.1f);
+                Assert.IsTrue(shown.activeSelf, $"no prompt in {zone}");
+                yield return Teleport(new Vector3(0f, 0f, -8f));
+                yield return new WaitForSeconds(0.1f);
+                Assert.IsFalse(shown.activeSelf, $"{prompt} still on screen after leaving {zone}");
+            }
+
+            // every zone that waits for a key is in the list above
+            int waiting = Object.FindObjectsByType<InputCondition>(FindObjectsSortMode.None)
+                .Select(c => c.gameObject).Distinct().Count();
+            Assert.AreEqual(zones.Length, waiting, "a zone waits for a key without saying so");
+        }
+
+        [UnityTest]
+        public IEnumerator Signs_GiveTheIdeaWhatToTryAndKeywordsInGold()
+        {
+            yield return null;
+            int stations = 0;
+            foreach (Transform station in GameObject.Find("Showcase").transform)
+            {
+                Transform sign = station.Find("Sign");
+                if (sign == null) continue;
+                stations++;
+                StringAssert.DoesNotContain("Concepts", sign.GetComponentsInChildren<TMPro.TMP_Text>().Aggregate("", (all, x) => all + x.text), station.name);
+                Assert.Greater(sign.Find("Goal").GetComponent<TMPro.TMP_Text>().text.Length, 20, station.name);
+                StringAssert.Contains("Try it", sign.Find("Try It").GetComponent<TMPro.TMP_Text>().text, station.name);
+                StringAssert.Contains("<color=#FFC733>", sign.Find("Steps").GetComponent<TMPro.TMP_Text>().text, station.name);
+            }
+
+            Assert.AreEqual(14, stations);
+        }
+
+        [UnityTest]
+        public IEnumerator Zones_AreNotLitByTheLamps()
+        {
+            yield return null;
+            var zones = Object.FindObjectsByType<ColliderEvent>(FindObjectsSortMode.None)
+                .Select(z => z.GetComponent<MeshRenderer>()).Where(r => r != null && r.enabled).Distinct().ToArray();
+            Assert.Greater(zones.Length, 5, "no visible zone");
+            foreach (MeshRenderer zone in zones)
+                Assert.AreEqual("Universal Render Pipeline/Unlit", zone.sharedMaterial.shader.name, zone.name);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryTriggerZoneIsVisible()
+        {
+            yield return null;
+            foreach (ColliderEvent zone in Object.FindObjectsByType<ColliderEvent>(FindObjectsSortMode.None))
+            {
+                var shown = zone.GetComponent<MeshRenderer>();
+                Assert.IsTrue(shown != null && shown.enabled, $"{zone.transform.parent.name}/{zone.name} is invisible");
+            }
+
+            // and the coins and the key inside theirs keep their own shape
+            Vector3 coin = Find("Coins/Coin 1/Coin Mesh").lossyScale, key = Find("Locked Door/Key/Key Mesh").lossyScale;
+            Assert.AreEqual(0f, Vector3.Distance(coin, new Vector3(0.6f, 0.04f, 0.6f)), 0.001f, $"coin stretched ({coin})");
+            Assert.AreEqual(0f, Vector3.Distance(key, new Vector3(0.25f, 0.6f, 0.1f)), 0.001f, $"key stretched ({key})");
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_KeepsTheSameMarginAroundItsText()
+        {
+            var panel = (RectTransform)GameObject.Find("HUD").transform.Find("Panel");
+            var has = Load<BoolVariable>("Variables/Showcase/Showcase Has Key.asset");
+            var checkpoint = Load<BoolVariable>("Variables/Showcase/Showcase Checkpoint.asset");
+
+            foreach (bool value in new[] { false, true }) // "no" and the longer "yes"
+            {
+                has.RuntimeValue = checkpoint.RuntimeValue = value;
+                yield return null;
+                yield return null;
+
+                float left = float.MaxValue, right = float.MinValue, widest = 0f;
+                var corners = new Vector3[4];
+                foreach (TMPro.TMP_Text line in panel.GetComponentsInChildren<TMPro.TMP_Text>())
+                {
+                    line.ForceMeshUpdate();
+                    line.rectTransform.GetWorldCorners(corners);
+                    float x = panel.InverseTransformPoint(corners[0]).x;
+                    left = Mathf.Min(left, x);
+                    right = Mathf.Max(right, x + line.textBounds.max.x - line.rectTransform.rect.xMin);
+                    widest = Mathf.Max(widest, line.textBounds.size.x);
+                }
+
+                Assert.Greater(widest, 100f, "no text measured");
+                Assert.AreEqual(28f, left - panel.rect.xMin, 2f, "left margin");
+                Assert.AreEqual(28f, panel.rect.xMax - right, 4f, $"right margin when the answers are {value}");
             }
         }
 
         [UnityTest]
-        public IEnumerator Chest_GlowsThenOpens()
+        public IEnumerator Signs_AreLeftAligned_BlackForTitlesOnly()
         {
-            var body = Find("12. Chest/Chest/Body").GetComponent<Renderer>();
-            Transform hinge = Find("12. Chest/Chest/Hinge");
-            Transform lid = Find("12. Chest/Chest/Hinge/Lid");
-
-            yield return EnterZone("12. Chest/Chest Zone");
             yield return null;
-            Assert.AreEqual(2, body.sharedMaterials.Length, "no glow on top");
+            foreach (Transform station in GameObject.Find("Showcase").transform)
+            {
+                Transform sign = station.Find("Sign");
+                if (sign == null) continue;
+                foreach (TMPro.TMP_Text text in sign.GetComponentsInChildren<TMPro.TMP_Text>())
+                {
+                    Assert.AreEqual(TMPro.HorizontalAlignmentOptions.Left, text.horizontalAlignment, $"{station.name}/{text.name}");
+                    bool title = text.name == "Title" || text.name == "Steps Title";
+                    StringAssert.StartsWith(title ? "Inter-Black" : "Inter-Regular", text.font.name, $"{station.name}/{text.name}");
+                }
+            }
+        }
 
-            Hold(Key.E);
-            yield return new WaitForSeconds(1.8f);
-            Release();
-            Assert.Greater(Quaternion.Angle(hinge.localRotation, Quaternion.identity), 90f, "lid not open");
-            // The hinge is at the back, so the open lid ends up behind the box and above it: the opening looks
-            // toward the player.
-            Assert.Greater(lid.position.z, hinge.position.z, "the lid should fall back behind the hinge");
-            Assert.Greater(lid.position.y, hinge.position.y, "the lid should be above the hinge");
+        [UnityTest]
+        public IEnumerator StationFloors_HaveTheDemoStripesAndItsThinFrame()
+        {
+            yield return null;
+            int floors = 0;
+            foreach (Transform station in GameObject.Find("Showcase").transform)
+            {
+                Transform floor = station.Find("Floor");
+                if (floor == null) continue;
+                floors++;
+                Assert.AreEqual("Demo Stripes", floor.Find("Stripes").GetComponent<MeshRenderer>().sharedMaterial.name, station.name);
+                foreach (Transform curb in floor)
+                {
+                    if (!curb.name.StartsWith("Curb")) continue;
+                    Assert.AreEqual(0.025f, curb.lossyScale.y, 0.001f, curb.name);
+                    Assert.AreEqual(0.1f, Mathf.Min(curb.lossyScale.x, curb.lossyScale.z), 0.001f, curb.name);
+                }
+            }
 
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(0.8f);
-            Assert.AreEqual(1, body.sharedMaterials.Length, "glow not removed");
-            Assert.Less(Quaternion.Angle(hinge.localRotation, Quaternion.identity), 1f, "lid not closed");
+            Assert.AreEqual(14, floors);
+        }
+
+        [UnityTest]
+        public IEnumerator TriggerZones_AllHaveTheSameHeightAndNoGizmoColour()
+        {
+            yield return null;
+            foreach (ColliderEvent zone in Object.FindObjectsByType<ColliderEvent>(FindObjectsSortMode.None))
+            {
+                string where = $"{zone.transform.parent.name}/{zone.name}";
+                Assert.AreEqual(0.75f, zone.GetComponent<BoxCollider>().bounds.size.y, 0.001f, where);
+                Assert.AreEqual(new Color(1f, 1f, 1f, 0f), zone.debugColor, where);
+            }
+        }
+
+        // Floor to floor, there is at least 2.3 m: neighbours side by side, and one row behind the other.
+        [UnityTest]
+        public IEnumerator Stations_HaveRoomBetweenThem_OnTheGround()
+        {
+            yield return null;
+            var floors = GameObject.Find("Showcase").transform.Cast<Transform>().Select(s => s.Find("Floor")).Where(f => f != null)
+                .Select(f =>
+                {
+                    Renderer[] parts = f.GetComponentsInChildren<Renderer>();
+                    Bounds all = parts[0].bounds;
+                    foreach (Renderer part in parts) all.Encapsulate(part.bounds);
+                    return (Name: f.parent.name, Area: all);
+                }).ToArray();
+
+            float narrowest = float.MaxValue;
+            foreach (var one in floors)
+            {
+                foreach (var other in floors.Where(o => o.Name != one.Name))
+                {
+                    float x = Mathf.Max(one.Area.min.x - other.Area.max.x, other.Area.min.x - one.Area.max.x);
+                    float z = Mathf.Max(one.Area.min.z - other.Area.max.z, other.Area.min.z - one.Area.max.z);
+                    narrowest = Mathf.Min(narrowest, Mathf.Max(x, z));
+                }
+
+                foreach (float x in new[] { one.Area.min.x, one.Area.max.x })
+                    Assert.IsTrue(Physics.Raycast(new Vector3(x, 5f, one.Area.max.z), Vector3.down, 10f), $"no ground under {one.Name}");
+            }
+
+            Assert.That(narrowest, Is.InRange(2.2f, 2.6f), "room between the two closest floors");
         }
 
         [UnityTest]
         public IEnumerator Switch_TogglesLightAndBridge()
         {
-            var lamp = Find("4. Switch/Lamp").GetComponent<Light>();
-            GameObject bridge = Find("4. Switch/Bridge").gameObject; // inactive: Transform.Find still sees it
+            var lamp = Find("Switch/Lamp").GetComponent<Light>();
+            GameObject bridge = Find("Switch/Bridge").gameObject; // inactive: Transform.Find still sees it
 
-            yield return EnterZone("4. Switch/Switch Zone");
+            yield return EnterZone("Switch/Switch Zone");
             yield return Press(Key.E);
             yield return null;
             Assert.IsTrue(lamp.enabled && bridge.activeSelf, "not switched on");
@@ -309,40 +437,31 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
-        public IEnumerator Feedback_PromptHintGlowThenSoundSparksAndLamp()
+        public IEnumerator Switch_ShowsItCanBeUsed()
         {
-            GameObject prompt = Find("6. Feedback/Prompt").gameObject; // inactive: Transform.Find still sees it
-            var crystal = Find("6. Feedback/Crystal").GetComponent<Renderer>();
-            var glow = Find("6. Feedback/Glow").GetComponent<Light>();
-            var lamp = Find("6. Feedback/Status Lamp").GetComponent<Renderer>();
-            Assert.IsFalse(prompt.activeSelf || glow.enabled, "prompt or glow on before anyone is there");
+            var knob = Find("Switch/Knob").GetComponent<Renderer>();
+            var glow = Find("Switch/Glow").GetComponent<Light>();
+            Assert.IsFalse(glow.enabled, "glow before anyone is there");
 
-            yield return EnterZone("6. Feedback/Feedback Zone");
+            yield return EnterZone("Switch/Switch Zone");
             yield return null;
-            Assert.IsTrue(prompt.activeSelf, "no Press E prompt");
             Assert.IsTrue(glow.enabled, "no glow");
-            Assert.AreEqual(2, crystal.sharedMaterials.Length, "no outline on top");
-            Assert.IsNull(GameObject.Find("Showcase Sparks(Clone)"), "sparks before pressing");
-
-            yield return Press(Key.E);
-            yield return null;
-            Assert.IsNotNull(GameObject.Find("Showcase Sparks(Clone)"), "no sparks");
-            StringAssert.StartsWith("Demo Condition Met", lamp.sharedMaterial.name, "the lamp didn't turn green");
+            Assert.AreEqual(2, knob.sharedMaterials.Length, "no outline on top");
 
             yield return Teleport(new Vector3(0f, 0f, -8f));
             yield return new WaitForSeconds(0.2f);
-            Assert.IsFalse(prompt.activeSelf || glow.enabled, "prompt or glow still on after leaving");
-            Assert.AreEqual(1, crystal.sharedMaterials.Length, "outline not removed");
+            Assert.IsFalse(glow.enabled, "glow still on after leaving");
+            Assert.AreEqual(1, knob.sharedMaterials.Length, "outline not removed");
         }
 
         // --------------------------------------------------------------------------------------------
 
         [UnityTest]
-        public IEnumerator Valve_OpensTheGateOnlyWhileLinedUp()
+        public IEnumerator ValvePuzzle_OpensTheGateOnlyWhileLinedUp()
         {
-            Transform gate = Find("16. Valve/Gate");
+            Transform gate = Find("Valve Puzzle/Gate");
             float closed = gate.position.y;
-            yield return EnterZone("16. Valve/Valve Zone");
+            yield return EnterZone("Valve Puzzle/Valve Zone");
 
             for (int i = 0; i < 3; i++)
             {
@@ -352,9 +471,8 @@ namespace TIM.Whenever.ShowcaseTests
 
             yield return new WaitForSeconds(1.2f);
             Assert.AreEqual(closed + 3f, gate.position.y, 0.05f, "didn't open at 90 degrees");
-            Vector3 tip = Find("16. Valve/Wheel/Pointer").TransformPoint(Vector3.up * 0.5f);
-            Assert.Less(Vector3.Distance(tip, Find("16. Valve/Mark").position), 0.3f, "open, but the pointer isn't at the mark");
-            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Valve.asset").RuntimeValue);
+            Vector3 tip = Find("Valve Puzzle/Wheel/Pointer").TransformPoint(Vector3.up * 0.5f);
+            Assert.Less(Vector3.Distance(tip, Find("Valve Puzzle/Mark").position), 0.3f, "open, but the pointer isn't at the mark");
 
             yield return Press(Key.E);
             yield return new WaitForSeconds(1.5f);
@@ -362,184 +480,21 @@ namespace TIM.Whenever.ShowcaseTests
         }
 
         [UnityTest]
-        public IEnumerator AntiGravity_CratesFloatThenFall()
-        {
-            Transform crate = Find("5. Anti-Gravity/Crate 2");
-            yield return new WaitForSeconds(0.5f);
-            float rest = crate.position.y;
-            Quaternion upright = crate.rotation;
-
-            yield return EnterZone("5. Anti-Gravity/Pad Zone");
-            yield return new WaitForSeconds(2.5f);
-            Assert.Greater(crate.position.y, rest + 1.2f, "didn't float");
-            Assert.Greater(Quaternion.Angle(upright, crate.rotation), 30f, "didn't turn");
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(3f);
-            Assert.AreEqual(rest, crate.position.y, 0.15f, "didn't fall back");
-        }
-
-        [UnityTest]
         public IEnumerator Coins_OpenTheGateAtThree()
         {
-            Transform gate = Find("9. Coins/Gate");
+            Transform gate = Find("Coins/Gate");
             float closed = gate.position.y;
 
             for (int i = 1; i <= 3; i++)
             {
-                yield return EnterZone($"9. Coins/Coin {i}");
-                Assert.IsFalse(Find($"9. Coins/Coin {i}").gameObject.activeSelf, $"coin {i} not taken");
+                yield return EnterZone($"Coins/Coin {i}");
+                Assert.IsFalse(Find($"Coins/Coin {i}").gameObject.activeSelf, $"coin {i} not taken");
                 if (i < 3) Assert.AreEqual(closed, gate.position.y, 0.05f, $"opened at {i} coins");
             }
 
             Assert.AreEqual(3, Load<IntVariable>("Variables/Showcase/Showcase Coins.asset").RuntimeValue);
             yield return new WaitForSeconds(1.5f);
             Assert.AreEqual(closed + 3f, gate.position.y, 0.05f, "didn't open at 3 coins");
-        }
-
-        [UnityTest]
-        public IEnumerator Generator_NeedsThreePressesWithoutLeaving()
-        {
-            var charge = Load<IntVariable>("Variables/Showcase/Showcase Charge.asset");
-            var lamp = Find("17. Generator/Lamp").GetComponent<Light>();
-
-            yield return EnterZone("17. Generator/Crank Zone");
-            yield return Press(Key.E);
-            yield return new WaitForSeconds(0.5f);
-            Assert.AreEqual(1, charge.RuntimeValue, "a release didn't charge it");
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            Assert.AreEqual(0, charge.RuntimeValue, "the charge stayed after leaving");
-
-            yield return EnterZone("17. Generator/Crank Zone");
-            for (int i = 0; i < 3; i++)
-            {
-                yield return Press(Key.E);
-                yield return new WaitForSeconds(0.5f);
-            }
-
-            yield return new WaitForSeconds(0.5f);
-            Assert.IsTrue(lamp.enabled, "didn't start after three presses");
-            Assert.AreEqual(0, charge.RuntimeValue, "the charge wasn't spent");
-            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Generator.asset").RuntimeValue);
-        }
-
-        [UnityTest]
-        public IEnumerator Drawbridge_ComesDownOnE()
-        {
-            Transform bridge = Find("2. Drawbridge/Bridge");
-            yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual(-80f, Mathf.DeltaAngle(0f, bridge.localEulerAngles.x), 1f, "not up at the start");
-
-            yield return EnterZone("2. Drawbridge/Bridge Zone");
-            yield return Press(Key.E);
-            yield return new WaitForSeconds(2f);
-            Assert.AreEqual(0f, Mathf.DeltaAngle(0f, bridge.localEulerAngles.x), 1f, "didn't come down");
-        }
-
-        // --------------------------------------------------------------------------------------------
-        // Level 4: Invoke Events
-        // --------------------------------------------------------------------------------------------
-
-        [UnityTest]
-        public IEnumerator Invoke_ParticlesPlayWhileYouAreThere()
-        {
-            var sparks = Find("18. Particles/Sparks").GetComponent<ParticleSystem>();
-            Assert.IsFalse(sparks.isEmitting, "emitting before anyone pressed E");
-
-            yield return EnterZone("18. Particles/Fountain Zone");
-            yield return Press(Key.E);
-            yield return null;
-            Assert.IsTrue(sparks.isEmitting, "Play() wasn't called");
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(0.3f);
-            Assert.IsFalse(sparks.isEmitting, "Stop() wasn't called on leaving");
-        }
-
-        [UnityTest]
-        public IEnumerator Invoke_MessageBoardChangesItsText()
-        {
-            var message = Find("19. Message Board/Message").GetComponent<TMPro.TMP_Text>();
-            Assert.AreEqual("...", message.text);
-
-            yield return EnterZone("19. Message Board/Board Zone");
-            yield return null;
-            Assert.AreEqual("Welcome!", message.text);
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual("See you soon!", message.text);
-        }
-
-        [UnityTest]
-        public IEnumerator Invoke_DimmerSetsTheIntensity()
-        {
-            var lamp = Find("20. Dimmer/Lamp").GetComponent<Light>();
-
-            yield return EnterZone("20. Dimmer/Dimmer Zone");
-            yield return Press(Key.E);
-            yield return null;
-            Assert.AreEqual(150f, lamp.intensity, 0.01f, "E didn't brighten it");
-
-            yield return new WaitForSeconds(0.3f); // Repeat re-arms the zone 0.2 s after each press
-            yield return Press(Key.Q);
-            yield return null;
-            Assert.AreEqual(10f, lamp.intensity, 0.01f, "Q didn't dim it");
-        }
-
-        [UnityTest]
-        public IEnumerator Invoke_SoundboardPlaysAClip()
-        {
-            Load<BoolVariable>("Variables/Showcase/Showcase Done Soundboard.asset").RuntimeValue = false;
-            yield return EnterZone("21. Soundboard/Soundboard Zone");
-            yield return Press(Key.E);
-            yield return null;
-            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Soundboard.asset").RuntimeValue, "E didn't run the Actions");
-        }
-
-        [UnityTest]
-        public IEnumerator Invoke_DropLetsTheBlockFallThenPutsItBack()
-        {
-            var body = Find("22. Drop/Block").GetComponent<Rigidbody>();
-            GameObject rope = Find("22. Drop/Rope").gameObject;
-            Vector3 start = body.position;
-            float top = start.y;
-            Assert.IsTrue(body.isKinematic && rope.activeSelf, "not held at the start");
-
-            yield return EnterZone("22. Drop/Drop Zone");
-            yield return Press(Key.E);
-            yield return new WaitForSeconds(1f);
-            Assert.IsFalse(body.isKinematic, "the block is still held");
-            Assert.IsFalse(rope.activeSelf, "the rope is still there");
-            Assert.Less(body.position.y, top - 1f, "the block didn't fall");
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(0.3f);
-            Assert.IsTrue(body.isKinematic && rope.activeSelf, "not held again");
-            Assert.AreEqual(top, body.position.y, 0.05f, "the block didn't go back up");
-            Assert.AreEqual(start.x, body.position.x, 0.05f, "the block came back at the wrong x");
-            Assert.AreEqual(start.z, body.position.z, 0.05f, "the block came back at the wrong z");
-        }
-
-        [UnityTest]
-        public IEnumerator Invoke_PartyDoesFourThingsAtOnce()
-        {
-            var light = Find("23. Party/Party Light").GetComponent<Light>();
-            GameObject ball = Find("23. Party/Disco Ball").gameObject;
-            var confetti = Find("23. Party/Confetti").GetComponent<ParticleSystem>();
-            Assert.IsFalse(light.enabled || ball.activeSelf || confetti.isEmitting, "something is on already");
-
-            yield return EnterZone("23. Party/Party Zone");
-            yield return Press(Key.E);
-            yield return null;
-            Assert.IsTrue(light.enabled, "no party light");
-            Assert.IsTrue(ball.activeSelf, "no disco ball");
-            Assert.IsTrue(confetti.isEmitting, "no confetti");
-
-            yield return Teleport(new Vector3(0f, 0f, -8f));
-            yield return new WaitForSeconds(0.3f);
-            Assert.IsFalse(light.enabled || ball.activeSelf || confetti.isEmitting, "not everything stopped");
         }
 
         [UnityTest]
@@ -550,7 +505,7 @@ namespace TIM.Whenever.ShowcaseTests
             Renderer target = station.Find("Target").GetComponent<Renderer>();
             Assert.AreNotEqual(met.name, target.sharedMaterial.name);
 
-            yield return EnterZone(station.name + "/Button Zone");
+            yield return EnterZone($"{station.name.Substring(station.name.IndexOf(' ') + 1)}/Button Zone");
             yield return Press(Key.E);
             yield return new WaitForSeconds(0.2f);
             Rigidbody ball = Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).FirstOrDefault(r => r.name.StartsWith("Showcase Ball"));
@@ -559,17 +514,16 @@ namespace TIM.Whenever.ShowcaseTests
 
             yield return new WaitForSeconds(1.2f);
             StringAssert.StartsWith(met.name, target.sharedMaterial.name, "the target wasn't hit");
-            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Cannon.asset").RuntimeValue);
 
             yield return new WaitForSeconds(2.2f);
             Assert.IsTrue(Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).All(r => !r.name.StartsWith("Showcase Ball")), "the ball stayed after its lifetime");
         }
 
         [UnityTest]
-        public IEnumerator LaunchPad_ThrowsTheCrateBackUp()
+        public IEnumerator JumpPad_ThrowsTheCrateBackUp()
         {
-            Transform station = Station("Launch Pad");
-            yield return EnterZone(station.name + "/Button Zone");
+            Transform station = Station("Jump Pad");
+            yield return EnterZone($"{station.name.Substring(station.name.IndexOf(' ') + 1)}/Button Zone");
             yield return Press(Key.E);
 
             Rigidbody crate = null;
@@ -582,9 +536,200 @@ namespace TIM.Whenever.ShowcaseTests
             }
 
             Assert.IsNotNull(crate, "no crate was dropped");
-            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Done Launch Pad.asset").RuntimeValue, "the pad didn't fire");
             // Dropped from 4 m above the pad, it can't be thrown back above the drop point unless the pad launched it.
             Assert.Greater(highest, 3.9f);
+        }
+
+        [UnityTest]
+        public IEnumerator Lava_SendsYouToTheFlagOnceYouTouchedIt()
+        {
+            var health = Load<IntVariable>("Variables/Showcase/Showcase Health.asset");
+            health.ResetRuntimeValue();
+            Vector3 flag = Find("Lava And Checkpoint/Checkpoint Zone").position;
+
+            yield return EnterZone("Lava And Checkpoint/Checkpoint Zone");
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsTrue(Load<BoolVariable>("Variables/Showcase/Showcase Checkpoint.asset").RuntimeValue, "the flag didn't set the checkpoint");
+
+            yield return EnterZone("Lava And Checkpoint/Lava Zone");
+            yield return new WaitForSeconds(3f);
+            Vector3 at = m_Player.transform.position;
+            Assert.Less(Vector3.Distance(new Vector3(at.x, 0f, at.z), new Vector3(flag.x, 0f, flag.z)), 3.5f, "not sent back to the flag");
+            Assert.AreEqual(3, health.RuntimeValue, "health not refilled");
+        }
+
+        [UnityTest]
+        public IEnumerator TimedDoor_BulbsCountDownThenItCloses()
+        {
+            Transform door = Find("Timed Door/Door");
+            float closed = door.position.y;
+            Assert.AreEqual(0, Lit("Timed Door"), "bulbs lit before pressing");
+
+            yield return EnterZone("Timed Door/Button Zone");
+            yield return Press(Key.E);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(5, Lit("Timed Door"), "not all lit at the start");
+
+            // Running through the door, you leave the button: the countdown goes on.
+            yield return Teleport(new Vector3(0f, 0f, -8f));
+            yield return new WaitForSeconds(1.2f);
+            Assert.Greater(door.position.y, closed + 2.5f, "didn't open");
+            Assert.AreEqual(4, Lit("Timed Door"), "one should be out after a second");
+
+            // Back on the button, pressing again must not start a second countdown on top.
+            yield return EnterZone("Timed Door/Button Zone");
+            yield return Press(Key.E);
+            yield return new WaitForSeconds(1.1f);
+            Assert.AreEqual(3, Lit("Timed Door"), "the countdown was disturbed by a second press");
+
+            yield return new WaitForSeconds(4f);
+            Assert.AreEqual(0, Lit("Timed Door"), "a bulb stayed lit");
+            Assert.AreEqual(closed, door.position.y, 0.05f, "didn't close by itself");
+        }
+
+        [UnityTest]
+        public IEnumerator TimerBulbs_AreSmallAndOnTheFrontOfTheBeam()
+        {
+            yield return null;
+            foreach (string name in new[] { "Timed Door" })
+            {
+                Transform station = Station(name);
+                float front = station.GetComponentsInChildren<Transform>().First(t => t.name == "Beam").GetComponent<Renderer>().bounds.min.z;
+                foreach (Renderer bulb in station.Find("Timer").GetComponentsInChildren<Renderer>())
+                {
+                    Assert.Less(bulb.bounds.size.x, 0.2f, $"{name}: too big");
+                    Assert.Less(bulb.bounds.min.z, front - 0.05f, $"{name}: not out of the front face");
+                    Assert.That(bulb.bounds.center.y, Is.InRange(4f, 4.6f), $"{name}: not on the beam");
+                }
+            }
+        }
+
+        private int Lit(string station)
+        {
+            return Station(station).Find("Timer").GetComponentsInChildren<Renderer>()
+                .Count(r => r.sharedMaterial.name.StartsWith("Showcase Timer On"));
+        }
+
+        // Walks onto the pad, as a player does: something solid on it would stop them short of the zone.
+        [UnityTest]
+        public IEnumerator Teleporter_WalkingOntoThePadSendsYouToTheX()
+        {
+            Vector3 pad = Find("Teleporter/Pad").position, mark = (Find("Teleporter/X Left").position);
+            var controller = m_Player.GetComponent<CharacterController>();
+            yield return Teleport(new Vector3(pad.x, 0f, pad.z - 3f));
+            for (int i = 0; i < 40 && m_Player.transform.position.z > mark.z + 1f; i++)
+            {
+                controller.Move(new Vector3(0f, -0.05f, 0.1f));
+                yield return new WaitForFixedUpdate();
+            }
+            yield return new WaitForSeconds(0.2f);
+
+            Vector3 at = m_Player.transform.position;
+            Assert.Less(Vector3.Distance(new Vector3(at.x, 0f, at.z), new Vector3(mark.x, 0f, mark.z)), 0.3f, $"not on the X (at {at})");
+        }
+
+        [UnityTest]
+        public IEnumerator PressurePlate_ACrateHoldsTheDoorOpenUntilItVanishes()
+        {
+            Transform door = Find("Pressure Plate/Door");
+            float closed = door.position.y;
+
+            yield return EnterZone("Pressure Plate/Button Zone");
+            yield return Press(Key.E);
+            yield return new WaitForSeconds(2.5f);
+            Assert.Greater(door.position.y, closed + 2.5f, "the crate on the plate didn't open the door");
+
+            yield return new WaitForSeconds(9f);
+            Assert.IsTrue(Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).All(r => !r.name.StartsWith("Showcase Crate")), "the crate stayed");
+            Assert.AreEqual(closed, door.position.y, 0.05f, "the door stayed open without the crate");
+        }
+
+        [UnityTest]
+        public IEnumerator PressurePlate_PushTheBlockOnIt_ItComesBackWhenYouLeave()
+        {
+            Transform door = Find("Pressure Plate/Door");
+            Transform block = Find("Pressure Plate/Push Block");
+            float closed = door.position.y;
+            Vector3 home = block.position, plate = Find("Pressure Plate/Plate").position;
+            var controller = m_Player.GetComponent<CharacterController>();
+
+            yield return Teleport(new Vector3(home.x, 0f, home.z - 1.5f));
+            for (int i = 0; i < 300 && block.position.z < plate.z; i++)
+            {
+                controller.Move(new Vector3(0f, -0.02f, 0.06f));
+                yield return new WaitForFixedUpdate();
+            }
+            yield return new WaitForSeconds(1.5f);
+            Assert.GreaterOrEqual(block.position.z, plate.z - 0.3f, "the block couldn't be pushed onto the plate");
+            Assert.Greater(door.position.y, closed + 2.5f, "the block on the plate didn't open the door");
+
+            yield return Teleport(new Vector3(0f, 0f, -8f));
+            yield return new WaitForSeconds(1.5f);
+            Assert.Less(Vector3.Distance(home, block.position), 0.15f, "the block didn't go back");
+            Assert.AreEqual(closed, door.position.y, 0.05f, "the door stayed open once the block was gone");
+        }
+
+        // A solid collider that reaches well above what you see is an invisible bump (a flat cylinder's collider
+        // is a dome).
+        [UnityTest]
+        public IEnumerator NothingSolidSticksOutOfWhatYouSee()
+        {
+            yield return null;
+            foreach (Collider solid in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                var seen = solid.GetComponent<Renderer>();
+                if (seen == null || solid.isTrigger) continue;
+                Assert.Less(solid.bounds.max.y - seen.bounds.max.y, 0.1f, $"{solid.transform.parent?.name}/{solid.name}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_ShowsWhatYouCarryFromTheStart()
+        {
+            Load<IntVariable>("Variables/Showcase/Showcase Health.asset").ResetRuntimeValue();
+            Load<IntVariable>("Variables/Showcase/Showcase Coins.asset").ResetRuntimeValue();
+            yield return null;
+            Assert.IsTrue(HudLine("Stats").isActiveAndEnabled, "nothing on screen");
+            Assert.AreEqual("HP 3\nCoins 0/3", HudLine("Stats").text);
+            Assert.AreEqual("Key  no", HudLine("Key").text);
+            Assert.AreEqual("Checkpoint  no", HudLine("Checkpoint").text);
+
+            yield return EnterZone("Coins/Coin 1");
+            yield return EnterZone("Locked Door/Key");
+            yield return EnterZone("Lava And Checkpoint/Checkpoint Zone");
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual("HP 3\nCoins 1/3", HudLine("Stats").text);
+            Assert.AreEqual("Key  yes", HudLine("Key").text);
+            Assert.AreEqual("Checkpoint  yes", HudLine("Checkpoint").text);
+        }
+
+        private static TMPro.TMP_Text HudLine(string name)
+        {
+            GameObject hud = GameObject.Find("HUD");
+            Assert.IsNotNull(hud, "no HUD");
+            return hud.transform.Find($"Panel/{name}").GetComponent<TMPro.TMP_Text>();
+        }
+
+        // Required Tags is Whenever's default (empty) everywhere here: the steps on the boards only list what
+        // differs from the defaults, so a tag set by hand would be a setting they don't mention.
+        [Test]
+        public void NoZoneHasRequiredTags()
+        {
+            foreach (ColliderEvent zone in Object.FindObjectsByType<ColliderEvent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Assert.IsTrue(zone.requiredTags == null || zone.requiredTags.Length == 0, $"{zone.transform.parent?.name}/{zone.name} has Required Tags");
+            }
+        }
+
+        [Test]
+        public void NoProgressBoardWelcomeBoardOrLevelSigns()
+        {
+            Assert.IsNull(GameObject.Find("Showcase/Progress Board"), "progress board");
+            Assert.IsNull(GameObject.Find("Welcome"), "welcome text");
+            foreach (Transform child in GameObject.Find("Showcase").transform)
+            {
+                StringAssert.DoesNotStartWith("Level", child.name, "a level sign");
+            }
         }
 
         private static Transform Station(string name)
@@ -599,50 +744,14 @@ namespace TIM.Whenever.ShowcaseTests
             return null;
         }
 
-        [UnityTest]
-        public IEnumerator Progress_LightsUpAndRaisesTheTrophy()
-        {
-            // Every lamp's Variable but the drawbridge's.
-            string[] done =
-            {
-                "Done Particles", "Done Message Board", "Done Dimmer", "Done Soundboard", "Done Drop", "Done Party",
-                "Done Door", "Done Bell", "Done Switch", "Done Float", "Done Feedback", "Done Locked Door", "Has Key", "Done Lever",
-                "Done Coins", "Done Crates", "Done Chest", "Done Sequence", "Done Password", "Done Valve", "Done Generator",
-                "Done Cannon", "Done Launch Pad",
-            };
-            Transform trophy = Find("Progress Board/Trophy");
-            float down = trophy.position.y;
 
-            yield return null;
-            Assert.IsFalse(Lit("8"), "lamp 8 lit before anything was done");
-
-            foreach (string name in done)
-            {
-                Load<BoolVariable>($"Variables/Showcase/Showcase {name}.asset").RuntimeValue = true;
-            }
-
-            yield return null;
-            yield return null;
-            Assert.IsTrue(Lit("8"), "lamp 8 (lever) not lit");
-            Assert.IsTrue(Lit("7b"), "lamp 7b (key) not lit");
-            Assert.IsFalse(Lit("2"), "lamp 2 (drawbridge) lit too early");
-
-            yield return new WaitForSeconds(2f);
-            Assert.AreEqual(down, trophy.position.y, 0.01f, "the trophy rose before everything was done");
-
-            Load<BoolVariable>("Variables/Showcase/Showcase Done Bridge.asset").RuntimeValue = true;
-            yield return new WaitForSeconds(2f);
-            Assert.IsTrue(Lit("2"), "lamp 2 (drawbridge) not lit");
-            Assert.AreEqual(down + 1.6f, trophy.position.y, 0.05f, "the trophy didn't rise");
-        }
-
-        private static bool Lit(string station) =>
-            Find($"Progress Board/Lamp {station}").GetComponent<Renderer>().sharedMaterial.name.StartsWith("Demo Condition Met");
-
+        // The station's name is enough: its number changes when a station is added or moved.
         private static Transform Find(string path)
         {
             Transform root = GameObject.Find("Showcase").transform;
-            Transform found = root.Find(path);
+            int slash = path.IndexOf('/');
+            Transform station = Station(slash < 0 ? path : path.Substring(0, slash));
+            Transform found = slash < 0 ? station : station.Find(path.Substring(slash + 1));
             Assert.IsNotNull(found, $"missing {path}");
             return found;
         }

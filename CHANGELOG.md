@@ -3,6 +3,38 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.31.0]
+
+### Added
+
+- **Demo**: a Required Tags station with the Options. A crate rests on the pad and does nothing, since only the
+  Player triggers it.
+
+### Changed
+
+- **Showcase**: the stations are now game mechanics rather than technical demonstrations, and there are fourteen of
+  them. The simplest are at the front and the most elaborate at the back, with no level signs. The progress board
+  and the Welcome text are gone, and the zones keep Whenever's default settings (no Required Tags), so the steps
+  list only what differs from the defaults and describe each move precisely.
+- **Showcase**: new stations, a Timed Door, a Teleporter (a pad that sends you to an X) and a Pressure Plate (push a
+  block onto it, or drop a temporary crate). The Lava station has a checkpoint flag.
+  Several stations are renamed (Automatic Door, Valve Puzzle, Jump Pad). The Switch also shows that it can be used,
+  and the Locked Door holds its own key.
+- **Showcase**: a HUD always shows your health, coins, key and checkpoint, and which key to press where one is
+  expected. The screen flashes red when the lava hurts you, less often than before.
+- **Showcase**: each sign gives the game idea, then what to try, and Whenever's words are in gold in the steps.
+- **Showcase**: the steps are written in a lighter font (Inter Regular) and are shorter, and a station with two
+  mechanics has two boards of steps.
+- **Showcase**: small bulbs above the door, like a lift, show the time left in the Timed Door. The Jump Pad no longer
+  makes a sound when it launches.
+- **Showcase**: there is twice as much room between the stations, and every trigger zone has the same low height.
+- **Showcase**: the station floors have the diagonal stripes and the thin frame of the Demo. The signs are left aligned, with
+  Inter Black kept for the titles, and the HUD keeps the same margin around its text.
+- **Demo sample**: the trigger zones are no longer lit by the scene's lamps, and are a little fainter.
+- **Demo sample**: walking into a loose Rigidbody pushes it (`PlayerMovement`, Push Speed).
+- **Showcase**: the Bell, Anti-Gravity, Chest, Crates, Particles, Dimmer, Soundboard, Drawbridge, Sequence, Generator,
+  Party, Drop, Message Board and Interaction Prompt stations are removed, with their unused sounds and animations.
+
 ## [0.30.4]
 
 ### Changed

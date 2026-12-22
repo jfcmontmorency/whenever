@@ -30,7 +30,7 @@ Rigidbody). 2D isn't supported. The Built-in Render Pipeline and HDRP aren't sup
    enable the new Input System, accept - the **Input** Condition reads it (**Project Settings > Player > Active Input
    Handling**: *Input System Package* or *Both*).
 3. To try the examples, open the package's page in the Package Manager and import **Demo** from its **Samples**
-   tab. It has walkable scenes with one station per feature, a Showcase of twenty-six game situations and three small
+   tab. It has walkable scenes with one station per feature, a Showcase of fourteen game mechanics and three small
    games. Their signs use TextMesh Pro, so if Unity offers to import the **TMP Essential Resources**, accept (or use **Window >
    TextMeshPro > Import TMP Essential Resources**).
 
