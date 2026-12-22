@@ -3,6 +3,19 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.32.0]
+
+### Changed
+
+- **Showcase**: real models replace the plain shapes (`Demo/Models`): gates, buttons, key, coins, lever, valve,
+  cannon, target, flag, crates, statue and terminal. The Switch is now one of the buttons, and the key and coins
+  glow a little.
+
+### Fixed
+
+- A highlight added on top (**Material** Action in mode **Add**, or a Hint Material with **Add On Top**) now
+  covers the whole of a model with several materials, not just its last part.
+
 ## [0.31.0]
 
 ### Added

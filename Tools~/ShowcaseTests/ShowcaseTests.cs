@@ -84,15 +84,55 @@ namespace TIM.Whenever.ShowcaseTests
         // The material on top (Add On Top puts the highlight last), without Unity's "(Instance)" suffix.
         private static string LastMaterial(Renderer renderer)
         {
+            // on a mesh made of several parts, the material on top is on a copy laid over it
+            Renderer cover = Cover(renderer);
+            if (cover != null) renderer = cover;
             Material[] materials = renderer.sharedMaterials;
             return materials[materials.Length - 1].name.Replace(" (Instance)", "");
+        }
+
+        private static Renderer Cover(Renderer renderer)
+        {
+            Transform child = renderer.transform.Find("Whenever Highlight");
+            var cover = child != null ? child.GetComponent<Renderer>() : null;
+            return cover != null && cover.enabled ? cover : null;
+        }
+
+        // The lever's handle is made of two parts (the rod and the knob): both must be highlighted.
+        [UnityTest]
+        public IEnumerator Highlight_CoversEveryPartOfAModel()
+        {
+            var handle = Find("Hold The Lever/Lever/Handle").GetComponent<Renderer>();
+            Mesh mesh = handle.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(mesh.subMeshCount, 1, "the handle should be made of several parts");
+            string[] own = handle.sharedMaterials.Select(m => m.name).ToArray();
+
+            yield return EnterZone("Hold The Lever/Lever Zone");
+            yield return null;
+            Renderer cover = Cover(handle);
+            Assert.IsNotNull(cover, "no highlight");
+            Assert.AreSame(mesh, cover.GetComponent<MeshFilter>().sharedMesh);
+            Assert.AreEqual(mesh.subMeshCount, cover.sharedMaterials.Length, "a part is left out");
+            foreach (Material material in cover.sharedMaterials) StringAssert.StartsWith("Demo Hint Effect", material.name);
+            CollectionAssert.AreEqual(own, handle.sharedMaterials.Select(m => m.name).ToArray(), "its own materials changed");
+
+            // fill, then the hidden stripes, then the outline: each on every part before the next one starts
+            Renderer[] layers = cover.GetComponentsInChildren<Renderer>();
+            Assert.AreEqual(3, layers.Length, "one layer per pass of the Hint Effect");
+            int[] queues = layers.Select(l => l.sharedMaterials[0].renderQueue).ToArray();
+            CollectionAssert.AreEqual(queues.OrderBy(q => q).Distinct().ToArray(), queues, "layers drawn out of order");
+            Assert.AreEqual(handle.bounds.center, cover.bounds.center, "not laid over it");
+
+            yield return Teleport(new Vector3(0f, 0f, -8f));
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsNull(handle.transform.Find("Whenever Highlight"), "highlight not removed");
         }
 
         [UnityTest]
         public IEnumerator Lever_NeedsEHeld()
         {
             var lamp = Find("Hold The Lever/Lamp").GetComponent<Light>();
-            var handle = Find("Hold The Lever/Lever/Pivot/Handle").GetComponent<Renderer>();
+            var handle = Find("Hold The Lever/Lever/Handle").GetComponent<Renderer>();
             yield return EnterZone("Hold The Lever/Lever Zone");
 
             yield return new WaitForSeconds(2f);
@@ -106,7 +146,7 @@ namespace TIM.Whenever.ShowcaseTests
             yield return new WaitForSeconds(1.7f);
             Release();
             Assert.IsTrue(lamp.enabled, "still off after holding E");
-            Assert.AreEqual("Showcase Gold", LastMaterial(handle), "still highlighted after it was pulled");
+            Assert.AreEqual("M_LP_Rouge", LastMaterial(handle), "still highlighted after it was pulled");
         }
 
         [UnityTest]
@@ -301,9 +341,81 @@ namespace TIM.Whenever.ShowcaseTests
             }
 
             // and the coins and the key inside theirs keep their own shape
-            Vector3 coin = Find("Coins/Coin 1/Coin Mesh").lossyScale, key = Find("Locked Door/Key/Key Mesh").lossyScale;
-            Assert.AreEqual(0f, Vector3.Distance(coin, new Vector3(0.6f, 0.04f, 0.6f)), 0.001f, $"coin stretched ({coin})");
-            Assert.AreEqual(0f, Vector3.Distance(key, new Vector3(0.25f, 0.6f, 0.1f)), 0.001f, $"key stretched ({key})");
+            Vector3 coin = Find("Coins/Coin 1/Coin Mesh").lossyScale, key = Find("Locked Door/Key/Key Mesh/Key").lossyScale;
+            Assert.AreEqual(0f, Vector3.Distance(coin, Vector3.one), 0.001f, $"coin stretched ({coin})");
+            Assert.AreEqual(0f, Vector3.Distance(key, Vector3.one), 0.001f, $"key stretched ({key})");
+        }
+
+        [UnityTest]
+        public IEnumerator KeyCoinsAndButtons_AreTheModels()
+        {
+            yield return null;
+            for (int i = 1; i <= 3; i++)
+                AssertModel(Find($"Coins/Coin {i}/Coin Mesh"), "Showcase Coin", new Vector3(0.6f, 0.6f, 0.08f));
+
+            // 0.22 x 0.6 m, tilted by 30 degrees: skewing it would change what it covers
+            AssertModel(Find("Locked Door/Key/Key Mesh"), "Showcase Key", new Vector3(0.49f, 0.63f, 0.06f));
+
+            foreach (string name in new[] { "Switch", "Timed Door", "Pressure Plate", "Jump Pad", "Cannon" })
+            {
+                Transform button = Find($"{name}/Button");
+                Bounds bounds = AssertModel(button, "Showcase Button", new Vector3(0.6f, 1f, 0.6f));
+                Assert.AreEqual(0f, bounds.min.y, 0.01f, $"{name}: the button doesn't stand on the floor");
+                Assert.IsFalse(button.GetComponent<BoxCollider>().isTrigger, $"{name}: you walk through the button");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator GatesAndStationObjects_AreTheModels()
+        {
+            yield return null;
+            foreach (string path in new[] { "Automatic Door/Door", "Locked Door/Door", "Coins/Gate", "Timed Door/Door",
+                         "Password/Gate", "Valve Puzzle/Gate", "Pressure Plate/Door" })
+            {
+                AssertModel(Find(path), "Showcase Gate", new Vector3(3f, 3f, 0.3f));
+                AssertModel(Find($"{path.Split('/')[0]}/Frame"), "Showcase Gate", new Vector3(4.2f, 4.6f, 1f));
+            }
+
+            AssertModel(Find("Cannon/Cannon"), "Showcase Cannon", new Vector3(0.98f, 0.92f, 1.45f));
+            AssertModel(Find("Cannon/Target"), "Showcase Target", new Vector3(2.4f, 2f, 0.8f));
+            AssertModel(Find("Lava And Checkpoint/Flag"), "Showcase Flag", new Vector3(1.3f, 2.4f, 0.5f));
+            AssertModel(Find("Don't Look Away/Statue"), "Showcase Statue", new Vector3(1.1f, 2.7f, 1.1f));
+            AssertModel(Find("Password/Terminal"), "Showcase Terminal", new Vector3(0.6f, 1.2f, 0.4f));
+            AssertModel(Find("Valve Puzzle/Valve"), "Showcase Valve", new Vector3(1.2f, 1.8f, 0.78f));
+            AssertModel(Find("Pressure Plate/Push Block"), "Showcase Crate", new Vector3(0.8f, 0.8f, 0.8f));
+            foreach (MeshFilter part in Find("Hold The Lever/Lever").GetComponentsInChildren<MeshFilter>())
+                StringAssert.EndsWith("/Models/Showcase Lever.fbx", AssetDatabase.GetAssetPath(part.sharedMesh));
+
+            var ball = Load<GameObject>("Prefabs/Showcase Ball.prefab").GetComponent<MeshFilter>();
+            StringAssert.EndsWith("/Models/Showcase Cannonball.fbx", AssetDatabase.GetAssetPath(ball.sharedMesh));
+            var crate = Load<GameObject>("Prefabs/Showcase Crate.prefab").GetComponent<MeshFilter>();
+            StringAssert.EndsWith("/Models/Showcase Crate.fbx", AssetDatabase.GetAssetPath(crate.sharedMesh));
+        }
+
+        [UnityTest]
+        public IEnumerator KeyAndCoins_GlowByThemselves()
+        {
+            yield return null;
+            foreach (string path in new[] { "Coins/Coin 1/Coin Mesh", "Coins/Coin 2/Coin Mesh", "Coins/Coin 3/Coin Mesh", "Locked Door/Key/Key Mesh" })
+            foreach (MeshRenderer shown in Find(path).GetComponentsInChildren<MeshRenderer>())
+            foreach (Material material in shown.sharedMaterials)
+            {
+                Assert.IsTrue(material.IsKeywordEnabled("_EMISSION"), $"{path}: {material.name} doesn't glow");
+                Assert.Greater(material.GetColor("_EmissionColor").maxColorComponent, 0.2f, path);
+            }
+        }
+
+        private static Bounds AssertModel(Transform shown, string model, Vector3 size)
+        {
+            MeshFilter[] meshes = shown.GetComponentsInChildren<MeshFilter>(true);
+            Assert.IsNotEmpty(meshes, $"{shown.name} shows nothing");
+            foreach (MeshFilter mesh in meshes)
+                StringAssert.EndsWith($"/Models/{model}.fbx", AssetDatabase.GetAssetPath(mesh.sharedMesh), shown.name);
+
+            Bounds bounds = meshes[0].GetComponent<Renderer>().bounds;
+            foreach (MeshFilter mesh in meshes) bounds.Encapsulate(mesh.GetComponent<Renderer>().bounds);
+            Assert.AreEqual(0f, Vector3.Distance(bounds.size, size), 0.03f, $"{shown.name} of {model} measures {bounds.size:F3}");
+            return bounds;
         }
 
         [UnityTest]
@@ -439,7 +551,7 @@ namespace TIM.Whenever.ShowcaseTests
         [UnityTest]
         public IEnumerator Switch_ShowsItCanBeUsed()
         {
-            var knob = Find("Switch/Knob").GetComponent<Renderer>();
+            var knob = Find("Switch/Button/Cap").GetComponent<Renderer>();
             var glow = Find("Switch/Glow").GetComponent<Light>();
             Assert.IsFalse(glow.enabled, "glow before anyone is there");
 
@@ -465,16 +577,16 @@ namespace TIM.Whenever.ShowcaseTests
 
             for (int i = 0; i < 3; i++)
             {
-                yield return Press(Key.Q);
+                yield return Press(Key.E);
                 yield return new WaitForSeconds(0.3f);
             }
 
             yield return new WaitForSeconds(1.2f);
             Assert.AreEqual(closed + 3f, gate.position.y, 0.05f, "didn't open at 90 degrees");
-            Vector3 tip = Find("Valve Puzzle/Wheel/Pointer").TransformPoint(Vector3.up * 0.5f);
+            Vector3 tip = Find("Valve Puzzle/Valve/Wheel").TransformPoint(Vector3.up * 0.58f); // its peg
             Assert.Less(Vector3.Distance(tip, Find("Valve Puzzle/Mark").position), 0.3f, "open, but the pointer isn't at the mark");
 
-            yield return Press(Key.E);
+            yield return Press(Key.Q);
             yield return new WaitForSeconds(1.5f);
             Assert.AreEqual(closed, gate.position.y, 0.05f, "didn't shut when turned away");
         }
@@ -594,7 +706,7 @@ namespace TIM.Whenever.ShowcaseTests
             foreach (string name in new[] { "Timed Door" })
             {
                 Transform station = Station(name);
-                float front = station.GetComponentsInChildren<Transform>().First(t => t.name == "Beam").GetComponent<Renderer>().bounds.min.z;
+                float front = station.Find("Frame").position.z - 0.46f; // the face of the frame's cornice
                 foreach (Renderer bulb in station.Find("Timer").GetComponentsInChildren<Renderer>())
                 {
                     Assert.Less(bulb.bounds.size.x, 0.2f, $"{name}: too big");

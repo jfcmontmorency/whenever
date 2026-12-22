@@ -16,16 +16,17 @@ it off again.
    until you press it - or add a **Material** Action in mode **Add** (and a **Restore Original** one in the
    Exit Actions, with Execute Exit Actions).
 
-Things to know. The Renderer's extra material slot is drawn over its last sub-mesh, so an object made of
-several sub-meshes may only be highlighted in part. Hint Effect's outline follows the mesh, so it picks up
-the shape of a detailed mesh. On a hard-edged one (a cube, a cylinder) it would split open at the edges, but
-with **Smooth Outline Corners** on (the default), Whenever closes those gaps when it puts the material on.
-That needs a Mesh Renderer whose mesh is readable (**Read/Write** in the model's import settings - Unity's
-built-in Cube, Cylinder and so on already are); otherwise, on a Skinned Mesh Renderer, or with the material
-put on by hand, the gaps can show. On a
-bumpy mesh the Rim Glow shows every bump - set its alpha to 0 for a perfectly flat Fill. **Contact
-Tolerance** is how far the object can sink into what it rests on (the ground) before that part counts as
-hidden. Raise it if stripes or a broken outline show along the base of an object half-buried in the ground.
+Things to know. An object made of several sub-meshes (a model with several materials) is highlighted as a
+whole. For that, Whenever lays a child named **Whenever Highlight** over it while the material is on, so
+turning off the object's Renderer alone leaves the highlight showing. Hint Effect's outline follows the
+mesh, so it picks up the shape of a detailed mesh. On a hard-edged one (a cube, a cylinder) it would split
+open at the edges, but with **Smooth Outline Corners** on (the default), Whenever closes those gaps when it
+puts the material on. That needs a Mesh Renderer whose mesh is readable (**Read/Write** in the model's import
+settings - Unity's built-in Cube, Cylinder and so on already are); otherwise, on a Skinned Mesh Renderer, or
+with the material put on by hand, the gaps can show. On a bumpy mesh the Rim Glow shows every bump - set its
+alpha to 0 for a perfectly flat Fill. **Contact Tolerance** is how far the object can sink into what it rests
+on (the ground) before that part counts as hidden. Raise it if stripes or a broken outline show along the base
+of an object half-buried in the ground.
 
 ---
 

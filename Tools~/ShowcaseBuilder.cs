@@ -157,7 +157,7 @@ namespace TIM.Whenever.Tools
                 "A door that notices you and lets you through.",
                 "Walk up to it, then walk away.");
 
-            GameObject door = Gate("Door", station, 3f, s_Wood);
+            GameObject door = Gate("Door", station, 3f);
 
             ColliderEvent zone = Zone("Door Zone", station, new Vector3(0f, 0f, 1f), new Vector3(5f, 3f, 5f));
             zone.afterTrigger = AfterTrigger.ExecuteExitActions;
@@ -175,11 +175,11 @@ namespace TIM.Whenever.Tools
                 "Some actions take effort, so you hold the button until they are done.",
                 "Hold E next to the lever.");
 
-            GameObject lever = Make("Lever", station, new Vector3(0f, 0f, 3f));
-            Box("Base", lever.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1f, 0.5f, 1f), s_Metal);
-            GameObject pivot = Make("Pivot", lever.transform, new Vector3(0f, 0.5f, 0f));
-            pivot.transform.localRotation = Quaternion.Euler(-40f, 0f, 0f);
-            GameObject handle = Cylinder("Handle", pivot.transform, new Vector3(0f, 0.6f, 0f), new Vector3(0.15f, 0.6f, 0.15f), s_Gold);
+            GameObject lever = Model("Showcase Lever", "Lever", station, new Vector3(0f, 0f, 3f));
+            Solid(lever, new Vector3(0f, 0.25f, 0f), new Vector3(1f, 0.5f, 1f));
+            GameObject handle = Piece(lever, "Levier_Manche", "Handle"); // turns around its foot
+            handle.transform.localRotation = Quaternion.Euler(-40f, 0f, 0f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(handle.transform);
             Box("Pillar", station, new Vector3(-0.9f, 1.5f, 1.8f), new Vector3(0.6f, 3f, 0.6f), s_Stone);
             Light lamp = Lamp(station, new Vector3(0f, 3f, 3f), false);
 
@@ -197,7 +197,7 @@ namespace TIM.Whenever.Tools
             key.triggerOn = InputCondition.TriggerOn.Held;
             Prompt(zone, "Hold E");
 
-            Rotate(zone, zone.Actions, pivot.transform, new Vector3(40f, 0f, 0f), 0.3f);
+            Rotate(zone, zone.Actions, handle.transform, new Vector3(40f, 0f, 0f), 0.3f);
             PlaySound(zone, zone.Actions, Speaker(lever.transform, Vector3.up, "Lever"));
             SetComponent(zone, zone.Actions, lamp, ComponentAction.Operation.Enable);
         }
@@ -216,10 +216,14 @@ namespace TIM.Whenever.Tools
             // The key: walking onto it takes it.
             Vector3 keySpot = new Vector3(-2.8f, 0f, 1.2f);
             ColliderEvent pick = Zone("Key", station, keySpot, new Vector3(1.5f, 2f, 1.5f));
-            // Placed in the station, then moved under the zone, so the zone's size doesn't stretch it.
-            GameObject keyMesh = Box("Key Mesh", station, keySpot + Vector3.up * (ZoneHeight * 0.5f), new Vector3(0.25f, 0.6f, 0.1f), s_Gold, collider: false);
-            keyMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 30f);
-            keyMesh.transform.SetParent(pick.transform, true);
+            // A holder placed in the station, then moved under the zone, so the zone's size doesn't stretch the key.
+            // The key tilts inside the holder: tilted directly under the zone, it would be skewed.
+            Transform holder = Make("Key Mesh", station, keySpot + Vector3.up * (ZoneHeight * 0.5f)).transform;
+            holder.SetParent(pick.transform, true);
+            GameObject keyModel = Model("Showcase Key", "Key", holder, Vector3.zero);
+            keyModel.transform.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(keyModel.transform);
+            Glow(keyModel, "Showcase Pickup Gold", 0.5f);
             pick.afterTrigger = AfterTrigger.Destroy;
             var set = Add<VariableAction>(pick, pick.Actions);
             set.targetVariable = key;
@@ -227,10 +231,9 @@ namespace TIM.Whenever.Tools
             PlaySound(pick, pick.Actions, Speaker(station, keySpot + Vector3.up, "Key"));
 
             // The wall spans the whole station, so you can't go around it.
-            Box("Wall Left", station, new Vector3(-3.4f, 2f, 6f), new Vector3(1.8f, 4f, 0.4f), s_Stone);
-            Box("Wall Right", station, new Vector3(5.6f, 2f, 6f), new Vector3(6.2f, 4f, 0.4f), s_Stone);
-            GameObject door = Box("Door", station, new Vector3(0f, 1.6f, 6f), new Vector3(5f, 3.2f, 0.3f), s_Metal);
-            Box("Handle", door.transform, new Vector3(0.38f, 0f, -0.7f), new Vector3(0.05f, 0.1f, 0.5f), s_Gold, collider: false);
+            Box("Wall Left", station, new Vector3(-3.2f, 2f, 6f), new Vector3(2.2f, 4f, 0.4f), s_Stone);
+            Box("Wall Right", station, new Vector3(5.4f, 2f, 6f), new Vector3(6.6f, 4f, 0.4f), s_Stone);
+            GameObject door = Gate("Door", station, 6f);
 
             ColliderEvent zone = Zone("Lock Zone", station, new Vector3(0f, 0f, 4.5f), new Vector3(5f, 3f, 3f));
             zone.label = "Open";
@@ -242,7 +245,7 @@ namespace TIM.Whenever.Tools
             press.key = Key.E;
             press.triggerOn = InputCondition.TriggerOn.Press;
             PlaySound(zone, zone.Actions, Speaker(door.transform, Vector3.zero, "Unlock"));
-            Move(zone, zone.Actions, door.transform, door.transform.position + Vector3.up * 3.2f, 1.2f);
+            Move(zone, zone.Actions, door.transform, door.transform.position + Vector3.up * 3f, 1.2f);
             Prompt(zone, "Press E");
 
             // No key yet: an error sound at every press.
@@ -271,9 +274,9 @@ namespace TIM.Whenever.Tools
                 "An enemy that only moves when you are not watching.",
                 "Stand in the zone and turn your back.");
 
-            GameObject statue = Make("Statue", station, new Vector3(0f, 0f, 9f));
-            Cylinder("Body", statue.transform, new Vector3(0f, 1f, 0f), new Vector3(0.8f, 1f, 0.8f), s_Stone);
-            Box("Head", statue.transform, new Vector3(0f, 2.4f, 0f), new Vector3(0.6f, 0.6f, 0.6f), s_Stone);
+            GameObject statue = Model("Showcase Statue", "Statue", station, new Vector3(0f, 0f, 9f), turn: 180f);
+            Piece(statue, "Statue_Tete", "Head");
+            Solid(statue, new Vector3(0f, 1.05f, 0f), new Vector3(0.9f, 2.1f, 0.9f));
 
             ColliderEvent zone = Zone("Watch Zone", station, new Vector3(0f, 0f, 0f), new Vector3(5f, 3f, 4f));
             zone.afterTrigger = AfterTrigger.DoNothing;
@@ -311,7 +314,8 @@ namespace TIM.Whenever.Tools
 
             var password = Var<StringVariable>("Showcase Password", "");
             GameObject gate = Gate("Gate", station, 4f);
-            Box("Terminal", station, new Vector3(1.8f, 0.6f, 1.5f), new Vector3(0.6f, 1.2f, 0.4f), s_Dark);
+            GameObject desk = Model("Showcase Terminal", "Terminal", station, new Vector3(1.8f, 0f, 1.5f), turn: 180f);
+            Solid(desk, new Vector3(0f, 0.6f, 0f), new Vector3(0.6f, 1.2f, 0.4f));
 
             // The on-screen field, hidden until the player steps on the terminal.
             TMP_InputField field = PasswordField(out GameObject panel);
@@ -386,8 +390,9 @@ namespace TIM.Whenever.Tools
             // The flag: touching it is the checkpoint.
             var checkpoint = Var<BoolVariable>("Showcase Checkpoint", false);
             Vector3 flagSpot = new Vector3(-3.2f, 0f, 7f);
-            Box("Flag Pole", station, flagSpot + new Vector3(0f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 0.1f), s_Stone);
-            GameObject flag = Box("Flag", station, flagSpot + new Vector3(0.4f, 2.1f, 0f), new Vector3(0.7f, 0.45f, 0.05f), s_Red, collider: false);
+            GameObject pole = Model("Showcase Flag", "Flag", station, flagSpot, turn: 180f);
+            Solid(pole, new Vector3(0f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 0.1f));
+            GameObject flag = Piece(pole, "Drapeau_Toile", "Cloth");
             ColliderEvent post = Zone("Checkpoint Zone", station, flagSpot, new Vector3(1.6f, 2f, 1.6f));
             SetBool(post, post.Actions, checkpoint, true);
             var raise = Add<MaterialAction>(post, post.Actions);
@@ -428,11 +433,10 @@ namespace TIM.Whenever.Tools
                 "You fire a projectile at a target.",
                 "Press E on the button and watch the target.");
 
-            Box("Base", station, new Vector3(1.5f, 0.175f, 0.5f), new Vector3(1.2f, 0.35f, 1.2f), s_Stone);
-            GameObject barrel = Primitive(PrimitiveType.Cylinder, "Barrel", station, new Vector3(1.5f, 0.55f, 1f), new Vector3(0.5f, 0.7f, 0.5f), s_Metal, false);
-            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            GameObject muzzle = Make("Muzzle", station, new Vector3(1.5f, 0.55f, 1.8f)); // low: the ball crosses the target's zone
-            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+            GameObject cannon = Model("Showcase Cannon", "Cannon", station, new Vector3(1.5f, 0f, 1f));
+            Solid(cannon, new Vector3(0f, 0.4f, 0f), new Vector3(0.98f, 0.8f, 1.1f));
+            GameObject muzzle = Make("Muzzle", station, new Vector3(1.5f, 0.68f, 2.1f)); // low: the ball crosses the target's zone
+            PushButton(station, new Vector3(-2.5f, 0f, 1f));
 
             ColliderEvent fire = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
             fire.afterTrigger = AfterTrigger.DoNothing;
@@ -449,7 +453,7 @@ namespace TIM.Whenever.Tools
             shoot.lifetime = 3f;
             PlaySound(fire, fire.Actions, Speaker(station, new Vector3(1.5f, 1f, 1f), "Respawn"));
 
-            GameObject target = Box("Target", station, new Vector3(1.5f, 1f, 7f), new Vector3(2.4f, 2f, 0.3f), s_Wood, collider: false);
+            GameObject target = Model("Showcase Target", "Target", station, new Vector3(1.5f, 0f, 7f), turn: 180f);
             ColliderEvent hit = Zone("Target Zone", station, new Vector3(1.5f, 0f, 7f), new Vector3(2.4f, 1.5f, 1f));
             var paint = Add<MaterialAction>(hit, hit.Actions);
             paint.targetRenderer = target.GetComponent<Renderer>();
@@ -466,7 +470,7 @@ namespace TIM.Whenever.Tools
 
             Box("Pad", station, new Vector3(1.5f, 0.05f, 3f), new Vector3(2f, 0.1f, 2f), s_Gold);
             GameObject dropPoint = Make("Drop Point", station, new Vector3(1.5f, 4f, 3f));
-            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+            PushButton(station, new Vector3(-2.5f, 0f, 1f));
 
             ColliderEvent button = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
             button.afterTrigger = AfterTrigger.DoNothing;
@@ -512,8 +516,8 @@ namespace TIM.Whenever.Tools
             GameObject bridge = Box("Bridge", station, new Vector3(1.5f, 0.3f, 4f), new Vector3(2f, 0.2f, 4f), s_Wood);
             bridge.SetActive(false);
 
-            Box("Pedestal", station, new Vector3(-1.5f, 0.45f, 2f), new Vector3(0.8f, 0.9f, 0.8f), s_Stone);
-            GameObject knob = Box("Knob", station, new Vector3(-1.5f, 1.05f, 2f), new Vector3(0.45f, 0.3f, 0.45f), s_Gold, collider: false);
+            // The cap is what lights up to say it can be used.
+            Transform knob = PushButton(station, new Vector3(-1.5f, 0f, 2f)).transform.Find("Cap");
             Light glow = PointLight("Glow", station, new Vector3(-1.5f, 2.4f, 1.4f), 2.5f, 4f);
             glow.color = new Color(0.4f, 0.85f, 1f);
             glow.enabled = false;
@@ -556,25 +560,21 @@ namespace TIM.Whenever.Tools
                 "A mechanism stays open only while it is set the right way.",
                 "Turn the wheel with Q and E until it points at the mark.");
 
-            Box("Post", station, new Vector3(0f, 0.8f, 3f), new Vector3(0.4f, 1.6f, 0.4f), s_Stone);
-            GameObject wheel = Make("Wheel", station, new Vector3(0f, 1.6f, 2.7f));
-            Cylinder("Rim", wheel.transform, Vector3.zero, new Vector3(1.2f, 0.06f, 1.2f), s_Metal)
-                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            // A pointer from the hub to the rim, not a full bar: a bar would line up twice per turn, but only
-            // one of those is the angle the Condition checks (90, pointing at the mark on the left).
-            Cylinder("Hub", wheel.transform, new Vector3(0f, 0f, -0.06f), new Vector3(0.22f, 0.04f, 0.22f), s_Gold)
-                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            Box("Pointer", wheel.transform, new Vector3(0f, 0.32f, -0.08f), new Vector3(0.14f, 0.62f, 0.06f), s_Gold);
-            Box("Mark", station, new Vector3(-0.85f, 1.6f, 2.62f), new Vector3(0.25f, 0.08f, 0.04f), s_Gold, collider: false);
+            // Turned to face you, which also flips the wheel's own Z: its angle grows clockwise from where you stand.
+            GameObject valve = Model("Showcase Valve", "Valve", station, new Vector3(0f, 0f, 3f), turn: 180f);
+            Solid(valve, new Vector3(0f, 0.69f, 0f), new Vector3(0.4f, 1.38f, 0.4f));
+            GameObject wheel = Piece(valve, "Volant_Roue", "Wheel");
+            // The peg on the rim is the pointer: once per turn it is at the angle the Condition checks (90).
+            Box("Mark", station, new Vector3(0.82f, 1.2f, 2.62f), new Vector3(0.25f, 0.08f, 0.04f), s_Gold, collider: false);
 
             GameObject gate = Gate("Gate", station, 6f);
 
             ColliderEvent left = Zone("Valve Zone", station, new Vector3(0f, 0f, 1f), new Vector3(3f, 3f, 3f));
             AudioSource click = Speaker(wheel.transform, Vector3.zero, "Valve Click");
-            TurnWheel(left, "Q", Key.Q, wheel.transform, 30f, click);
+            TurnWheel(left, "Q", Key.Q, wheel.transform, -30f, click);
             var right = left.gameObject.AddComponent<ColliderEvent>();
             Setup(right);
-            TurnWheel(right, "E", Key.E, wheel.transform, -30f, click);
+            TurnWheel(right, "E", Key.E, wheel.transform, 30f, click);
             Prompt(left, "Q / E");
 
             ConditionWatcher open = Watcher("Valve Check", station);
@@ -638,8 +638,8 @@ namespace TIM.Whenever.Tools
                 ColliderEvent coin = Zone($"Coin {i + 1}", station, spots[i], new Vector3(1.2f, 2f, 1.2f));
                 coin.afterTrigger = AfterTrigger.SetInactive;
                 // Only for show: the zone is the trigger.
-                GameObject mesh = Primitive(PrimitiveType.Cylinder, "Coin Mesh", station, spots[i] + Vector3.up * (ZoneHeight * 0.5f), new Vector3(0.6f, 0.04f, 0.6f), s_Gold, false);
-                mesh.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                GameObject mesh = Model("Showcase Coin", "Coin Mesh", station, spots[i] + Vector3.up * (ZoneHeight * 0.5f));
+                Glow(mesh, "Showcase Pickup Gold", 0.5f);
                 mesh.transform.SetParent(coin.transform, true);
 
                 var add = Add<VariableAction>(coin, coin.Actions);
@@ -667,9 +667,9 @@ namespace TIM.Whenever.Tools
                 "A way opens only for a moment, so you have to be quick.",
                 "Press E on the button and run through.");
 
-            GameObject door = Gate("Door", station, 6.5f, s_Wood);
+            GameObject door = Gate("Door", station, 6.5f);
             Renderer[] bulbs = TimerBulbs(station, 6.5f, 5);
-            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+            PushButton(station, new Vector3(-2.5f, 0f, 1f));
 
             ColliderEvent zone = Zone("Button Zone", station, new Vector3(-2.5f, 0f, 0f), new Vector3(2.5f, 3f, 2.5f));
             zone.repeat = true; // counted from the end of the sequence, so two presses never overlap
@@ -716,16 +716,16 @@ namespace TIM.Whenever.Tools
                 "Something heavy has to stay on the plate to hold the door open.",
                 "Push the block onto it, or press E to drop a crate for 10 seconds.");
 
-            GameObject door = Gate("Door", station, 8f, s_Wood);
+            GameObject door = Gate("Door", station, 8f);
             Vector3 plateSpot = new Vector3(0.6f, 0f, 4.6f), blockSpot = new Vector3(0.6f, 0.42f, 1.4f);
             // flat and without a collider, so that the block slides onto it
             Box("Plate", station, plateSpot + new Vector3(0f, 0.025f, 0f), new Vector3(2.4f, 0.03f, 2.4f), s_Metal, collider: false);
             GameObject dropPoint = Make("Drop Point", station, plateSpot + Vector3.up * 4f);
-            Box("Button", station, new Vector3(-2.5f, 0.5f, 1f), new Vector3(0.6f, 1f, 0.6f), s_Gold);
+            PushButton(station, new Vector3(-2.5f, 0f, 1f));
 
-            // a little light of its own: its near face is turned away from the station's light
-            Material glow = Lit("Showcase Block", new Color(0.55f, 0.62f, 0.75f), emission: new Color(0.1f, 0.13f, 0.2f));
-            GameObject block = Box("Push Block", station, blockSpot, Vector3.one * 0.8f, glow);
+            GameObject block = Part("Showcase Crate", null, "Push Block", station, blockSpot);
+            Solid(block, Vector3.zero, Vector3.one * 0.8f);
+            Glow(block, "Showcase Pushed Wood", 0.22f); // its near face is turned away from the station's light
             var body = block.AddComponent<Rigidbody>();
             body.mass = 5f;
             body.linearDamping = 3f; // stops soon after you stop pushing
@@ -1022,16 +1022,18 @@ namespace TIM.Whenever.Tools
 
         private static GameObject GateFramePrefab()
         {
-            var frame = new GameObject("Showcase Gate Frame").transform;
-            Box("Post L", frame, new Vector3(-1.8f, 2f, 0f), new Vector3(0.6f, 4f, 0.6f), s_Stone);
-            Box("Post R", frame, new Vector3(1.8f, 2f, 0f), new Vector3(0.6f, 4f, 0.6f), s_Stone);
-            Box("Beam", frame, new Vector3(0f, 4.3f, 0f), new Vector3(4.2f, 0.6f, 0.6f), s_Stone);
-            return SavePrefab(frame.gameObject);
+            GameObject frame = Part("Showcase Gate", null, "Showcase Gate Frame", null, Vector3.zero);
+            frame.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // its carved face is the one you see
+            Solid(frame, new Vector3(-1.8f, 2f, 0f), new Vector3(0.6f, 4f, 1f));
+            Solid(frame, new Vector3(1.8f, 2f, 0f), new Vector3(0.6f, 4f, 1f));
+            Solid(frame, new Vector3(0f, 4.3f, 0f), new Vector3(4.2f, 0.6f, 0.9f));
+            return SavePrefab(frame);
         }
 
         private static GameObject DoorPrefab()
         {
-            GameObject door = Box("Showcase Door", null, Vector3.zero, new Vector3(3f, 3f, 0.3f), s_Metal);
+            GameObject door = Part("Showcase Gate", "Porte_Grille", "Showcase Door", null, Vector3.zero);
+            Solid(door, new Vector3(0f, 1.5f, 0f), new Vector3(3f, 3f, 0.3f));
             return SavePrefab(door);
         }
 
@@ -1193,8 +1195,8 @@ namespace TIM.Whenever.Tools
         private static Renderer[] TimerBulbs(Transform station, float z, int count)
         {
             const float spacing = 0.3f, size = 0.18f;
-            // the beam is 0.6 m deep and centred 4.3 m up: half of each bulb comes out of its front face
-            Transform row = Make("Timer", station, new Vector3(0f, 4.3f, z - 0.3f)).transform;
+            // the frame's cornice is 4.3 m up and its face 0.46 m in front: half of each bulb comes out of it
+            Transform row = Make("Timer", station, new Vector3(0f, 4.3f, z - 0.46f)).transform;
             return Enumerable.Range(0, count)
                 .Select(i => Primitive(PrimitiveType.Sphere, $"Bulb {i + 1}", row,
                     new Vector3((i - (count - 1) * 0.5f) * spacing, 0f, 0f), Vector3.one * size, s_TimerOff, false)
@@ -1279,6 +1281,98 @@ namespace TIM.Whenever.Tools
             return go;
         }
 
+        /// <summary>A hand-made model from Demo/Models. Its file is imported as a still object.</summary>
+        private static GameObject ModelAsset(string file)
+        {
+            string path = $"{s_Demo}/Models/{file}.fbx";
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null) throw new InvalidOperationException($"Missing {path}");
+
+            // No Animator, camera or light comes with it, and its mesh can be read by the hint's outline.
+            if (importer.animationType != ModelImporterAnimationType.None || importer.importAnimation
+                || importer.importCameras || importer.importLights || !importer.isReadable)
+            {
+                importer.animationType = ModelImporterAnimationType.None;
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.isReadable = true;
+                importer.SaveAndReimport();
+            }
+
+            return Load<GameObject>($"Models/{file}.fbx");
+        }
+
+        /// <summary>
+        /// A model placed as a child, with its own materials. It stays linked to its file, so a new export of
+        /// the file updates the scene.
+        /// </summary>
+        private static GameObject Model(string file, string name, Transform parent, Vector3 localPosition, float turn = 0f)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(ModelAsset(file), parent);
+            go.name = name;
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
+            return go;
+        }
+
+        /// <summary>One of a placed model's moving pieces, under an English name.</summary>
+        private static GameObject Piece(GameObject model, string inFile, string name)
+        {
+            Transform piece = model.transform.Find(inFile);
+            if (piece == null) throw new InvalidOperationException($"{model.name}: no {inFile} in the model");
+            piece.name = name;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(piece.gameObject);
+            return piece.gameObject;
+        }
+
+        /// <summary>
+        /// A new object showing one mesh of a model with its materials (the model's own, or a child of it), for
+        /// what has to be an object of its own. The mesh stays linked to the file.
+        /// </summary>
+        private static GameObject Part(string file, string inFile, string name, Transform parent, Vector3 localPosition)
+        {
+            Transform source = ModelAsset(file).transform;
+            if (inFile != null) source = source.Find(inFile);
+            GameObject go = Make(name, parent, localPosition);
+            go.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials;
+            return go;
+        }
+
+        private static void Solid(GameObject go, Vector3 center, Vector3 size)
+        {
+            var box = go.AddComponent<BoxCollider>();
+            box.center = center;
+            box.size = size;
+        }
+
+        /// <summary>
+        /// Little light reaches some faces: the object's materials are swapped for ones of the same colour
+        /// that glow a little by themselves (Materials/{name}, and {name} Light for the model's lighter one).
+        /// </summary>
+        private static void Glow(GameObject shown, string name, float strength)
+        {
+            foreach (MeshRenderer mesh in shown.GetComponentsInChildren<MeshRenderer>())
+            {
+                mesh.sharedMaterials = mesh.sharedMaterials
+                    .Select(m => Lit(m.name.EndsWith("Clair") ? $"{name} Light" : name, m.color, emission: m.color * strength))
+                    .ToArray();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(mesh);
+            }
+        }
+
+        /// <summary>A push button on its stand, 1 m high and solid; its red cap is the child Cap.</summary>
+        private static GameObject PushButton(Transform station, Vector3 spot)
+        {
+            GameObject button = Model("Showcase Button", "Button", station, spot);
+            Piece(button, "Bouton_Champignon", "Cap");
+            Solid(button, new Vector3(0f, 0.42f, 0f), new Vector3(0.6f, 0.84f, 0.6f)); // the stand; the cap needs none
+            return button;
+        }
+
         /// <summary>Two posts and a beam around a 3 m wide doorway at the given depth (a prefab).</summary>
         private static void GateFrame(Transform station, float z)
         {
@@ -1288,18 +1382,12 @@ namespace TIM.Whenever.Tools
         }
 
         /// <summary>A 3 m wide, 3 m high door in its frame (prefabs); the returned door is the part that moves.</summary>
-        private static GameObject Gate(string name, Transform station, float z, Material material = null)
+        private static GameObject Gate(string name, Transform station, float z)
         {
             GateFrame(station, z);
             var door = (GameObject)PrefabUtility.InstantiatePrefab(s_DoorPrefab, station);
             door.name = name;
-            door.transform.localPosition = new Vector3(0f, 1.5f, z);
-            if (material != null)
-            {
-                var renderer = door.GetComponent<Renderer>();
-                renderer.sharedMaterial = material;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
-            }
+            door.transform.localPosition = new Vector3(0f, 0f, z);
 
             return door;
         }
@@ -1754,10 +1842,8 @@ namespace TIM.Whenever.Tools
         private static GameObject BallPrefab()
         {
             string path = $"{s_Demo}/Prefabs/Showcase Ball.prefab";
-            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            temp.name = "Showcase Ball";
-            temp.transform.localScale = Vector3.one * 0.4f;
-            temp.GetComponent<Renderer>().sharedMaterial = s_Gold;
+            GameObject temp = Part("Showcase Cannonball", null, "Showcase Ball", null, Vector3.zero);
+            temp.AddComponent<SphereCollider>().radius = 0.13f;
             var body = temp.AddComponent<Rigidbody>();
             body.useGravity = false; // a straight shot
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
@@ -1768,10 +1854,9 @@ namespace TIM.Whenever.Tools
         private static GameObject CratePrefab()
         {
             string path = $"{s_Demo}/Prefabs/Showcase Crate.prefab";
-            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            temp.name = "Showcase Crate";
-            temp.transform.localScale = Vector3.one * 0.7f;
-            temp.GetComponent<Renderer>().sharedMaterial = s_Wood;
+            GameObject temp = Part("Showcase Crate", null, "Showcase Crate", null, Vector3.zero);
+            temp.transform.localScale = Vector3.one * 0.875f; // 0.7 m
+            Solid(temp, Vector3.zero, Vector3.one * 0.8f);
             temp.AddComponent<Rigidbody>().mass = 2f;
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
             Object.DestroyImmediate(temp);
