@@ -26,7 +26,7 @@ namespace TIM.Whenever.ShowcaseTests
         private static readonly string[] Names =
         {
             "Automatic Door", "Switch", "Locked Door", "Coins", "Hold The Lever", "Timed Door", "Teleporter", "Pressure Plate",
-            "Don't Look Away", "Lava And Checkpoint", "Password", "Valve Puzzle", "Jump Pad", "Cannon",
+            "Don't Look Away", "Lava And Checkpoint", "Password", "Valve Puzzle", "Jump Pad", "Cannon", "Loot Chest",
         };
 
         private Keyboard m_Keyboard;
@@ -287,6 +287,7 @@ namespace TIM.Whenever.ShowcaseTests
                 ("Hold The Lever/Lever Zone", "Prompt Hold E"), ("Timed Door/Button Zone", "Prompt Press E"),
                 ("Pressure Plate/Button Zone", "Prompt Press E"), ("Valve Puzzle/Valve Zone", "Prompt Q E"),
                 ("Jump Pad/Button Zone", "Prompt Press E"), ("Cannon/Button Zone", "Prompt Press E"),
+                ("Loot Chest/Chest Zone", "Prompt Press E"),
             };
             Transform hud = GameObject.Find("HUD").transform;
             foreach (var (zone, prompt) in zones)
@@ -324,7 +325,7 @@ namespace TIM.Whenever.ShowcaseTests
         public IEnumerator HowToPad_ShowsTheIdeaAndTheStepsWhileYouStandOnIt()
         {
             Transform panels = GameObject.Find("HUD").transform.Find("How To");
-            Assert.AreEqual(14, panels.childCount);
+            Assert.AreEqual(15, panels.childCount);
             foreach (Transform panel in panels) Assert.IsFalse(panel.gameObject.activeSelf, $"{panel.name} open at the start");
 
             var two = new[] { "Switch", "Locked Door", "Pressure Plate", "Lava And Checkpoint" };
@@ -380,6 +381,45 @@ namespace TIM.Whenever.ShowcaseTests
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(card);
             yield return null;
             Assert.That(card.rect.height, Is.InRange(250f, 950f), "the text doesn't fit the screen");
+        }
+
+        [UnityTest]
+        public IEnumerator LootChest_GivesOnePrizeEachTimeThenCloses()
+        {
+            Transform prizes = Station("Loot Chest").Find("Prizes"), lid = Find("Loot Chest/Chest/Lid");
+            Quaternion shut = lid.rotation;
+            var names = new[] { "Coin", "Key", "Trap" };
+            var runs = new int[3];
+            for (int i = 0; i < 3; i++)
+            {
+                int prize = i;
+                var watcher = prizes.Find(names[i]).GetComponent<ConditionWatcher>();
+                var counter = watcher.gameObject.AddComponent<InvokeEventsAction>(); // the prize is off: nothing runs yet
+                counter.Events.AddListener(() => runs[prize]++);
+                watcher.Actions.Add(counter);
+            }
+
+            int Shown() => prizes.Cast<Transform>().Count(p => p.gameObject.activeSelf);
+            Assert.AreEqual(0, Shown(), "a prize shows before the chest is opened");
+
+            yield return EnterZone("Loot Chest/Chest Zone");
+            Assert.IsTrue(GameObject.Find("HUD").transform.Find("Prompt Press E").gameObject.activeSelf, "no prompt");
+
+            Random.InitState(7);
+            for (int draw = 1; draw <= 4; draw++)
+            {
+                yield return Press(Key.E);
+                yield return new WaitForSeconds(0.6f);
+                Assert.AreEqual(1, Shown(), $"draw {draw}: not one prize");
+                Assert.Greater(Quaternion.Angle(shut, lid.rotation), 80f, "the lid stayed shut");
+                Assert.AreEqual(draw, runs.Sum(), $"draw {draw}: the prize didn't do its thing");
+
+                yield return new WaitForSeconds(2.8f);
+                Assert.AreEqual(0, Shown(), "the prize stayed");
+                Assert.Less(Quaternion.Angle(shut, lid.rotation), 2f, "the lid stayed open");
+            }
+
+            Assert.Greater(runs.Count(n => n > 0), 1, "always the same prize");
         }
 
         [UnityTest]
@@ -595,7 +635,7 @@ namespace TIM.Whenever.ShowcaseTests
                 }
             }
 
-            Assert.AreEqual(14, floors);
+            Assert.AreEqual(15, floors);
         }
 
         [UnityTest]

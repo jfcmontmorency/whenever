@@ -1,4 +1,4 @@
-// Plays the Demo scene's examples (built with the Demo Station prefab, see DemoSeries.cs).
+// Plays the Demo scene's examples (built with the Demo Station prefab).
 // Same setup as ShowcaseTests: copy this folder into the project's Assets, then run the Play Mode tests.
 
 using System.Collections;
@@ -181,6 +181,28 @@ namespace TIM.Whenever.ShowcaseTests
             yield return Teleport(pad.transform.position + Vector3.back * 6f);
             yield return new WaitForSeconds(0.3f);
             Assert.AreEqual(original, renderer.sharedMaterial, "the box didn't go back after the Player left");
+        }
+
+        [UnityTest]
+        public IEnumerator RandomPick_ShowsOneShapeEachTimeYouStepOn()
+        {
+            Transform station = Find("Examples/Random Pick");
+            var shapes = new[] { "Target", "Sphere", "Capsule" }.Select(n => station.Find(n).gameObject).ToArray();
+            Vector3 pad = station.Find("Trigger Zone 3D").position;
+            var seen = new HashSet<GameObject>();
+
+            Random.InitState(3);
+            for (int visit = 0; visit < 12; visit++)
+            {
+                yield return Teleport(pad);
+                yield return new WaitForSeconds(0.1f);
+                Assert.AreEqual(1, shapes.Count(s => s.activeSelf), $"visit {visit}: not one shape");
+                seen.Add(shapes.First(s => s.activeSelf));
+                yield return Teleport(pad + Vector3.back * 6f);
+                yield return new WaitForSeconds(0.1f);
+            }
+
+            Assert.Greater(seen.Count, 1, "always the same shape");
         }
 
         [UnityTest]

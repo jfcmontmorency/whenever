@@ -12,14 +12,15 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   letting go sets it back to zero), Instantiate Prefab launches the bullets, bombs and pipes with a Velocity and a
   Lifetime, Collider Events catch goals and hits, Condition Watchers hold the rules, and Variables keep the state and
   the score. Open the Rules object of a scene to read them one by one.
-- **Showcase** - fourteen game mechanics built from those pieces, without code. The simplest are at the front and the
+- **Showcase** - fifteen game mechanics built from those pieces, without code. The simplest are at the front and the
   most elaborate at the back:
   - doors in several flavours (one that opens as you walk up, one on a timer, one held open by a weight on a pressure
     plate, a locked door and its key), a switch that shows it can be used and lights torches, and a teleporter;
   - things to collect or hold (coins, a lever to hold with a highlight);
   - dangers and puzzles (lava with health on screen and a checkpoint, a statue that moves while you don't look, a
     password to type, a valve to line up);
-  - a jump pad and a cannon.
+  - a jump pad and a cannon;
+  - a loot chest that gives a random prize.
 
   A HUD in the corner always shows your health, your coins, the key and the checkpoint. It also says which key to
   press when you stand where one is expected.

@@ -50,6 +50,58 @@ a Distance that can never be true - shows a yellow warning under its fields, or 
 header while it's folded (hover it for the message). With **Debug > Log** on **Everything**, a Condition
 that isn't met also gives that reason in the Console, e.g. `Distance: no (Other is empty)`.
 
+## Picking at random
+
+**Random Pick** turns on one object of its list and turns the others off. Each object has a **Weight**, and one with
+twice the Weight of another comes up twice as often. The Inspector shows the chance that gives. A Weight of 0 never
+comes up.
+
+What happens next belongs to the object that was picked, so no Variable is needed. A chest that gives a surprise
+is built like this.
+
+```
+Chest        a Trigger Zone with an Input Condition and Random Pick
+├─ Gold      weight 70
+├─ Potion    weight 25
+└─ Trap      weight 5
+```
+
+1. Turn the three children off, and list them in **Random Pick**.
+2. Give each child a **Condition Watcher** with no Condition. Its Actions run as soon as the child is turned on, so
+   put there what this prize does (play a sound, add coins, take health away).
+3. Set the zone's **After Trigger** to **Set Inactive** if the chest opens only once.
+
+Every copy of the chest prefab draws for itself. When the same object is picked again, it is turned off and on, so
+its Watcher runs again. The same Action can also show one of several models, or make something appear at one of
+several places.
+
+A list shouldn't contain the object that holds the Action, or one of its parents, since turning it off would switch
+off the zone.
+
+## Moving an object while a key is held
+
+A block that moves as long as **F** is down and stops when it is let go needs no script. Give the block a
+**Rigidbody**, tick **Freeze Rotation** in its Constraints so that it doesn't tumble, and add a **Condition
+Watcher** with these settings.
+
+| Setting | Value |
+|---|---|
+| Condition | **Input**, key **F**, **Trigger On: Held** |
+| After Trigger | **Execute Exit Actions** |
+| Repeat | on, with a Repeat Interval of 0.01 |
+| Actions | **Rigidbody**, Velocity **Set** to (0, 0, 2) |
+| Exit Actions | **Rigidbody**, Velocity **Set** to (0, 0, 0) |
+
+The velocity is in metres per second, so this block moves 2 m every second. **Repeat** gives it its speed again after
+a bump. Untick **Use Gravity** in both Actions if the block shouldn't fall, since a Rigidbody Action always applies
+that box. The block stops against walls, which a **Transform** Action would move it through.
+
+To make **F** work only near the block, add a **Distance** Condition between the player and the block. A zone is
+less suited here, because letting go of the key inside a zone doesn't run its Exit Actions. They run when the
+object leaves.
+
+The Pong game in the Demo sample moves its paddles this way.
+
 ## Running Actions one after another
 
 By default, every Action in the list starts at the same moment, top to bottom. To space them out in time,

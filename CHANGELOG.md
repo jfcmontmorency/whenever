@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.34.0]
+
+### Added
+
+- **Random Pick** Action: turns on one object of a list, chosen at random by Weight, and turns the others off. A
+  chest, a random reward or a random spot needs no Variable, and every copy of a prefab draws for itself.
+- **Samples**: a Random Pick station in the Demo, and a Loot Chest, the fifteenth station of the Showcase.
+
+### Changed
+
+- A **Condition Watcher** that is turned off and on again starts fresh, so its Actions run again if its Conditions
+  are still met.
+- **Showcase**: the stations are set in three rows of five, under the same sky and on the same ground as the Demo,
+  with new lighting.
+- **Documentation**: a recipe to move an object while a key is held, with no script.
+
 ## [0.33.0]
 
 ### Changed

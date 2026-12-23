@@ -27,6 +27,13 @@ namespace TIM.Whenever
             BeginChecking();
         }
 
+        // Turned off and on again (a Random Pick drawing it a second time, say), a Watcher starts fresh.
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            m_WaitingForConditionsToClear = false;
+        }
+
         protected override void Update()
         {
             if (m_WaitingForConditionsToClear)

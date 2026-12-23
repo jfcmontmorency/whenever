@@ -74,6 +74,7 @@ Combine them with **And / Or**, and flip one with **Not**.
 | **Audio** | Plays or stops an Audio Source. |
 | **Material** | Replaces, adds or restores a material. |
 | **GameObject** | Enables, disables, toggles or destroys an object. |
+| **Random Pick** | Turns on one object of a list, chosen at random. |
 | **Component** | Enables, disables or toggles one component. |
 | **Instantiate Prefab** | Creates an object, with a velocity and a lifetime if needed. |
 | **Rigidbody** | Changes a body's settings or velocity. |

@@ -42,6 +42,7 @@ namespace TIM.Whenever.Editor
             Register(typeof(InstantiatePrefabAction), InstantiatePrefabActionDrawer.Draw, InstantiatePrefabActionDrawer.GetHeight);
             Register(typeof(RotationCondition), RotationConditionDrawer.Draw, RotationConditionDrawer.GetHeight);
             Register(typeof(DistanceCondition), DistanceConditionDrawer.Draw, DistanceConditionDrawer.GetHeight);
+            Register(typeof(RandomPickAction), RandomPickActionDrawer.Draw, RandomPickActionDrawer.GetHeight);
         }
 
         public static void Register(Type type, Action<Rect, SerializedObject> draw, Func<SerializedObject, float> getHeight)

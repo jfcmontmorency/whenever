@@ -22,6 +22,62 @@ namespace TIM.Whenever.Tests
 
         // Two moves on the same object at once: whichever ends first, the Rigidbody must stay kinematic
         // until the last one is done, then go back to how it was (0.16.2).
+        private RandomPickAction AddPick(GameObject owner, params (GameObject target, float weight)[] choices)
+        {
+            var pick = owner.AddComponent<RandomPickAction>();
+            foreach (var (target, weight) in choices)
+            {
+                pick.choices.Add(new RandomPickAction.Choice { target = target, weight = weight });
+            }
+
+            return pick;
+        }
+
+        [Test]
+        public void RandomPick_TurnsOnOneObject_AsOftenAsItsWeightSays()
+        {
+            Random.InitState(1234);
+            GameObject common = Make("Common"), rare = Make("Rare"), never = Make("Never");
+            never.SetActive(true);
+            RandomPickAction pick = AddPick(Make("Owner"), (common, 4f), (rare, 1f), (never, 0f), (null, 3f));
+
+            int commons = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                pick.Execute();
+                Assert.AreNotEqual(common.activeSelf, rare.activeSelf, "exactly one");
+                Assert.IsFalse(never.activeSelf, "a Weight of 0 came up");
+                if (common.activeSelf) commons++;
+            }
+
+            Assert.That(commons, Is.InRange(750, 850), "4 to 1 should be about 800 in 1000");
+        }
+
+        [Test]
+        public void RandomPick_WithNothingToPick_LeavesTheObjectsAlone()
+        {
+            GameObject cube = Make("Cube");
+            AddPick(Make("Owner"), (cube, 0f)).Execute();
+            Assert.IsTrue(cube.activeSelf);
+        }
+
+        // The chest: what was drawn does its own thing, and again when it is drawn again.
+        [UnityTest]
+        public IEnumerator RandomPick_ThePickedObjectsWatcherRunsEveryTime()
+        {
+            ConditionWatcher prize = MakeWatcher();
+            Counter given = AddCounter(prize.gameObject, prize.Actions);
+            prize.gameObject.SetActive(false);
+            RandomPickAction pick = AddPick(Make("Owner"), (prize.gameObject, 1f));
+
+            for (int draw = 1; draw <= 3; draw++)
+            {
+                pick.Execute();
+                yield return Settle();
+                Assert.AreEqual(draw, given.Count, $"draw {draw}");
+            }
+        }
+
         [UnityTest]
         public IEnumerator Transform_OverlappingMoves_RestoreTheRigidbody_ShortOneFirst()
         {
