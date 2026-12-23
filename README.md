@@ -30,8 +30,8 @@ Rigidbody). 2D isn't supported. The Built-in Render Pipeline and HDRP aren't sup
    enable the new Input System, accept - the **Input** Condition reads it (**Project Settings > Player > Active Input
    Handling**: *Input System Package* or *Both*).
 3. To try the examples, open the package's page in the Package Manager and import **Demo** from its **Samples**
-   tab. It has walkable scenes with one station per feature, a Showcase of fourteen game mechanics and three small
-   games. Their signs use TextMesh Pro, so if Unity offers to import the **TMP Essential Resources**, accept (or use **Window >
+   tab. It has walkable scenes with one station per feature and a Showcase of fifteen game mechanics.
+   Their signs use TextMesh Pro, so if Unity offers to import the **TMP Essential Resources**, accept (or use **Window >
    TextMeshPro > Import TMP Essential Resources**).
 
 ## Quick start
@@ -98,7 +98,7 @@ Missing something? An [Action or a Condition of your own](Documentation~/writing
 - [Variables](Documentation~/variables.md) - shared values, saving, events.
 - [Highlighting with an outline](Documentation~/highlighting.md) - the Hint Effect shader.
 - [Writing your own](Documentation~/writing-your-own.md) - Actions and Conditions in C#.
-- [Samples](Documentation~/samples.md) - Demo, Games, Showcase.
+- [Samples](Documentation~/samples.md) - Demo, Showcase.
 - [Gotchas](Documentation~/gotchas.md) - easy things to trip over.
 - [Tests](Documentation~/tests.md) - running the package's tests.
 

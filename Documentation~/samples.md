@@ -1,17 +1,12 @@
 # Samples
 
-Import **Demo** from this package's page in the Package Manager window. It has two walkable scenes, and a `Games` folder with three more:
+Import **Demo** from this package's page in the Package Manager window. It has two walkable scenes:
 
 - **Demo** - one street, 5 m per column, with a station on each side facing the other, in this order: **Actions**
   (one station per Action), **Conditions** (one per Condition, plus the Or Operator and the Hint Material),
   **Options** (Repeat, Trigger For, After Trigger, Hold Time, Required Tags), **Variables** (Set Variable and Variable, with a HUD
   showing the variable) and **Watchers** (Condition Watchers, with no zone and no collider). Each sign has a
   coloured tag for the concept it shows, a description, and what to do when something is needed.
-- **Games** - Pong, Flappy and Invaders, in 2.5D, with 3D physics and a perspective camera. They are complete small games, with a score, a game over and a restart, made of Unity and Whenever
-  components only, with no game script. The keyboard moves and shoots (a held key sets a Velocity, and
-  letting go sets it back to zero), Instantiate Prefab launches the bullets, bombs and pipes with a Velocity and a
-  Lifetime, Collider Events catch goals and hits, Condition Watchers hold the rules, and Variables keep the state and
-  the score. Open the Rules object of a scene to read them one by one.
 - **Showcase** - fifteen game mechanics built from those pieces, without code. The simplest are at the front and the
   most elaborate at the back:
   - doors in several flavours (one that opens as you walk up, one on a timer, one held open by a weight on a pressure

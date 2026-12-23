@@ -3,6 +3,12 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.35.0]
+
+### Removed
+
+- **Samples**: the three small games (Pong, Flappy and Invaders). The Demo sample keeps its two walkable scenes.
+
 ## [0.34.0]
 
 ### Added

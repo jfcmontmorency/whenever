@@ -100,8 +100,6 @@ To make **F** work only near the block, add a **Distance** Condition between the
 less suited here, because letting go of the key inside a zone doesn't run its Exit Actions. They run when the
 object leaves.
 
-The Pong game in the Demo sample moves its paddles this way.
-
 ## Running Actions one after another
 
 By default, every Action in the list starts at the same moment, top to bottom. To space them out in time,

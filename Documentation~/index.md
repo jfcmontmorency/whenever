@@ -7,7 +7,7 @@
 - [Variables](variables.md) - shared values, saving, events.
 - [Highlighting with an outline](highlighting.md) - the Hint Effect shader.
 - [Writing your own](writing-your-own.md) - Actions and Conditions in C#.
-- [Samples](samples.md) - Demo, Games, Showcase.
+- [Samples](samples.md) - Demo, Showcase.
 - [Gotchas](gotchas.md) - easy things to trip over.
 - [Tests](tests.md) - running the package's tests.
 
