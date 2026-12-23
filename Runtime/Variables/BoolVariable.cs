@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     [CreateAssetMenu(menuName = "Whenever/Variables/Bool Variable", fileName = "New Bool Variable")]
     public sealed class BoolVariable : VariableBase<bool>

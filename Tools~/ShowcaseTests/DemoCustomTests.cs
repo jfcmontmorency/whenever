@@ -5,11 +5,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using TIM.Whenever.Samples;
+using JFCartier.Whenever.Samples;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace TIM.Whenever.ShowcaseTests
+namespace JFCartier.Whenever.ShowcaseTests
 {
     public class DemoCustomTests
     {

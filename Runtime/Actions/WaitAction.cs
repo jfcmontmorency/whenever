@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Pauses the Action list. Everything above a Wait runs first; the Actions below it only run once the

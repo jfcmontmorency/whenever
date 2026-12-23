@@ -1,8 +1,8 @@
-using TIM.Whenever;
+using JFCartier.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor.Drawers
+namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// One row per object (the object, its Weight and the chance that gives), and a button to add one. A new row

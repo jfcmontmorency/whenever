@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Checks a keyboard key directly (no setup needed), or an Input Action from an Input Actions asset

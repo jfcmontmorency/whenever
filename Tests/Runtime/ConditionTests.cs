@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace TIM.Whenever.Tests
+namespace JFCartier.Whenever.Tests
 {
     /// <summary>Conditions checked on their own.</summary>
     public class ConditionTests : WheneverTestBase

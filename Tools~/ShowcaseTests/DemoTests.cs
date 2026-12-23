@@ -15,7 +15,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 #endif
 
-namespace TIM.Whenever.ShowcaseTests
+namespace JFCartier.Whenever.ShowcaseTests
 {
     public class DemoTests
     {

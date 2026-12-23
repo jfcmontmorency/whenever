@@ -1,9 +1,9 @@
 using System.Linq;
-using TIM.Whenever.Editor;
-using TIM.Whenever.Tests;
+using JFCartier.Whenever.Editor;
+using JFCartier.Whenever.Tests;
 using NUnit.Framework;
 
-namespace TIM.Whenever.Tests.Editor
+namespace JFCartier.Whenever.Tests.Editor
 {
     /// <summary>
     /// The "Add Action" / "Add Condition" lists come from TypeCache: an element written in another assembly shows

@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("TIM.Whenever.Editor.Tests")]
+[assembly: InternalsVisibleTo("JFCartier.Whenever.Editor.Tests")]

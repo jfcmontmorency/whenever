@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace TIM.Whenever.Samples
+namespace JFCartier.Whenever.Samples
 {
     /// <summary>
     /// An Action of your own: shakes a Transform for a while, then puts it back where it was - a door that rattles,

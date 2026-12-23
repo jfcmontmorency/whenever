@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Continuously checks its Conditions from the moment the scene starts - no zone, no Collider needed.

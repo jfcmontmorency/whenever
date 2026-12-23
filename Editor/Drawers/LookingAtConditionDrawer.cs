@@ -1,8 +1,8 @@
-using TIM.Whenever;
+using JFCartier.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor.Drawers
+namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Clearer labels than the raw field names, and hides Obstacle Layers unless Check For Obstacles is on.

@@ -1,4 +1,4 @@
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Relates a condition to the previous condition in the list. Ignored on the first condition.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Takes physics out of the way while Transform Actions move an object - a Rigidbody made kinematic, a

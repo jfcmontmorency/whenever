@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Calls one or more functions, using Unity's native Event system (the same one behind a Button's

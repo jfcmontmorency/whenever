@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Instantiates a prefab.

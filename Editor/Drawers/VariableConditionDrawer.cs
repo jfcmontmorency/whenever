@@ -1,9 +1,9 @@
-using TIM.Whenever;
-using TIM.Whenever.Editor;
+using JFCartier.Whenever;
+using JFCartier.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor.Drawers
+namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Hides Operator/Threshold until a Variable is picked (their meaning depends on its type). Bool gets

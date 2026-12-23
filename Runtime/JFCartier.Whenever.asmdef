@@ -1,5 +1,5 @@
 {
-    "name": "TIM.Whenever",
+    "name": "JFCartier.Whenever",
     "rootNamespace": "",
     "references": [
         "Unity.InputSystem",

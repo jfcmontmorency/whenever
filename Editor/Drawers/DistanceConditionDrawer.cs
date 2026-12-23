@@ -1,9 +1,9 @@
-using TIM.Whenever;
-using TIM.Whenever.Editor;
+using JFCartier.Whenever;
+using JFCartier.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor.Drawers
+namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Target Mode only shows when the owner has a Collider Event (Condition Watcher has no entering

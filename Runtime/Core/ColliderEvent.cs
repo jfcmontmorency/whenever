@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Attach any native Collider (mark it "Is Trigger") to a GameObject alongside this component to build

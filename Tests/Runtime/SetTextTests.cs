@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
-namespace TIM.Whenever.Tests
+namespace JFCartier.Whenever.Tests
 {
     public class SetTextTests : WheneverTestBase
     {

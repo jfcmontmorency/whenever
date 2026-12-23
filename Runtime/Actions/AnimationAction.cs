@@ -3,7 +3,7 @@ using UnityEngine.Serialization;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Plays a clip on an Animator, drives one of its Controller's parameters (Trigger, Bool, Int, Float),

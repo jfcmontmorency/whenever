@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace TIM.Whenever.Tests
+namespace JFCartier.Whenever.Tests
 {
     /// <summary>Actions and Conditions on their own, run directly rather than through a zone.</summary>
     public class ActionTests : WheneverTestBase

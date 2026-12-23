@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     [CreateAssetMenu(menuName = "Whenever/Variables/Float Variable", fileName = "New Float Variable")]
     public sealed class FloatVariable : VariableBase<float>

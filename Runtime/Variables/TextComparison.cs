@@ -1,4 +1,4 @@
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Used instead of ComparisonOperator for text: "Greater Than"/"Less Than" (alphabetical ordering)

@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace TIM.Whenever.Samples
+namespace JFCartier.Whenever.Samples
 {
     /// <summary>
     /// The sign above a Demo station: a small coloured tag naming the concept (Action, Condition, ...)

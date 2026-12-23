@@ -1,8 +1,8 @@
 {
-    "name": "TIM.Whenever.Demo.Custom",
-    "rootNamespace": "TIM.Whenever.Samples",
+    "name": "JFCartier.Whenever.Demo.Custom",
+    "rootNamespace": "JFCartier.Whenever.Samples",
     "references": [
-        "TIM.Whenever"
+        "JFCartier.Whenever"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

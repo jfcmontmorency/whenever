@@ -1036,7 +1036,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 11400000, guid: 58f6b0134a698467ebd58ce108f40e24, type: 2}
-        m_TargetAssemblyTypeName: TIM.Whenever.VariableBase`1[[System.String, mscorlib
+        m_TargetAssemblyTypeName: JFCartier.Whenever.VariableBase`1[[System.String, mscorlib
         m_MethodName: set_RuntimeValue
         m_Mode: 0
         m_Arguments:
@@ -16023,7 +16023,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 1704234866}
   operation: 1
@@ -16038,7 +16038,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 1704234866}
   operation: 0
@@ -16053,7 +16053,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a92f28de6ef04b69ab05194dfd044ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ColliderEvent
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ColliderEvent
   label: Prompt
   conditions: []
   actions:
@@ -16087,7 +16087,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 873a92953f85f46ff828089ce0e82b46, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.TransformAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.TransformAction
   targetMode: 1
   target: {fileID: 469176304}
   modifyPosition: 0
@@ -16139,7 +16139,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 779067304}
   operation: 1
@@ -16154,7 +16154,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 874323021}
   operation: 1
@@ -16169,7 +16169,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 1780535892}
   operation: 1
@@ -16184,7 +16184,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d99b9d40add047cbb1a2801407add4fc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.WaitAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.WaitAction
   mode: 0
   seconds: 2
 --- !u!114 &717144207
@@ -16198,7 +16198,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6b0ea92f26e88451ba0fbaf650e74094, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.RandomPickAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.RandomPickAction
   choices:
   - target: {fileID: 1780535892}
     weight: 5
@@ -16217,7 +16217,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f247ad078a38435b9e19cb43acc693d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AudioAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AudioAction
   target: {fileID: 357166912}
   operation: 0
 --- !u!114 &717144209
@@ -16231,7 +16231,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 873a92953f85f46ff828089ce0e82b46, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.TransformAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.TransformAction
   targetMode: 1
   target: {fileID: 469176304}
   modifyPosition: 0
@@ -16283,7 +16283,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d3b5d98702ef49c6b82d0ca919ee87f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InputCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InputCondition
   Operator: 0
   Invert: 0
   source: 0
@@ -16301,7 +16301,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a92f28de6ef04b69ab05194dfd044ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ColliderEvent
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ColliderEvent
   label: Open
   conditions:
   - {fileID: 717144210}
@@ -17383,7 +17383,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f247ad078a38435b9e19cb43acc693d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AudioAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AudioAction
   target: {fileID: 146309019}
   operation: 0
 --- !u!114 &779067307
@@ -17397,7 +17397,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions: []
   actions:
@@ -18891,7 +18891,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f247ad078a38435b9e19cb43acc693d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AudioAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AudioAction
   target: {fileID: 2131943932}
   operation: 0
 --- !u!114 &874323023
@@ -18905,7 +18905,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions: []
   actions:
@@ -19404,7 +19404,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 140034797}
   operation: 1
@@ -19419,7 +19419,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 140034797}
   operation: 0
@@ -35244,7 +35244,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f247ad078a38435b9e19cb43acc693d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AudioAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AudioAction
   target: {fileID: 39189459}
   operation: 0
 --- !u!114 &1780535894
@@ -35258,7 +35258,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions: []
   actions:

@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor
+namespace JFCartier.Whenever.Editor
 {
     /// <summary>
     /// Stacks fields vertically inside a fixed Rect without GUILayout. GUILayout.BeginArea nested inside

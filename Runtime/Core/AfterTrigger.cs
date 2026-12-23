@@ -1,4 +1,4 @@
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// What happens to this GameObject after the Actions have run.

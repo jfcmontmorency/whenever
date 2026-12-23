@@ -19,7 +19,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-namespace TIM.Whenever.ShowcaseTests
+namespace JFCartier.Whenever.ShowcaseTests
 {
     public class ShowcaseTests
     {

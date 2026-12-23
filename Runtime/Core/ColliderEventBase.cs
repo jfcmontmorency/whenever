@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Shared logic for ColliderEvent (zone-based) and ConditionWatcher (always-on). Holds the ordered

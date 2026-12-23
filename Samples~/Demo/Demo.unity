@@ -322,7 +322,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 18176003}
   mode: 0
@@ -338,7 +338,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e85422a490ae14038bbacf9a01a32a13, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.LookingAtCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.LookingAtCondition
   Operator: 0
   Invert: 1
   targetCamera: {fileID: 447793400}
@@ -638,7 +638,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 873a92953f85f46ff828089ce0e82b46, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.TransformAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.TransformAction
   targetMode: 1
   target: {fileID: 87106933}
   modifyPosition: 0
@@ -941,7 +941,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7fa124eb4d214ed493408314d53986b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AnimationAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AnimationAction
   targetMode: 1
   target: {fileID: 138435137}
   effect: 5
@@ -984,7 +984,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd0c754cc99124f38ab5db2bb7662305, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.RotationCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.RotationCondition
   Operator: 0
   Invert: 0
   target: {fileID: 138435135}
@@ -1004,7 +1004,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 138435134}
   mode: 0
@@ -1868,7 +1868,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd2539c1a705247439d369eeb7e6769c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.SceneAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.SceneAction
   operation: 0
   sceneAsset: {fileID: 102900000, guid: 5838ade744bdc4a778d7f8d28024ce41, type: 3}
   scenePath: Assets/Samples/Whenever/Demo/Demo.unity
@@ -2069,7 +2069,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5cb0b2e4db3914a34a15cb09609b0f5a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.RigidbodyAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.RigidbodyAction
   targetMode: 1
   target: {fileID: 393613998}
   modifyMass: 1
@@ -2553,7 +2553,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 707109206cc314851bda5b634d031676, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TIM.Whenever.Samples.PlayerMovement
+  m_EditorClassIdentifier: Assembly-CSharp::JFCartier.Whenever.Samples.PlayerMovement
   moveSpeed: 5
   sprintMultiplier: 2
   gravity: -9.81
@@ -2706,7 +2706,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d3b5d98702ef49c6b82d0ca919ee87f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InputCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InputCondition
   Operator: 0
   Invert: 0
   source: 0
@@ -2740,7 +2740,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1339408630}
   mode: 0
@@ -2756,7 +2756,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions:
   - {fileID: 548198681}
@@ -2789,7 +2789,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1339408630}
   mode: 0
@@ -2805,7 +2805,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -2864,7 +2864,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 0
   targetRenderer: {fileID: 0}
   mode: 0
@@ -2880,7 +2880,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a92f28de6ef04b69ab05194dfd044ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ColliderEvent
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ColliderEvent
   label: 
   conditions: []
   actions:
@@ -3196,7 +3196,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 609530572}
   mode: 0
@@ -3212,7 +3212,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0183e1223caa344b88c3a559a81a7865, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.DistanceCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.DistanceCondition
   Operator: 0
   Invert: 0
   targetMode: 1
@@ -3489,7 +3489,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76b72530ebdb347f183b4a6e502bd4e6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableAction
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
   valueMode: 0
   floatValue: 0
@@ -3558,7 +3558,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 0
   targetRenderer: {fileID: 0}
   mode: 0
@@ -3574,7 +3574,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a92f28de6ef04b69ab05194dfd044ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ColliderEvent
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ColliderEvent
   label: 
   conditions: []
   actions:
@@ -4086,7 +4086,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 801606149}
   mode: 0
@@ -4102,7 +4102,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d3b5d98702ef49c6b82d0ca919ee87f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InputCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InputCondition
   Operator: 0
   Invert: 0
   source: 0
@@ -4409,7 +4409,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76b72530ebdb347f183b4a6e502bd4e6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableAction
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
   valueMode: 0
   floatValue: 0
@@ -4644,7 +4644,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 344472752}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -4662,7 +4662,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 1880434695}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -4680,7 +4680,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 1318424263}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -4698,7 +4698,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 1980990477}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -4716,7 +4716,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 590062374}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -4734,7 +4734,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 1455743746}
   prefab: {fileID: 5668904878674291328, guid: fd92d0767babf49e58ae735b381f6a19, type: 3}
@@ -5098,7 +5098,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0183e1223caa344b88c3a559a81a7865, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.DistanceCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.DistanceCondition
   Operator: 0
   Invert: 0
   targetMode: 1
@@ -5133,7 +5133,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 334871528}
   mode: 0
@@ -5149,7 +5149,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions:
   - {fileID: 1092579224}
@@ -5182,7 +5182,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 334871528}
   mode: 0
@@ -5198,7 +5198,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -5374,7 +5374,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7fa124eb4d214ed493408314d53986b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AnimationAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AnimationAction
   targetMode: 1
   target: {fileID: 1121741170}
   effect: 0
@@ -5562,7 +5562,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 0
   targetRenderer: {fileID: 0}
   mode: 0
@@ -5578,7 +5578,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1149568404}
   mode: 0
@@ -6197,12 +6197,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 021ce74f3be9f4ad2aeff0a1bcb9115d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InvokeEventsAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InvokeEventsAction
   Events:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1217635019}
-        m_TargetAssemblyTypeName: TIM.Whenever.Samples.CubeStackSpawner, Assembly-CSharp
+        m_TargetAssemblyTypeName: JFCartier.Whenever.Samples.CubeStackSpawner, Assembly-CSharp
         m_MethodName: SpawnStack
         m_Mode: 1
         m_Arguments:
@@ -6224,7 +6224,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 138ecad005dcf47109dd719092338c56, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TIM.Whenever.Samples.CubeStackSpawner
+  m_EditorClassIdentifier: Assembly-CSharp::JFCartier.Whenever.Samples.CubeStackSpawner
   cubeToDuplicate: {fileID: 1217635017}
   count: 10
   spacing: 1.5
@@ -6700,7 +6700,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e85422a490ae14038bbacf9a01a32a13, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.LookingAtCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.LookingAtCondition
   Operator: 0
   Invert: 0
   targetCamera: {fileID: 447793400}
@@ -6737,7 +6737,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1235546593}
   mode: 0
@@ -6753,7 +6753,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions:
   - {fileID: 1323891479}
@@ -6786,7 +6786,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1235546593}
   mode: 0
@@ -6802,7 +6802,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -7155,7 +7155,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 275f95c71dc6d4da5b0b56be350fa878, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.GameObjectAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.GameObjectAction
   targetMode: 1
   target: {fileID: 1344222155}
   operation: 3
@@ -8680,7 +8680,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 1751663726}
   mode: 0
@@ -8696,7 +8696,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -8860,7 +8860,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f247ad078a38435b9e19cb43acc693d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.AudioAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.AudioAction
   target: {fileID: 1770655005}
   operation: 0
 --- !u!82 &1770655005
@@ -9411,7 +9411,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b6d88248f3a943cf8587318bc690367, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.InstantiatePrefabAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.InstantiatePrefabAction
   targetMode: 1
   destination: {fileID: 2010875075}
   prefab: {fileID: 5174518339396670509, guid: 592c4651d54f0407b943f0ec6fbef26f, type: 3}
@@ -9714,7 +9714,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 2025345082}
   mode: 0
@@ -9730,7 +9730,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -9753,7 +9753,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions:
   - {fileID: 2080214144}
@@ -9786,7 +9786,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 2025345082}
   mode: 0
@@ -9802,7 +9802,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -10172,7 +10172,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5cb0b2e4db3914a34a15cb09609b0f5a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.RigidbodyAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.RigidbodyAction
   targetMode: 1
   target: {fileID: 2130281273}
   modifyMass: 0
@@ -10278,7 +10278,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 0}
   mode: 0
@@ -10294,7 +10294,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}
@@ -10317,7 +10317,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3ffc110d7b684d53948cf43114e5752, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.ConditionWatcher
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.ConditionWatcher
   label: 
   conditions:
   - {fileID: 5825764151156325842}
@@ -10350,7 +10350,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fb4a7106c44748438e72ca26b91605e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.MaterialAction
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.MaterialAction
   targetMode: 1
   targetRenderer: {fileID: 0}
   mode: 0
@@ -10366,7 +10366,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d71c826f7478b474a82dd1d55164836d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.VariableCondition
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.VariableCondition
   Operator: 0
   Invert: 0
   targetVariable: {fileID: 11400000, guid: 8be992f65e9b64313aed7fb03e6382ff, type: 2}

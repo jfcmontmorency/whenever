@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Typed half of the Variable split. Initial Value is serialized and edited in the Inspector.

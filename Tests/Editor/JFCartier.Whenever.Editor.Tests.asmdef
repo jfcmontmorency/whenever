@@ -1,12 +1,12 @@
 {
-    "name": "TIM.Whenever.Editor.Tests",
+    "name": "JFCartier.Whenever.Editor.Tests",
     "rootNamespace": "",
     "references": [
-        "TIM.Whenever",
-        "TIM.Whenever.Editor",
+        "JFCartier.Whenever",
+        "JFCartier.Whenever.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "TIM.Whenever.Tests"
+        "JFCartier.Whenever.Tests"
     ],
     "includePlatforms": [
         "Editor"

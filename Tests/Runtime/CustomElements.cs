@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TIM.Whenever.Tests
+namespace JFCartier.Whenever.Tests
 {
     // A Condition and two Actions written outside the package, the way a user of Whenever would write them: just a
     // class in another assembly (this one) that derives from ConditionBase / ActionBase. The package knows nothing

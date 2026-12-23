@@ -1,8 +1,8 @@
-using TIM.Whenever;
+using JFCartier.Whenever;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor
+namespace JFCartier.Whenever.Editor
 {
     [CustomEditor(typeof(Variable), true)]
     public sealed class VariableEditor : UnityEditor.Editor

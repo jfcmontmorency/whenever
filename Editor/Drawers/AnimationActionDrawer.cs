@@ -1,9 +1,9 @@
-using TIM.Whenever;
-using TIM.Whenever.Editor;
+using JFCartier.Whenever;
+using JFCartier.Whenever.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor.Drawers
+namespace JFCartier.Whenever.Editor.Drawers
 {
     /// <summary>
     /// Groups fields under "Target" and "Effect" section labels. Target Mode only shows when the owner

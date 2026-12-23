@@ -6,7 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Writes a text on a TextMesh Pro, UI Text or TextMesh object. The text can show Variables: write {0}, {1}...

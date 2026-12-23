@@ -3,7 +3,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor
+namespace JFCartier.Whenever.Editor
 {
     /// <summary>
     /// Marks the GameObjects that have a Collider Event or a Condition Watcher with an
@@ -13,7 +13,7 @@ namespace TIM.Whenever.Editor
     [InitializeOnLoad]
     internal static class HierarchyIcons
     {
-        private const string EnabledKey = "TIM.Whenever.HierarchyIcons";
+        private const string EnabledKey = "JFCartier.Whenever.HierarchyIcons";
         private const string IconFolder = "Packages/com.jfcartier.whenever/Editor/Icons/";
         private const float IconSize = 16f;
 

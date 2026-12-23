@@ -1,10 +1,8 @@
 {
-    "name": "TIM.Whenever.ShowcaseTests",
+    "name": "JFCartier.Whenever.Tests",
     "rootNamespace": "",
     "references": [
-        "TIM.Whenever",
-        "TIM.Whenever.Demo.Custom",
-        "Unity.InputSystem",
+        "JFCartier.Whenever",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",

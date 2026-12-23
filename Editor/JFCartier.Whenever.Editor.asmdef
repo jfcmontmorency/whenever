@@ -1,8 +1,8 @@
 {
-    "name": "TIM.Whenever.Editor",
+    "name": "JFCartier.Whenever.Editor",
     "rootNamespace": "",
     "references": [
-        "TIM.Whenever",
+        "JFCartier.Whenever",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

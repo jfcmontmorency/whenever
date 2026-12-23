@@ -3,6 +3,15 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.36.0]
+
+### Changed
+
+- **Breaking**: the C# namespace is now `JFCartier.Whenever` (was `TIM.Whenever`), so it matches the package
+  name. The assembly definitions follow (`JFCartier.Whenever`, `JFCartier.Whenever.Editor`...) and their GUIDs are
+  unchanged, so scenes and prefabs stay linked. In your own code, replace `using TIM.Whenever;` with
+  `using JFCartier.Whenever;`, and do the same in the references of your own assembly definitions.
+
 ## [0.35.0]
 
 ### Removed

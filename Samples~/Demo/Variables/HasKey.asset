@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f3ad3d94c76a74ffaae15625647ada6a, type: 3}
   m_Name: HasKey
-  m_EditorClassIdentifier: TIM.Whenever::TIM.Whenever.BoolVariable
+  m_EditorClassIdentifier: JFCartier.Whenever::JFCartier.Whenever.BoolVariable
   m_Id: 4b7537156db34942b29fbb09f69f779e
   Persistent: 0
   m_InitialValue: 0

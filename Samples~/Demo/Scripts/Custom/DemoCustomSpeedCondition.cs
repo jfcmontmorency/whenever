@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever.Samples
+namespace JFCartier.Whenever.Samples
 {
     /// <summary>
     /// A Condition of your own: met when the object that entered the zone goes faster (or slower) than a speed - the

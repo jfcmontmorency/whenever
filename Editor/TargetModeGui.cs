@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor
+namespace JFCartier.Whenever.Editor
 {
     /// <summary>
     /// Shared "Entering Objects" eligibility check for every Action/Condition drawer that has a Target

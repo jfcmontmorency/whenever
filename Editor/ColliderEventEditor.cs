@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using TIM.Whenever;
+using JFCartier.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace TIM.Whenever.Editor
+namespace JFCartier.Whenever.Editor
 {
     /// <summary>
     /// The Inspector for the Collider Event. It lives in a base class, and the component gets its own thin

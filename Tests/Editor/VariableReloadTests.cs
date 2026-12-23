@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace TIM.Whenever.Editor.Tests
+namespace JFCartier.Whenever.Editor.Tests
 {
     public class VariableReloadTests
     {

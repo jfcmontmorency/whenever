@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace TIM.Whenever.Tests
+namespace JFCartier.Whenever.Tests
 {
     /// <summary>
     /// Smooth Outline Corners: putting the Hint Effect on with a Material Action gives the Renderer shared

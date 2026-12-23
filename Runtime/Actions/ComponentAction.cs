@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TIM.Whenever
+namespace JFCartier.Whenever
 {
     /// <summary>
     /// Enables, disables, or toggles one component - a Light, a Collider, a Renderer, an Audio Source, one of
