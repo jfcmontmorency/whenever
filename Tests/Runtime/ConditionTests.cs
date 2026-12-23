@@ -65,5 +65,27 @@ namespace TIM.Whenever.Tests
             yield return new WaitForFixedUpdate();
             Assert.IsFalse(condition.Evaluate(), "seen through a wall");
         }
+
+        // Walking backwards, the player's own collider can be just ahead of the camera for a moment.
+        [UnityTest]
+        public IEnumerator LookingAt_TheViewersOwnBodyDoesNotHideIt()
+        {
+            LookingAtCondition condition = MakeLookingAt(out Camera cam, out _);
+
+            GameObject player = Make("Player", new Vector3(0f, 0f, 0.7f));
+            var character = player.AddComponent<CharacterController>();
+            character.height = 1.8f;
+            character.center = new Vector3(0f, 0.9f, 0f);
+            GameObject shield = Track(GameObject.CreatePrimitive(PrimitiveType.Cube)); // a child of the player
+            shield.transform.SetParent(player.transform, false);
+            shield.transform.localPosition = new Vector3(0f, 1.5f, 0.5f);
+            cam.transform.SetParent(player.transform, true);
+            yield return new WaitForFixedUpdate();
+
+            Assert.IsTrue(condition.Evaluate(), "hidden by the player's own body");
+
+            cam.transform.SetParent(null, true); // the same colliders, no longer the viewer's
+            Assert.IsFalse(condition.Evaluate(), "seen through someone else");
+        }
     }
 }

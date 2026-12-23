@@ -25,7 +25,7 @@ namespace TIM.Whenever
 
         public Visibility visibility = Visibility.Visible;
 
-        [Tooltip("If on, something between the camera and the object's centre (like a wall) blocks it from counting as visible, even if it would otherwise be on-screen.")]
+        [Tooltip("If on, something between the camera and the object's centre (like a wall) blocks it from counting as visible, even if it would otherwise be on-screen. The viewer's own body never does: the colliders the camera is mounted on.")]
         public bool checkObstruction = true;
 
         [Tooltip("Which layers can block the view. Only used when Check For Obstacles is on.")]
@@ -34,6 +34,7 @@ namespace TIM.Whenever
         // Shared scratch space - Evaluate runs every frame.
         private static readonly List<Renderer> s_Renderers = new List<Renderer>();
         private static readonly Plane[] s_FrustumPlanes = new Plane[6];
+        private static readonly RaycastHit[] s_Hits = new RaycastHit[32];
 
         public override bool Evaluate()
         {
@@ -93,12 +94,36 @@ namespace TIM.Whenever
             if (distance <= 0f) return false;
 
             // Triggers are invisible zones, not walls: they never hide anything.
-            if (Physics.Raycast(origin, offset / distance, out RaycastHit hit, distance, obstructionMask, QueryTriggerInteraction.Ignore))
+            int count = Physics.RaycastNonAlloc(origin, offset / distance, s_Hits, distance, obstructionMask, QueryTriggerInteraction.Ignore);
+            Transform body = BodyOf(cam);
+
+            Transform nearest = null;
+            float nearestDistance = float.MaxValue;
+            for (int i = 0; i < count; i++)
             {
-                return hit.transform != target.transform && !hit.transform.IsChildOf(target.transform);
+                Transform hit = s_Hits[i].collider.transform;
+
+                // A player walking backwards can have their own collider just ahead of the camera for a moment.
+                if (cam.transform.IsChildOf(hit) || (body != null && hit.IsChildOf(body))) continue;
+
+                if (s_Hits[i].distance < nearestDistance)
+                {
+                    nearest = hit;
+                    nearestDistance = s_Hits[i].distance;
+                }
             }
 
-            return false;
+            return nearest != null && !nearest.IsChildOf(target.transform);
+        }
+
+        // What carries the camera: the character or the Rigidbody it is a part of, if any.
+        private static Transform BodyOf(Camera cam)
+        {
+            var character = cam.GetComponentInParent<CharacterController>();
+            if (character != null) return character.transform;
+
+            var rigidbody = cam.GetComponentInParent<Rigidbody>();
+            return rigidbody != null ? rigidbody.transform : null;
         }
 
         public override bool TryGetValidationWarning(out string message)

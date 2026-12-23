@@ -15,7 +15,7 @@ Import **Demo** from this package's page in the Package Manager window. It has t
 - **Showcase** - fourteen game mechanics built from those pieces, without code. The simplest are at the front and the
   most elaborate at the back:
   - doors in several flavours (one that opens as you walk up, one on a timer, one held open by a weight on a pressure
-    plate, a locked door and its key), a switch that shows it can be used, and a teleporter;
+    plate, a locked door and its key), a switch that shows it can be used and lights torches, and a teleporter;
   - things to collect or hold (coins, a lever to hold with a highlight);
   - dangers and puzzles (lava with health on screen and a checkpoint, a statue that moves while you don't look, a
     password to type, a valve to line up);
@@ -24,11 +24,11 @@ Import **Demo** from this package's page in the Package Manager window. It has t
   A HUD in the corner always shows your health, your coins, the key and the checkpoint. It also says which key to
   press when you stand where one is expected.
 
-  Each station gives the game idea behind it, what to try and the steps to build it yourself, with Whenever's own
-  words in gold. There is one board of steps for each mechanic it shows. Only the settings that differ from
-  Whenever's defaults are listed. Move with
+  A wooden sign at each station gives its title and what to try. Stand on the pad in front of it to read the game
+  idea and the steps to build it yourself, with Whenever's own words in gold. There is one column of steps for each
+  mechanic the station shows. Only the settings that differ from Whenever's defaults are listed. Move with
   WASD, look with the mouse and run with Shift. Walking into a loose block pushes it, which the sample's
-  `PlayerMovement` script does. The scene is dark on purpose, so the lamps of the examples show.
+  `PlayerMovement` script does. The scene is dark on purpose, so the torches and lights of the examples show.
 
 Its materials and shaders are made for URP. The signs in **Demo** and **Showcase** use TextMesh Pro, so the first time you open
 one, Unity offers to import the **TMP Essential Resources** - accept. It also includes the **Whenever/Hint Effect** shader and its

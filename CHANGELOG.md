@@ -3,6 +3,29 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.33.0]
+
+### Changed
+
+- **Showcase**: every station has the same floor, with its sign on the left and its gate in the middle.
+- **Showcase**: a small wooden sign gives the station's title and what to try. The game idea and the steps to build
+  it now fill the screen while you stand on the **How to** pad in front of the sign.
+- **Showcase**: torches replace the lamps and bulbs. The Switch lights two of them, and the Timed Door counts down
+  with five.
+- **Showcase**: the lever raises a gate, and the Pressure Plate has a single crate that E makes appear and takes
+  away. Touching the flag shows an X where you will start again, and
+  moving that X in the scene moves the restart point. The cannonball now disappears on the target with
+  a sound.
+- **Showcase**: the key and the coins turn and float.
+- **Showcase**: you start in front of station 1, and the HUD labels end with a colon (**HP:**, **Coins:**, **Key:**, **Checkpoint:**).
+- **Showcase**: the Timed Door help lists what it works without (sounds, countdown torches) apart, under
+  **Optional**.
+
+### Fixed
+
+- **Looking At** Condition: the viewer's own body no longer hides the object. Walking backwards while watching it,
+  a player could be judged as looking away.
+
 ## [0.32.0]
 
 ### Changed
