@@ -1,4 +1,6 @@
 # Kept out of the published package.
 Tools~/
+Tests/
+Tests.meta
 .githooks/
 .gitignore

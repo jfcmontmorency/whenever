@@ -47,11 +47,13 @@ Everything else is optional, to override only when you need it:
 | `TryGetValidationWarning(out message)` | The yellow warning in the Inspector when something required is empty. |
 | `PausesSequence`, `GetPauseSeconds(...)` | An Action that holds back the ones below it, like **Wait**. |
 
-The Action is a component on the same GameObject as its Collider Event; Whenever adds and hides it for you.
-`Tests/Runtime/CustomElements.cs` has three small ones written the same way, and `CustomElementTests` shows them
-running. The **Demo** sample has two more, in `Scripts/Custom`, that you can drop on a station: **Demo Custom Shake** (an Action that
-shakes a Transform for a while and puts it back, with a Duration and a `CancelExecution`) and **Demo Custom Speed** (a Condition met when
-the object that entered the zone goes faster than a speed, which reads the entering object).
+The Action is a component on the same GameObject as its Collider Event; Whenever adds and hides it for you. The tests
+in the GitHub repository have three small ones written the same way, in
+[CustomElements.cs](https://github.com/jfcmontmorency/whenever/blob/main/Tests/Runtime/CustomElements.cs). The
+**Demo** sample has two more, in `Scripts/Custom`, that you can drop on a station: **Demo Custom Shake** (an Action
+that shakes a Transform for a while and puts it back, with a Duration and a `CancelExecution`) and **Demo Custom
+Speed** (a Condition met when the object that entered the zone goes faster than a speed, which reads the entering
+object).
 
 ---
 

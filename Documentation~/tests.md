@@ -1,7 +1,10 @@
 # Tests
 
-The package comes with Play Mode tests (`Tests/Runtime`) and Edit Mode tests (`Tests/Editor`). To run them
-in a project, add the package to its `testables` in `Packages/manifest.json`:
+Whenever has Play Mode tests (`Tests/Runtime`) and Edit Mode tests (`Tests/Editor`). They are in the
+[GitHub repository](https://github.com/jfcmontmorency/whenever), not in the Asset Store package. To run them,
+add a copy of the repository to a project from the Package Manager (**Add package from disk**), then add the
+package to the `testables` of the project's `Packages/manifest.json`. The project also needs the **Test
+Framework** package.
 
 ```json
 "testables": [ "com.jfcartier.whenever" ]

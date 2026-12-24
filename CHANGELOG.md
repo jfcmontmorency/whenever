@@ -3,6 +3,14 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.36.3]
+
+### Changed
+
+- The package published to the Asset Store no longer includes the tests, so it no longer refers to the
+  test tools that buyers don't need. The tests stay in the GitHub repository.
+- The package now asks for Input System 1.20.0, the version Unity already installs, instead of 1.19.0.
+
 ## [0.36.2]
 
 ### Fixed
