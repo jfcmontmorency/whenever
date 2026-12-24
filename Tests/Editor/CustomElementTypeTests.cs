@@ -1,6 +1,5 @@
 using System.Linq;
 using JFCartier.Whenever.Editor;
-using JFCartier.Whenever.Tests;
 using NUnit.Framework;
 
 namespace JFCartier.Whenever.Tests.Editor

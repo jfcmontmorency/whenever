@@ -14,7 +14,7 @@ Sound effects (Audio/*.wav), by Kenney (https://kenney.nl), renamed and converte
   RPG Audio: Lever (metalLatch), Unlock (metalClick), Coin (handleCoins),
     Slide Open (doorOpen_1), Slide Close (doorClose_1)
   Impact Sounds: Hurt (impactPunch_medium_000),
-    Valve Click (impactMetal_light_000)
+    Valve Click (impactMetal_light_000), Impact (impactWood_heavy_000)
   Interface Sounds: Chime (confirmation_002), Terminal Accept (confirmation_003), Error (error_001)
   Digital Audio: Key (powerUp2), Respawn (phaseJump1)
   UI Audio: Button (click1), Switch (switch2)

@@ -17,7 +17,12 @@ it's possible too).
 
 Whenever waits for the event, checks the Conditions, then runs the Actions. You configure each of them.
 
-<!-- Inspector screenshot goes here -->
+Here is the locked door of the Showcase sample in the Inspector. It opens only if the player has the key **and**
+presses E, then it plays a sound and moves the door up.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jfcmontmorency/whenever/media/inspector.png" alt="A Collider Event in the Inspector, with two Conditions and two Actions" width="420">
+</p>
 
 **Requirements:** Unity 6000.0 or later with the **Universal Render Pipeline (URP)**, and 3D physics (Collider and
 Rigidbody). 2D isn't supported. The Built-in Render Pipeline and HDRP aren't supported either, since Unity is

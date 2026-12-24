@@ -1,4 +1,4 @@
-// Plays the Showcase scene built by ShowcaseBuilder and checks each station does what its board says: the
+// Plays the Showcase scene and checks each station does what its board says: the
 // player is teleported into the zones, keys are pressed through a virtual keyboard.
 //
 // Not part of the package. To run: copy this folder into the project's Assets (next to the imported Demo

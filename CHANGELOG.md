@@ -3,6 +3,17 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.36.1]
+
+### Changed
+
+- **Samples**: the Demo stations are rearranged, sixteen on each side, so that the same colours face each other.
+
+### Fixed
+
+- **Samples**: hidden leftover components and an unused object removed from the Demo scene.
+- The Impact sound is now listed in the Third-Party Notices.
+
 ## [0.36.0]
 
 ### Changed

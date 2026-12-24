@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using JFCartier.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;

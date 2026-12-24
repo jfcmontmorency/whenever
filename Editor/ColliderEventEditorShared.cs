@@ -1,4 +1,3 @@
-using JFCartier.Whenever;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
