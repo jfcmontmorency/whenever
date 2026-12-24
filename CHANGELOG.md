@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.36.2]
+
+### Fixed
+
+- The Demo scene no longer logs "BoxCollider does not support negative scale" for each of its
+  stations when you press Play. The panel of the station prefab had a negative thickness.
+
 ## [0.36.1]
 
 ### Changed

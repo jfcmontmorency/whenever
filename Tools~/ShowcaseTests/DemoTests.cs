@@ -101,6 +101,17 @@ namespace JFCartier.Whenever.ShowcaseTests
             }
         }
 
+        [Test]
+        public void Layout_NoColliderIsMirrored()
+        {
+            // A negative scale makes Unity warn "BoxCollider does not support negative scale" as soon as the scene plays.
+            string[] mirrored = Object.FindObjectsByType<BoxCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(box => { Vector3 s = box.transform.lossyScale; return s.x < 0f || s.y < 0f || s.z < 0f; })
+                .Select(box => box.name)
+                .ToArray();
+            Assert.IsEmpty(mirrored, $"{mirrored.Length} mirrored colliders, such as {mirrored.FirstOrDefault()}");
+        }
+
         [UnityTest]
         public IEnumerator Layout_TheWholeStreetCanBeWalked()
         {
