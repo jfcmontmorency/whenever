@@ -14,7 +14,7 @@ namespace JFCartier.Whenever.Editor
     internal static class HierarchyIcons
     {
         private const string EnabledKey = "JFCartier.Whenever.HierarchyIcons";
-        private const string IconFolder = "Packages/com.jfcartier.whenever/Editor/Icons/";
+        private const string IconFolder = "Packages/individual.jeanfrancois-cartier.whenever/Editor/Icons/";
         private const float IconSize = 16f;
 
         // Leaves room for the arrow Unity draws at the right of a Prefab instance's row.

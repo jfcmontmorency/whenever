@@ -7,7 +7,7 @@ package to the `testables` of the project's `Packages/manifest.json`. The projec
 Framework** package.
 
 ```json
-"testables": [ "com.jfcartier.whenever" ]
+"testables": [ "individual.jeanfrancois-cartier.whenever" ]
 ```
 
 then open **Window > General > Test Runner**, or run them without opening the editor:

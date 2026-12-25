@@ -20,6 +20,16 @@ namespace JFCartier.Whenever.Tests.Editor
         }
 
         [Test]
+        public void IconFolder_FollowsThePackageName()
+        {
+            // The folder is written out with the package name, so a renamed package must not leave it behind.
+            var folder = (string)typeof(HierarchyIcons)
+                .GetField("IconFolder", BindingFlags.NonPublic | BindingFlags.Static).GetRawConstantValue();
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(HierarchyIcons).Assembly);
+            Assert.AreEqual($"Packages/{package.name}/Editor/Icons/", folder);
+        }
+
+        [Test]
         public void Summary_CountsEventsAndWatchersApart()
         {
             m_Go = new GameObject("Marked", typeof(BoxCollider));
